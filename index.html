@@ -857,6 +857,7 @@
 
     const naverMapLoader = {
       status: 'idle', // 'idle' | 'loading' | 'ready' | 'failed'
+      reason: null,   // 'auth' | 'network' | 'timeout' | 'noid'
       waiters: [],
     };
 
@@ -866,31 +867,60 @@
           naverMapLoader.status = 'ready';
           return resolve(true);
         }
-        if (naverMapLoader.status === 'failed' || !NAVER_MAP_CLIENT_ID) return resolve(false);
+        if (!NAVER_MAP_CLIENT_ID) { naverMapLoader.reason = 'noid'; return resolve(false); }
+        // 인증 실패는 새로고침 전까지 재시도 의미 없음, 네트워크·시간초과는 다시 시도
+        if (naverMapLoader.status === 'failed' && naverMapLoader.reason === 'auth') return resolve(false);
+        if (naverMapLoader.status === 'failed') {
+          naverMapLoader.status = 'idle';
+          document.querySelectorAll('script[data-naver-maps]').forEach((el) => el.remove());
+        }
         naverMapLoader.waiters.push(resolve);
         if (naverMapLoader.status === 'loading') return;
         naverMapLoader.status = 'loading';
 
-        const finish = (ok) => {
+        const finish = (ok, reason = null) => {
+          if (naverMapLoader.status !== 'loading' && !(naverMapLoader.status === 'ready' && reason === 'auth')) return;
           naverMapLoader.status = ok ? 'ready' : 'failed';
+          naverMapLoader.reason = ok ? null : reason;
           naverMapLoader.waiters.splice(0).forEach((fn) => fn(ok));
         };
 
         // 인증 실패(Client ID 오류, 미등록 도메인) 시 네이버가 호출하는 전역 콜백
         window.navermap_authFailure = function () {
           console.warn('Naver Maps 인증 실패: Client ID 또는 Web 서비스 URL 등록을 확인하세요.');
-          finish(false);
-          showResultMapFallback('네이버 지도 인증에 실패했습니다. Client ID와 NCP 콘솔의 Web 서비스 URL 등록을 확인해 주세요.');
+          naverMapLoader.status = 'failed';
+          naverMapLoader.reason = 'auth';
+          naverMapLoader.waiters.splice(0).forEach((fn) => fn(false));
+          showResultMapFallback(naverMapErrorMessage());
+          if (typeof setLiveMapStatus === 'function') setLiveMapStatus(naverMapErrorMessage());
         };
         window.__onNaverMapsReady = () => finish(true);
 
         const script = document.createElement('script');
         script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_MAP_CLIENT_ID)}&callback=__onNaverMapsReady`;
         script.async = true;
-        script.onerror = () => finish(false);
+        script.dataset.naverMaps = '1';
+        script.onerror = () => finish(false, 'network');
         document.head.appendChild(script);
-        setTimeout(() => { if (naverMapLoader.status === 'loading') finish(false); }, 10000);
+        setTimeout(() => { if (naverMapLoader.status === 'loading') finish(false, 'timeout'); }, 10000);
       });
+    }
+
+    // 실패 원인별 안내 문구 (등록해야 할 정확한 주소까지 표시)
+    function naverMapErrorMessage() {
+      const origin = location.origin;
+      switch (naverMapLoader.reason) {
+        case 'auth':
+          return `네이버 지도 인증 실패: NCP 콘솔 Maps Application의 Web 서비스 URL에 "${origin}" 이 등록돼 있는지, Dynamic Map이 선택돼 있는지 확인해 주세요.`;
+        case 'noid':
+          return '네이버 지도 Client ID가 비어 있습니다. 코드의 NAVER_MAP_CLIENT_ID를 확인해 주세요.';
+        case 'timeout':
+          return '네이버 지도 응답이 늦어 불러오지 못했습니다. 네트워크 상태를 확인 후 다시 시작해 주세요.';
+        case 'network':
+          return '네이버 지도 스크립트를 내려받지 못했습니다. 광고 차단 앱·확장프로그램이나 네트워크를 확인해 주세요.';
+        default:
+          return '네이버 지도를 불러오지 못했습니다. 레이스는 정상적으로 기록됩니다.';
+      }
     }
 
     // GPS 좌표 배열을 최대 maxPts개로 균등 샘플링 (Firestore 용량 절약)
@@ -2967,7 +2997,7 @@
       const ok = await loadNaverMaps();
       if (mySession !== liveMap.session) return; // 그 사이 레이스가 바뀜
       if (!ok || !(window.naver && window.naver.maps)) {
-        setLiveMapStatus('네이버 지도를 불러오지 못했습니다. 레이스는 정상적으로 기록됩니다.');
+        setLiveMapStatus(naverMapErrorMessage());
         return;
       }
 
@@ -3190,7 +3220,7 @@
       const ok = await loadNaverMaps();
       if (state.chartMode !== 'map') return; // 로딩 중 다른 탭으로 전환됨
       if (!ok || !(window.naver && window.naver.maps)) {
-        showResultMapFallback('네이버 지도를 불러오지 못했습니다. Client ID, 등록된 Web 서비스 URL, 네트워크 상태를 확인해 주세요.');
+        showResultMapFallback(naverMapErrorMessage());
         return;
       }
       hideResultMapFallback();
