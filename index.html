@@ -150,6 +150,11 @@
       height: 100%;
     }
   </style>
+  <style>
+    @keyframes livePulse { 0% { transform: scale(.6); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
+    @keyframes itemBob { 0%,100% { transform: translate(-50%,-50%) translateY(0); } 50% { transform: translate(-50%,-50%) translateY(-4px); } }
+    @keyframes itemPop { 0% { transform: translate(-50%,-50%) scale(.4); opacity: 0; } 25% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; } 80% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 100% { transform: translate(-50%,-60%) scale(.95); opacity: 0; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-lime-400 selection:text-slate-950">
 
@@ -173,7 +178,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-mono uppercase">RunGhost</span></h1>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-mono uppercase">Fun-Run</span></h1>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -207,6 +212,7 @@
           <span>⚡</span> 실내 테스트
         </button>
       </div>
+      <button id="itemModeBtn" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-amber-400/15 border-amber-400/50 text-amber-300">🎁 아이템 ON</button>
       <div id="gpsPreviewBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl">
         <span class="w-2 h-2 rounded-full bg-lime-400"></span>
         <span id="gpsPreviewText">시뮬레이터 준비됨</span>
@@ -494,6 +500,22 @@
         </div>
       </div>
 
+      <!-- Live Naver Map (GPS mode only) -->
+      <div id="liveMapCard" class="hidden card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span>🗺️ LIVE MAP</span>
+          <span class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
+            <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
+          </span>
+        </div>
+        <div class="w-full h-[210px] sm:h-[240px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90">
+          <div id="liveMapContainer" class="w-full h-full"></div>
+          <button id="liveMapRecenterBtn" class="hidden absolute bottom-2 right-2 z-10 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-lime-400/50 text-[11px] font-bold text-lime-300 shadow-lg">📍 내 위치로</button>
+          <div id="liveMapStatus" class="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-slate-400 bg-slate-950/90">GPS 위치를 찾는 중...</div>
+        </div>
+      </div>
+
       <!-- Real-Time Gap Banner -->
       <div id="hudGapBanner" class="rounded-2xl px-4 py-3 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors">
         <div>
@@ -504,6 +526,23 @@
           <div id="hudRankLabel" class="text-[11px] text-slate-400 font-bold">예상 시차</div>
           <div id="hudTimeGap" class="text-lg sm:text-xl font-extrabold font-mono text-white tabular-nums">±0초</div>
         </div>
+      </div>
+
+      <!-- Fun-Run Item Bar -->
+      <div id="itemHudBar" class="hidden rounded-2xl px-3.5 py-2.5 bg-amber-400/10 border border-amber-400/30 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-amber-300">🎁 아이템 <span id="itemHudCount" class="font-mono text-slate-300">0/0</span></div>
+          <div id="itemHudEffect" class="text-sm font-black text-white truncate mt-0.5">아이템을 찾아 달려보세요!</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[11px] text-slate-400 font-bold">🪙 코인</div>
+          <div id="itemHudCoins" class="text-lg font-black font-mono text-amber-300 tabular-nums">0</div>
+        </div>
+      </div>
+      <div id="itemPickupPop" class="hidden fixed left-1/2 top-[38%] z-[70] pointer-events-none px-6 py-4 rounded-3xl bg-slate-950/95 border-2 border-amber-400/70 shadow-2xl text-center" style="transform:translate(-50%,-50%);">
+        <div id="itemPickupEmoji" class="text-5xl">🚀</div>
+        <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
+        <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
       </div>
 
       <!-- Big Telemetry Readouts -->
@@ -647,6 +686,9 @@
           <div id="resFinalGap" class="text-xl font-black font-mono text-cyan-400 tabular-nums mt-1">+0m</div>
         </div>
       </div>
+
+      <!-- Fun-Run Item Summary -->
+      <div id="resItemSummary" class="hidden rounded-2xl bg-amber-400/10 border border-amber-400/30 px-3.5 py-2.5 text-xs text-amber-200 font-bold"></div>
 
       <!-- Interactive Comparison Chart & Route Map -->
       <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
@@ -872,6 +914,7 @@
       // UI & Preferences
       activeTab: 'ghost', // 'ghost' | 'room' | 'ranking'
       inputMode: 'sim',   // 'gps' | 'sim'
+      itemsEnabled: true, // Fun-Run 아이템 모드
       voiceEnabled: true,
       oledMode: false,
 
@@ -930,6 +973,18 @@
         gpsAccuracy: null,
         gpsSpeedEma: 0,
         route: [],         // [{lat, lng}] 주행 경로 (지도 표시용)
+
+        // Fun-Run 아이템
+        items: [],         // [{id, type, d?, lat?, lng?, collected, marker}]
+        itemsTotal: 0,
+        itemsSpawned: 0,
+        coins: 0,
+        collectedLog: [],  // ['boost', 'coin', ...]
+        boostUntilMs: 0,
+        freezeUntilMs: 0,
+        ghostTimeOffset: 0,
+        lastHeading: null, // GPS 진행 방향 (도)
+        lastItemSpawnMs: 0,
 
         // Multiplayer throttling
         lastCloudSyncMs: 0,
@@ -1702,16 +1757,23 @@
               ? 'px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-[11px] font-mono text-amber-300'
               : 'px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono text-rose-300';
 
+          // 실시간 지도: 정확도 50m 이내면 내 위치 마커는 바로 이동
+          if (accuracy <= 50 && accuracy > 25) updateLiveMapPlayer(latitude, longitude, false);
+
           // Filter 1: Ignore noisy accuracy > 25m
           if (accuracy > 25) return;
 
           // 지도용 경로 기록: 레이스 중, 직전 기록 지점에서 5m 이상 이동했을 때만 저장
+          let addedRoutePoint = false;
           if (r.active && !r.finished) {
             const last = r.route[r.route.length - 1];
             if (!last || haversineMeters(last.lat, last.lng, latitude, longitude) >= 5) {
               r.route.push({ lat: Number(latitude.toFixed(6)), lng: Number(longitude.toFixed(6)) });
+              addedRoutePoint = true;
             }
           }
+          updateLiveMapPlayer(latitude, longitude, addedRoutePoint);
+          checkGpsItemPickup(latitude, longitude, r.gpsPrevPos);
 
           if (!r.gpsPrevPos) {
             r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
@@ -1740,7 +1802,7 @@
 
           // Valid movement
           if (r.active && !r.finished) {
-            r.playerDist += stepDist;
+            r.playerDist += stepDist * getBoostMult(performance.now());
           }
           const rawSpeed = (speed !== null && speed >= 0 && speed <= 8.5) ? speed : calcSpeed;
           r.gpsSpeedEma = r.gpsSpeedEma === 0 ? rawSpeed : (r.gpsSpeedEma * 0.55 + rawSpeed * 0.45);
@@ -1851,6 +1913,7 @@
       r.spurtUntilMs = 0;
       r.lastCloudSyncMs = 0;
       r.route = [];
+      setupRaceItems();
 
       // Show Race HUD
       document.getElementById('mainHeader').classList.add('hidden');
@@ -1882,9 +1945,13 @@
       resizeRaceCanvas();
       requestWakeLock();
 
+      liveMap.lastFix = null;
       if (state.inputMode === 'gps') {
         startGpsTracking();
+        requestAnimationFrame(() => initLiveMap());
       } else {
+        destroyLiveMap();
+        document.getElementById('liveMapCard').classList.add('hidden');
         document.getElementById('hudGpsBadge').textContent = 'SIM';
         document.getElementById('hudGpsBadge').className = 'px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400';
       }
@@ -1948,8 +2015,9 @@
         const baseSpeed = 1000 / r.simPaceSec;
         const isSpurting = now < r.spurtUntilMs;
         const spurtBoost = isSpurting ? 1.85 : 0; // +1.85 m/s burst
-        r.currentSpeedMs = baseSpeed + spurtBoost;
+        r.currentSpeedMs = (baseSpeed + spurtBoost) * getBoostMult(now);
         r.playerDist += r.currentSpeedMs * dt;
+        checkSimItemPickup();
 
         // Update spurt progress bar
         const spurtBar = document.getElementById('spurtActiveBar');
@@ -1990,8 +2058,11 @@
       let ghostDist = 0;
 
       if (r.mode === 'ghost') {
-        const gs = getGhostStateAtTime(r.ghost, r.elapsedSec, r.targetDist);
+        // ❄️ 고스트 얼리기: 정지 시간만큼 고스트의 시계를 늦춤
+        if (now < r.freezeUntilMs) r.ghostTimeOffset += dt;
+        const gs = getGhostStateAtTime(r.ghost, Math.max(0, r.elapsedSec - r.ghostTimeOffset), r.targetDist);
         ghostDist = gs.dist;
+        updateLiveMapGhost(ghostDist, now);
         gapMeters = r.playerDist - ghostDist;
         const refSpeed = Math.max(2.0, r.currentSpeedMs || gs.speedMs || 3.3);
         timeGapSec = gapMeters / refSpeed;
@@ -2044,6 +2115,10 @@
       // 5. Update Telemetry DOM & Canvas
       updateRaceHudDom(gapMeters, timeGapSec);
       drawRaceTrackCanvas(ghostDist);
+      if (state.itemsEnabled && (!r.lastItemHudMs || now - r.lastItemHudMs > 200)) {
+        r.lastItemHudMs = now;
+        updateItemHud(now);
+      }
 
       // 6. Check Finish Condition
       if (r.playerDist >= r.targetDist) {
@@ -2135,6 +2210,7 @@
 
       stopGpsTracking();
       releaseWakeLock();
+      destroyLiveMap();
       document.getElementById('oledLockOverlay').classList.add('hidden');
 
       if (r.mode === 'room') {
@@ -2154,6 +2230,7 @@
         } else if (r.ghost.timeline && r.ghost.timeline.length > 0) {
           ghostFinishSec = r.ghost.finishTimeSec || r.ghost.timeline[r.ghost.timeline.length - 1].t;
         }
+        if (ghostFinishSec) ghostFinishSec += r.ghostTimeOffset; // 얼린 시간만큼 고스트 기록 지연
         won = ghostFinishSec ? (r.finishTimeSec <= ghostFinishSec) : (finalGapMeters >= 0);
       }
 
@@ -2168,7 +2245,11 @@
         ghostFinishSec,
         timeline: [...r.timeline],
         route: downsampleRoute(r.route, 400),
-        source: state.inputMode === 'gps' ? 'GPS' : 'SIM'
+        source: state.inputMode === 'gps' ? 'GPS' : 'SIM',
+        itemsEnabled: state.itemsEnabled,
+        itemsCollected: [...r.collectedLog],
+        itemsTotal: r.itemsTotal,
+        coins: r.coins
       };
 
       const speechSummary = won
@@ -2186,6 +2267,7 @@
       r.rafId = null;
       r.countdownTimerId = null;
       stopGpsTracking();
+      destroyLiveMap();
       releaseWakeLock();
       document.getElementById('countdownOverlay').classList.add('hidden');
       document.getElementById('oledLockOverlay').classList.add('hidden');
@@ -2345,6 +2427,29 @@
         const textX = pct > 0.72 ? x - 10 : x + 10;
         trackCtx.fillText(`${lane.label} · ${Math.round(lane.dist)}m`, textX, y - 9);
       });
+
+      // 🎁 실내 모드 아이템: 내 레인 위에 표시
+      if (state.itemsEnabled && state.inputMode === 'sim' && r.items.length) {
+        const yPlayer = lanes.length === 1 ? topPad + availH / 2 : topPad;
+        const bob = Math.sin(performance.now() / 220) * 2;
+        trackCtx.font = '15px sans-serif';
+        trackCtx.textAlign = 'center';
+        trackCtx.textBaseline = 'middle';
+        r.items.forEach((it) => {
+          if (it.collected || it.d == null) return;
+          const ix = padX + trackW * Math.max(0, Math.min(1, it.d / target));
+          trackCtx.fillText(ITEM_TYPES[it.type].emoji, ix, yPlayer + 15 + bob);
+        });
+        trackCtx.textBaseline = 'alphabetic';
+      }
+
+      // 부스터 중 내 레인 강조
+      if (performance.now() < r.boostUntilMs) {
+        trackCtx.fillStyle = '#fb923c';
+        trackCtx.font = 'bold 10px "JetBrains Mono", monospace';
+        trackCtx.textAlign = 'left';
+        trackCtx.fillText('🚀 BOOST', padX, 12);
+      }
     }
 
     // =========================================================================
@@ -2400,6 +2505,18 @@
           : 'text-xl font-black font-mono text-rose-400 tabular-nums mt-1';
       }
 
+      // Fun-Run item summary
+      const itemSum = document.getElementById('resItemSummary');
+      if (res.itemsEnabled) {
+        const got = res.itemsCollected.length;
+        itemSum.textContent = got
+          ? `🎁 획득 아이템 ${got}/${res.itemsTotal} · ${summarizeCollectedItems(res.itemsCollected)} · 🪙 ${res.coins}코인`
+          : `🎁 이번엔 아이템을 하나도 못 먹었어요 (0/${res.itemsTotal}) · 다음엔 지도 위 아이템을 노려보세요!`;
+        itemSum.classList.remove('hidden');
+      } else {
+        itemSum.classList.add('hidden');
+      }
+
       // Reset save button
       const saveBtn = document.getElementById('saveGhostRecordBtn');
       saveBtn.disabled = false;
@@ -2426,6 +2543,448 @@
           </div>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // FUN-RUN ITEMS (경로 위 랜덤 아이템 → 지나가면 획득)
+    // =========================================================================
+    const ITEM_TYPES = {
+      boost:  { emoji: '🚀', name: '부스터',       desc: '8초간 이동거리 1.5배', color: '#f97316', weight: 25 },
+      jump:   { emoji: '⚡', name: '순간이동',     desc: '즉시 +20m 전진',       color: '#facc15', weight: 20 },
+      freeze: { emoji: '❄️', name: '고스트 얼리기', desc: '고스트 6초간 정지',    color: '#38bdf8', weight: 15 },
+      coin:   { emoji: '🪙', name: '코인',         desc: '+100 코인',            color: '#fbbf24', weight: 40 },
+    };
+    const ITEM_PICKUP_RADIUS_M = 20;   // GPS 오차를 감안한 획득 반경
+    const BOOST_MS = 8000, BOOST_MULT = 1.5, FREEZE_MS = 6000, JUMP_M = 20, COIN_VALUE = 100;
+
+    function pickItemType(mode) {
+      const pool = Object.entries(ITEM_TYPES).filter(([k]) => !(k === 'freeze' && mode !== 'ghost'));
+      const total = pool.reduce((a, [, v]) => a + v.weight, 0);
+      let roll = Math.random() * total;
+      for (const [k, v] of pool) { roll -= v.weight; if (roll <= 0) return k; }
+      return 'coin';
+    }
+
+    // 위도/경도에서 bearing(도) 방향으로 dist(m) 떨어진 지점
+    function offsetLatLng(lat, lng, bearingDeg, distM) {
+      const R = 6371000, br = bearingDeg * Math.PI / 180;
+      const lat1 = lat * Math.PI / 180, lng1 = lng * Math.PI / 180, dr = distM / R;
+      const lat2 = Math.asin(Math.sin(lat1) * Math.cos(dr) + Math.cos(lat1) * Math.sin(dr) * Math.cos(br));
+      const lng2 = lng1 + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(lat1), Math.cos(dr) - Math.sin(lat1) * Math.sin(lat2));
+      return { lat: Number((lat2 * 180 / Math.PI).toFixed(6)), lng: Number((lng2 * 180 / Math.PI).toFixed(6)) };
+    }
+
+    function bearingBetween(a, b) {
+      const toR = (x) => x * Math.PI / 180;
+      const y = Math.sin(toR(b.lng - a.lng)) * Math.cos(toR(b.lat));
+      const x = Math.cos(toR(a.lat)) * Math.sin(toR(b.lat)) - Math.sin(toR(a.lat)) * Math.cos(toR(b.lat)) * Math.cos(toR(b.lng - a.lng));
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    // 레이스 시작 시 아이템 계획 수립
+    function setupRaceItems() {
+      const r = state.race;
+      r.items = [];
+      r.coins = 0;
+      r.collectedLog = [];
+      r.boostUntilMs = 0;
+      r.freezeUntilMs = 0;
+      r.ghostTimeOffset = 0;
+      r.lastHeading = null;
+      r.itemsSpawned = 0;
+      r.lastItemSpawnMs = 0;
+
+      const bar = document.getElementById('itemHudBar');
+      if (!state.itemsEnabled) { r.itemsTotal = 0; bar.classList.add('hidden'); return; }
+
+      // 약 200m마다 1개 (최소 3개, 최대 25개)
+      r.itemsTotal = Math.max(3, Math.min(25, Math.round(r.targetDist / 200)));
+      bar.classList.remove('hidden');
+
+      const makeDistances = () => {
+        // 코스 10%~92% 구간을 균등 분할 후 각 칸 안에서 랜덤 위치
+        const start = r.targetDist * 0.10, end = r.targetDist * 0.92;
+        const slot = (end - start) / r.itemsTotal;
+        return Array.from({ length: r.itemsTotal }, (_, i) => start + slot * i + slot * (0.2 + Math.random() * 0.6));
+      };
+
+      if (state.inputMode === 'sim') {
+        // 실내 모드: 트랙(거리) 위에 배치
+        makeDistances().forEach((d, i) => {
+          r.items.push({ id: 'it' + i, type: pickItemType(r.mode), d, collected: false, marker: null });
+        });
+        r.itemsSpawned = r.itemsTotal;
+      } else if (r.mode === 'ghost' && r.ghost && isValidRoute(r.ghost.route)) {
+        // GPS + 경로 있는 고스트: 고스트가 달린 실제 코스 위에 배치
+        const route = r.ghost.route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng));
+        const cum = buildCumulative(route);
+        const routeLen = cum[cum.length - 1];
+        const ghostTotal = r.ghost.distance || r.targetDist;
+        makeDistances().forEach((d, i) => {
+          const pt = pointAlongRoute(route, cum, (d / ghostTotal) * routeLen);
+          r.items.push({ id: 'it' + i, type: pickItemType(r.mode), lat: pt.lat, lng: pt.lng, collected: false, marker: null });
+        });
+        r.itemsSpawned = r.itemsTotal;
+      }
+      // 그 외 GPS: 코스를 미리 알 수 없으므로 달리는 방향 앞쪽에 실시간 생성 (spawnGpsItemsAround)
+      updateItemHud(performance.now());
+    }
+
+    // GPS 자유 주행: 진행 방향 앞쪽 60~140m, ±50° 범위에 아이템을 2개까지 유지
+    function spawnGpsItemsAround(lat, lng) {
+      const r = state.race;
+      if (!state.itemsEnabled || state.inputMode !== 'gps') return;
+      const now = performance.now();
+
+      // 너무 멀어진(250m+) 아이템은 회수 후 재배치
+      r.items.forEach((it) => {
+        if (!it.collected && !it.expired && it.lat != null && haversineMeters(lat, lng, it.lat, it.lng) > 250) {
+          it.expired = true;
+          if (it.marker) { try { it.marker.setMap(null); } catch (_) {} it.marker = null; }
+          r.itemsSpawned--;
+        }
+      });
+
+      const active = r.items.filter((it) => !it.collected && !it.expired).length;
+      const remainingBudget = r.itemsTotal - r.itemsSpawned;
+      // 목표 거리 기준 남은 구간이 짧으면 생성 중단
+      if (active >= 2 || remainingBudget <= 0 || r.playerDist > r.targetDist * 0.92) return;
+      if (now - r.lastItemSpawnMs < 4000) return; // 생성 간격
+
+      const heading = r.lastHeading != null ? r.lastHeading : Math.random() * 360;
+      const bearing = heading + (Math.random() * 100 - 50);
+      const dist = 60 + Math.random() * 80;
+      const pt = offsetLatLng(lat, lng, bearing, dist);
+      r.items.push({ id: 'it' + Date.now(), type: pickItemType(r.mode), lat: pt.lat, lng: pt.lng, collected: false, marker: null });
+      r.itemsSpawned++;
+      r.lastItemSpawnMs = now;
+      renderLiveMapItems();
+    }
+
+    // GPS 위치 업데이트마다 호출: 진행 방향 계산 + 근처 아이템 획득
+    function checkGpsItemPickup(lat, lng, prev) {
+      const r = state.race;
+      if (!state.itemsEnabled || !r.active || r.finished) return;
+      if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 3) {
+        r.lastHeading = bearingBetween({ lat: prev.lat, lng: prev.lon }, { lat, lng });
+      }
+      r.items.forEach((it) => {
+        if (it.collected || it.expired || it.lat == null) return;
+        if (haversineMeters(lat, lng, it.lat, it.lng) <= ITEM_PICKUP_RADIUS_M) collectItem(it);
+      });
+      spawnGpsItemsAround(lat, lng);
+    }
+
+    // 실내 모드: 내 거리가 아이템 위치를 지나가면 획득
+    function checkSimItemPickup() {
+      const r = state.race;
+      if (!state.itemsEnabled || state.inputMode !== 'sim') return;
+      r.items.forEach((it) => {
+        if (!it.collected && it.d != null && r.playerDist >= it.d) collectItem(it);
+      });
+    }
+
+    function collectItem(it) {
+      const r = state.race;
+      if (it.collected) return;
+      it.collected = true;
+      r.collectedLog.push(it.type);
+      if (it.marker) { try { it.marker.setMap(null); } catch (_) {} it.marker = null; }
+
+      const now = performance.now();
+      const info = ITEM_TYPES[it.type];
+      if (it.type === 'boost') {
+        r.boostUntilMs = Math.max(now, r.boostUntilMs) + BOOST_MS;
+      } else if (it.type === 'jump') {
+        r.playerDist = Math.min(r.targetDist, r.playerDist + JUMP_M);
+      } else if (it.type === 'freeze') {
+        r.freezeUntilMs = Math.max(now, r.freezeUntilMs) + FREEZE_MS;
+      } else if (it.type === 'coin') {
+        r.coins += COIN_VALUE;
+      }
+
+      playBeep(1175, 0.08);
+      setTimeout(() => playBeep(1568, 0.12), 90);
+      if (navigator.vibrate) { try { navigator.vibrate([60, 40, 90]); } catch (_) {} }
+      speakKo(`${info.name} 획득!`);
+      showItemPickupPop(info);
+      updateItemHud(now);
+    }
+
+    let itemPopTimer = null;
+    function showItemPickupPop(info) {
+      const pop = document.getElementById('itemPickupPop');
+      document.getElementById('itemPickupEmoji').textContent = info.emoji;
+      document.getElementById('itemPickupTitle').textContent = `${info.name} 획득!`;
+      document.getElementById('itemPickupDesc').textContent = info.desc;
+      pop.classList.remove('hidden');
+      pop.style.animation = 'none';
+      void pop.offsetWidth;
+      pop.style.animation = 'itemPop 1.6s ease-out forwards';
+      clearTimeout(itemPopTimer);
+      itemPopTimer = setTimeout(() => pop.classList.add('hidden'), 1650);
+    }
+
+    function getBoostMult(nowMs) {
+      return nowMs < state.race.boostUntilMs ? BOOST_MULT : 1;
+    }
+
+    function updateItemHud(nowMs) {
+      const r = state.race;
+      if (!state.itemsEnabled) return;
+      const got = r.collectedLog.length;
+      document.getElementById('itemHudCount').textContent = `${got}/${r.itemsTotal}`;
+      document.getElementById('itemHudCoins').textContent = r.coins;
+
+      const parts = [];
+      if (nowMs < r.boostUntilMs) parts.push(`🚀 부스터 ${((r.boostUntilMs - nowMs) / 1000).toFixed(1)}s`);
+      if (nowMs < r.freezeUntilMs) parts.push(`❄️ 고스트 정지 ${((r.freezeUntilMs - nowMs) / 1000).toFixed(1)}s`);
+
+      if (!parts.length) {
+        // 다음 아이템 안내
+        if (state.inputMode === 'sim') {
+          const next = r.items.filter((it) => !it.collected).sort((a, b) => a.d - b.d)[0];
+          parts.push(next ? `다음 ${ITEM_TYPES[next.type].emoji}까지 ${Math.max(0, Math.round(next.d - r.playerDist))}m` : '모든 아이템을 지나왔어요!');
+        } else if (liveMap.lastFix) {
+          const near = r.items
+            .filter((it) => !it.collected && !it.expired && it.lat != null)
+            .map((it) => ({ it, dist: haversineMeters(liveMap.lastFix.lat, liveMap.lastFix.lng, it.lat, it.lng) }))
+            .sort((a, b) => a.dist - b.dist)[0];
+          parts.push(near ? `가장 가까운 ${ITEM_TYPES[near.it.type].emoji}까지 ${Math.round(near.dist)}m` : '지도에 아이템이 나타나길 기다리는 중...');
+        } else {
+          parts.push('GPS 위치를 찾으면 지도에 아이템이 나타나요');
+        }
+      }
+      document.getElementById('itemHudEffect').textContent = parts.join(' · ');
+      const bar = document.getElementById('itemHudBar');
+      bar.className = nowMs < r.boostUntilMs
+        ? 'rounded-2xl px-3.5 py-2.5 bg-orange-500/20 border border-orange-400/70 flex items-center justify-between gap-2 shrink-0'
+        : 'rounded-2xl px-3.5 py-2.5 bg-amber-400/10 border border-amber-400/30 flex items-center justify-between gap-2 shrink-0';
+    }
+
+    function itemMarkerIcon(type) {
+      const info = ITEM_TYPES[type];
+      return {
+        content: `<div style="position:relative;width:34px;height:34px;animation:itemBob 1.4s ease-in-out infinite;transform:translate(-50%,-50%);">
+          <div style="position:absolute;inset:-6px;border-radius:9999px;background:${info.color};opacity:.25;animation:livePulse 1.8s ease-out infinite;"></div>
+          <div style="position:relative;width:34px;height:34px;border-radius:9999px;background:#0f172a;border:2px solid ${info.color};display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.5);">${info.emoji}</div></div>`,
+        anchor: new naver.maps.Point(0, 0)
+      };
+    }
+
+    // 지도에 아직 안 그려진 아이템 마커 생성
+    function renderLiveMapItems() {
+      if (!liveMap.map || !window.naver) return;
+      state.race.items.forEach((it) => {
+        if (it.collected || it.expired || it.lat == null || it.marker) return;
+        it.marker = new naver.maps.Marker({
+          map: liveMap.map,
+          position: new naver.maps.LatLng(it.lat, it.lng),
+          icon: itemMarkerIcon(it.type),
+          zIndex: 15
+        });
+      });
+    }
+
+    function clearItemMarkers() {
+      state.race.items.forEach((it) => {
+        if (it.marker) { try { it.marker.setMap(null); } catch (_) {} it.marker = null; }
+      });
+    }
+
+    function summarizeCollectedItems(log) {
+      const counts = {};
+      log.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+      return Object.entries(counts).map(([t, n]) => `${ITEM_TYPES[t].emoji}×${n}`).join('  ');
+    }
+
+    // =========================================================================
+    // LIVE MAP (달리는 중 실시간 내 위치·경로 + 고스트 위치)
+    // =========================================================================
+    const liveMap = {
+      map: null,
+      playerMarker: null,
+      playerLine: null,
+      ghostLine: null,
+      ghostMarker: null,
+      ghostCum: null,      // 고스트 경로 누적 거리 배열
+      ghostRoutePts: null,
+      follow: true,
+      lastGhostUpdateMs: 0,
+      lastFix: null,
+      session: 0,          // 레이스가 바뀌면 이전 비동기 로딩 결과 무시
+    };
+
+    function setLiveMapStatus(msg) {
+      const el = document.getElementById('liveMapStatus');
+      if (!el) return;
+      if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+      else el.classList.add('hidden');
+    }
+
+    function liveDotIcon(color, size, pulse) {
+      const ring = pulse
+        ? `<div style="position:absolute;inset:-7px;border-radius:9999px;background:${color};opacity:.28;animation:livePulse 1.6s ease-out infinite;"></div>`
+        : '';
+      return {
+        content: `<div style="position:relative;width:${size}px;height:${size}px;transform:translate(-50%,-50%);">${ring}
+          <div style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:3px solid #0f172a;box-shadow:0 0 0 2px ${color}88;"></div></div>`,
+        anchor: new naver.maps.Point(0, 0)
+      };
+    }
+
+    function buildCumulative(route) {
+      const cum = [0];
+      for (let i = 1; i < route.length; i++) {
+        cum.push(cum[i - 1] + haversineMeters(route[i - 1].lat, route[i - 1].lng, route[i].lat, route[i].lng));
+      }
+      return cum;
+    }
+
+    function pointAlongRoute(route, cum, dist) {
+      const total = cum[cum.length - 1];
+      const d = Math.max(0, Math.min(total, dist));
+      let i = 1;
+      while (i < cum.length - 1 && cum[i] < d) i++;
+      const seg = cum[i] - cum[i - 1] || 1;
+      const f = (d - cum[i - 1]) / seg;
+      return {
+        lat: route[i - 1].lat + (route[i].lat - route[i - 1].lat) * f,
+        lng: route[i - 1].lng + (route[i].lng - route[i - 1].lng) * f
+      };
+    }
+
+    async function initLiveMap() {
+      destroyLiveMap();
+      const card = document.getElementById('liveMapCard');
+      if (state.inputMode !== 'gps') { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      document.getElementById('liveMapRecenterBtn').classList.add('hidden');
+      setLiveMapStatus('🗺️ 네이버 지도를 불러오는 중...');
+
+      const mySession = ++liveMap.session;
+      const ok = await loadNaverMaps();
+      if (mySession !== liveMap.session) return; // 그 사이 레이스가 바뀜
+      if (!ok || !(window.naver && window.naver.maps)) {
+        setLiveMapStatus('네이버 지도를 불러오지 못했습니다. 레이스는 정상적으로 기록됩니다.');
+        return;
+      }
+
+      const r = state.race;
+      const ghost = r.mode === 'ghost' ? r.ghost : null;
+      const ghostRoute = ghost && isValidRoute(ghost.route)
+        ? ghost.route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng))
+        : null;
+
+      const startPos = liveMap.lastFix
+        || (r.route.length ? r.route[r.route.length - 1] : null)
+        || (ghostRoute ? ghostRoute[0] : null)
+        || { lat: 37.5665, lng: 126.9780 };
+
+      const map = new naver.maps.Map('liveMapContainer', {
+        center: new naver.maps.LatLng(startPos.lat, startPos.lng),
+        zoom: 17,
+        mapDataControl: false,
+        scaleControl: false,
+        logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT },
+        zoomControl: true,
+        zoomControlOptions: { style: naver.maps.ZoomControlStyle.SMALL, position: naver.maps.Position.TOP_RIGHT }
+      });
+      liveMap.map = map;
+      liveMap.follow = true;
+
+      // 사용자가 지도를 직접 움직이면 자동 따라가기 해제
+      naver.maps.Event.addListener(map, 'dragstart', () => {
+        liveMap.follow = false;
+        document.getElementById('liveMapRecenterBtn').classList.remove('hidden');
+      });
+
+      if (ghostRoute) {
+        liveMap.ghostRoutePts = ghostRoute;
+        liveMap.ghostCum = buildCumulative(ghostRoute);
+        liveMap.ghostLine = new naver.maps.Polyline({
+          map, path: ghostRoute.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
+          strokeColor: '#22d3ee', strokeWeight: 5, strokeOpacity: 0.7,
+          strokeStyle: 'shortdash', strokeLineCap: 'round', strokeLineJoin: 'round'
+        });
+        liveMap.ghostMarker = new naver.maps.Marker({
+          map, position: new naver.maps.LatLng(ghostRoute[0].lat, ghostRoute[0].lng),
+          icon: liveDotIcon('#22d3ee', 14, false), zIndex: 20
+        });
+        document.getElementById('liveMapGhostLegend').classList.remove('hidden');
+      } else {
+        document.getElementById('liveMapGhostLegend').classList.add('hidden');
+      }
+
+      liveMap.playerLine = new naver.maps.Polyline({
+        map, path: r.route.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
+        strokeColor: '#a3e635', strokeWeight: 6, strokeOpacity: 0.95,
+        strokeLineCap: 'round', strokeLineJoin: 'round'
+      });
+
+      renderLiveMapItems();
+
+      if (liveMap.lastFix) {
+        updateLiveMapPlayer(liveMap.lastFix.lat, liveMap.lastFix.lng, false);
+      } else {
+        setLiveMapStatus('📡 GPS 위치를 찾는 중... (야외에서 잠시 기다려 주세요)');
+      }
+    }
+
+    // GPS 수신 때마다 호출: 내 위치 마커 이동 (+ 새 경로점이면 선 연장)
+    function updateLiveMapPlayer(lat, lng, addedRoutePoint) {
+      liveMap.lastFix = { lat, lng };
+      if (!liveMap.map) return;
+      setLiveMapStatus(null);
+      const pos = new naver.maps.LatLng(lat, lng);
+
+      if (!liveMap.playerMarker) {
+        liveMap.playerMarker = new naver.maps.Marker({
+          map: liveMap.map, position: pos, icon: liveDotIcon('#a3e635', 18, true), zIndex: 30
+        });
+        liveMap.map.setCenter(pos);
+      } else {
+        liveMap.playerMarker.setPosition(pos);
+      }
+
+      if (addedRoutePoint && liveMap.playerLine) {
+        liveMap.playerLine.getPath().push(pos);
+      }
+      if (liveMap.follow) liveMap.map.panTo(pos, { duration: 400 });
+    }
+
+    // 레이스 루프에서 호출: 고스트 위치를 고스트 경로 위에 표시 (1초마다)
+    function updateLiveMapGhost(ghostDist, nowMs) {
+      if (!liveMap.map || !liveMap.ghostMarker || !liveMap.ghostCum) return;
+      if (nowMs - liveMap.lastGhostUpdateMs < 1000) return;
+      liveMap.lastGhostUpdateMs = nowMs;
+      const r = state.race;
+      const routeLen = liveMap.ghostCum[liveMap.ghostCum.length - 1];
+      const ghostTotal = (r.ghost && r.ghost.distance) || r.targetDist || 1;
+      const frac = Math.max(0, Math.min(1, ghostDist / ghostTotal));
+      const pt = pointAlongRoute(liveMap.ghostRoutePts, liveMap.ghostCum, frac * routeLen);
+      liveMap.ghostMarker.setPosition(new naver.maps.LatLng(pt.lat, pt.lng));
+    }
+
+    function destroyLiveMap() {
+      liveMap.session++;
+      clearItemMarkers();
+      [liveMap.playerMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker].forEach((o) => {
+        if (o) { try { o.setMap(null); } catch (_) {} }
+      });
+      if (liveMap.map) { try { liveMap.map.destroy(); } catch (_) {} }
+      Object.assign(liveMap, {
+        map: null, playerMarker: null, playerLine: null, ghostLine: null, ghostMarker: null,
+        ghostCum: null, ghostRoutePts: null, follow: true, lastGhostUpdateMs: 0
+      });
+      const c = document.getElementById('liveMapContainer');
+      if (c) c.innerHTML = '';
+    }
+
+    function resizeLiveMap() {
+      if (!liveMap.map || !window.naver) return;
+      const el = document.getElementById('liveMapContainer');
+      liveMap.map.setSize(new naver.maps.Size(el.clientWidth, el.clientHeight));
     }
 
     // =========================================================================
@@ -3164,6 +3723,15 @@
       // Input Source Toggle
       document.getElementById('inputModeGpsBtn').addEventListener('click', () => switchInputMode('gps'));
       document.getElementById('inputModeSimBtn').addEventListener('click', () => switchInputMode('sim'));
+      document.getElementById('itemModeBtn').addEventListener('click', () => {
+        state.itemsEnabled = !state.itemsEnabled;
+        const b = document.getElementById('itemModeBtn');
+        b.textContent = state.itemsEnabled ? '🎁 아이템 ON' : '🎁 아이템 OFF';
+        b.className = state.itemsEnabled
+          ? 'shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-amber-400/15 border-amber-400/50 text-amber-300'
+          : 'shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-slate-900 border-slate-800 text-slate-500';
+        showToast(state.itemsEnabled ? '펀런 아이템 모드 ON! 코스 곳곳의 아이템을 노려보세요 🎁' : '아이템 없이 순수 기록으로 달립니다.', 'info');
+      });
 
       // OLED Black Mode Toggle
       document.getElementById('oledToggleBtn').addEventListener('click', () => {
@@ -3325,6 +3893,14 @@
       });
 
       // Results Modal Actions
+      document.getElementById('liveMapRecenterBtn').addEventListener('click', () => {
+        liveMap.follow = true;
+        document.getElementById('liveMapRecenterBtn').classList.add('hidden');
+        if (liveMap.map && liveMap.lastFix) {
+          liveMap.map.panTo(new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng), { duration: 300 });
+        }
+      });
+
       document.getElementById('chartModeDistBtn').addEventListener('click', () => setResultViewMode('dist'));
       document.getElementById('chartModePaceBtn').addEventListener('click', () => setResultViewMode('pace'));
       document.getElementById('chartModeMapBtn').addEventListener('click', () => setResultViewMode('map'));
@@ -3343,7 +3919,9 @@
           avgPaceSec: Math.round(res.avgPaceSec),
           source: res.source,
           timeline: res.timeline,
-          route: Array.isArray(res.route) ? res.route : []
+          route: Array.isArray(res.route) ? res.route : [],
+          itemsUsed: !!(res.itemsEnabled && res.itemsCollected.length),
+          coins: res.coins || 0
         });
 
         if (ok) {
@@ -3373,7 +3951,7 @@
 
       // Responsive Canvas Resize
       window.addEventListener('resize', () => {
-        if (state.race.active) resizeRaceCanvas();
+        if (state.race.active) { resizeRaceCanvas(); resizeLiveMap(); }
         if (!document.getElementById('resultsModal').classList.contains('hidden')) {
           if (state.chartMode === 'map') resizeResultMap();
           else drawResultChart();
