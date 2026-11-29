@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>런고스트 (RunGhost) - 실시간 러닝 기록 경쟁</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Pretendard / Noto Sans KR & JetBrains Mono for Telemetry -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            telemetry: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              lime: '#a3e635',
+              cyan: '#38bdf8',
+              coral: '#fb7185',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom High-Contrast Sports Telemetry Aesthetics */
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --accent-lime: #a3e635;
+      --accent-cyan: #38bdf8;
+      --accent-coral: #fb7185;
+    }
+
+    body.oled-mode {
+      --bg-main: #000000;
+      --bg-card: #080808;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Neon Glow Buttons & Accents */
+    .btn-lime {
+      background: linear-gradient(135deg, #a3e635 0%, #65a30d 100%);
+      color: #090d16;
+      box-shadow: 0 0 22px rgba(163, 230, 53, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .btn-lime:active {
+      transform: scale(0.97);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #090d16;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+      transition: transform 0.14s ease;
+    }
+    .btn-cyan:active {
+      transform: scale(0.97);
+    }
+
+    .btn-coral {
+      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(251, 113, 133, 0.3);
+      transition: transform 0.14s ease;
+    }
+    .btn-coral:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom Pace Range Slider */
+    input[type="range"].pace-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fb7185 0%, #a3e635 50%, #38bdf8 100%);
+      outline: none;
+    }
+    input[type="range"].pace-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #a3e635;
+      box-shadow: 0 0 14px rgba(163, 230, 53, 0.7);
+      cursor: pointer;
+    }
+
+    /* Pulse Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes countdownPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .countdown-pop {
+      animation: countdownPop 0.35s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-lime-400 selection:text-slate-950">
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER (Replaces alert/confirm)
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APP SHELL HEADER (Hidden during active race)
+       ===================================================================== -->
+  <header id="mainHeader" class="sticky top-0 z-40 backdrop-blur-md bg-[#090d16]/90 border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-lime-400/15 border border-lime-400/40 flex items-center justify-center text-lime-400">
+          <!-- Runner SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 4a2 2 0 114 0 2 2 0 01-4 0zM9 21l2-6 3 2v4m-5-9l3-3 3 2 3-2m-8 4l-3 1" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">런고스트 <span class="text-lime-400 text-xs font-mono uppercase">RunGhost</span></h1>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="cloudStatusText">서버 연결 중...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Nickname & OLED Toggle -->
+      <div class="flex items-center gap-2">
+        <button id="oledToggleBtn" title="OLED 블랙 모드 전환" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition">
+          🌙 <span class="hidden sm:inline">OLED</span>
+        </button>
+        <button id="openProfileBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition">
+          <span class="w-2 h-2 rounded-full bg-lime-400"></span>
+          <span id="headerNickname" class="text-xs sm:text-sm font-bold text-white max-w-[96px] truncate">러너</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828H9v-2.828z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Input Source Switcher Bar (GPS vs Indoor Simulator) -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5 flex items-center justify-between gap-2">
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-900 border border-slate-800 w-full sm:w-auto sm:min-w-[300px]">
+        <button id="inputModeGpsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400">
+          <span>📡</span> 실제 GPS
+        </button>
+        <button id="inputModeSimBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-lime-400 text-slate-950 shadow">
+          <span>⚡</span> 실내 테스트
+        </button>
+      </div>
+      <div id="gpsPreviewBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl">
+        <span class="w-2 h-2 rounded-full bg-lime-400"></span>
+        <span id="gpsPreviewText">시뮬레이터 준비됨</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT AREA (Lobby Tabs)
+       ===================================================================== -->
+  <main id="lobbyContainer" class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 pb-24 space-y-5">
+
+    <!-- -------------------------------------------------------------------
+         TAB 1: 고스트 대결 (GHOST MODE)
+         ------------------------------------------------------------------- -->
+    <section id="tabGhost" class="space-y-5">
+      <!-- Distance Selector -->
+      <div class="card-surface rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <span class="text-lime-400">01</span> 목표 거리 선택
+          </h2>
+          <span class="text-[11px] text-slate-400 font-mono">DISTANCE</span>
+        </div>
+        <div id="ghostDistanceGrid" class="grid grid-cols-5 gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Opponent Source Selector -->
+      <div class="card-surface rounded-2xl p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <span class="text-cyan-400">02</span> 대결할 고스트 선택
+          </h2>
+          <span id="selectedGhostChip" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 truncate max-w-[170px]">
+            5'00" 페이스메이커
+          </span>
+        </div>
+
+        <!-- Opponent Sub-Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
+          <button data-opptab="pacemaker" class="opp-tab-btn py-2 rounded-lg text-xs font-bold bg-slate-800 text-cyan-300 transition">
+            🤖 페이스메이커
+          </button>
+          <button data-opptab="saved" class="opp-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+            👻 저장된 고스트
+          </button>
+          <button data-opptab="gpx" class="opp-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+            📂 GPX 업로드
+          </button>
+        </div>
+
+        <!-- Sub-panel A: Built-in Pacemakers -->
+        <div id="oppPanelPacemaker" class="grid grid-cols-2 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Sub-panel B: Saved Firebase Ghosts -->
+        <div id="oppPanelSaved" class="hidden space-y-2 max-h-64 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Sub-panel C: GPX Upload -->
+        <div id="oppPanelGpx" class="hidden space-y-3">
+          <label for="gpxFileInput" class="block border-2 border-dashed border-slate-700 hover:border-cyan-400/70 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-950/50">
+            <div class="text-2xl mb-1.5">🗺️</div>
+            <div class="text-sm font-bold text-slate-200">스마트워치 / 앱 GPX 파일 업로드</div>
+            <p class="text-xs text-slate-400 mt-1">.gpx 파일의 경로·시간 데이터를 분석해 고스트로 변환합니다</p>
+            <input id="gpxFileInput" type="file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" />
+          </label>
+          <div id="gpxPreviewCard" class="hidden rounded-xl bg-cyan-950/30 border border-cyan-500/30 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div id="gpxTitle" class="text-sm font-bold text-cyan-300">GPX 기록</div>
+                <div id="gpxMeta" class="text-xs text-slate-300 font-mono mt-0.5">0.00 km · 00:00 · 0'00"/km</div>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300">GPX</span>
+            </div>
+            <div class="flex gap-2">
+              <button id="useGpxGhostBtn" class="flex-1 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-extrabold">
+                ✓ 대결 상대로 선택
+              </button>
+              <button id="saveGpxToDbBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+                ☁️ 랭킹에 저장
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Coaching & Pre-Race Options -->
+      <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg">🎧</div>
+          <div>
+            <div class="text-sm font-bold text-white">한국어 음성 코칭 (TTS)</div>
+            <div class="text-xs text-slate-400">구간 통과 및 추월·역전 시 실시간 음성 안내</div>
+          </div>
+        </div>
+        <button id="lobbyVoiceToggle" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lime-400/20 text-lime-300 border border-lime-400/40 transition">
+          ON 켜짐
+        </button>
+      </div>
+
+      <!-- Start Ghost Race CTA -->
+      <button id="startGhostRaceBtn" class="w-full py-4 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2">
+        <span>🏁</span>
+        <span id="startGhostBtnLabel">고스트 레이스 시작 (500m)</span>
+      </button>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         TAB 2: 참여자 실시간 대결 (LIVE ROOM MODE)
+         ------------------------------------------------------------------- -->
+    <section id="tabRoom" class="hidden space-y-5">
+      <!-- Room Entry View (Shown when not inside a room) -->
+      <div id="roomEntryView" class="space-y-4">
+        <!-- Create Room Card -->
+        <div class="card-surface rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="text-rose-400">🔥</span> 새 실시간 대결 방 만들기
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">MULTIPLAYER</span>
+          </div>
+          <div id="roomDistanceGrid" class="grid grid-cols-5 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+          <button id="createRoomBtn" class="w-full py-3.5 rounded-xl btn-coral font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>➕</span> 방 생성하고 코드 받기
+          </button>
+        </div>
+
+        <!-- Join by Code Card -->
+        <div class="card-surface rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-bold text-white">🔑 방 코드로 바로 입장</h2>
+          <div class="flex gap-2">
+            <input id="joinCodeInput" type="text" maxlength="4" placeholder="4자리 코드 (예: A7K2)" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm font-mono uppercase tracking-widest text-white outline-none" />
+            <button id="joinCodeBtn" class="px-5 py-3 rounded-xl btn-cyan font-extrabold text-sm whitespace-nowrap">
+              입장
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Rooms List -->
+        <div class="card-surface rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> 열려 있는 실시간 방
+            </h2>
+            <span id="activeRoomCount" class="text-xs font-mono text-slate-400">0개 방</span>
+          </div>
+          <div id="activeRoomsList" class="space-y-2 max-h-64 overflow-y-auto">
+            <div class="text-center py-6 text-xs text-slate-500">활성화된 방을 불러오는 중...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Lobby View (Shown when inside a room) -->
+      <div id="roomLobbyView" class="hidden space-y-4">
+        <div class="card-surface rounded-2xl p-5 space-y-4 border-rose-500/30">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-rose-400 uppercase tracking-wider">실시간 대결 대기실</div>
+              <div class="flex items-center gap-2.5 mt-1">
+                <span id="lobbyRoomCode" class="text-3xl font-mono font-black tracking-widest text-white">----</span>
+                <button id="copyRoomCodeBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+                  📋 복사
+                </button>
+              </div>
+            </div>
+            <div class="text-right">
+              <span id="lobbyRoomDistance" class="inline-block px-3 py-1 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30 text-xs font-mono font-bold">1km</span>
+              <div id="lobbyRoomStatus" class="text-[11px] text-slate-400 mt-1.5">대기 중</div>
+            </div>
+          </div>
+
+          <!-- Connected Participants -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>접속 중인 러너</span>
+              <span id="lobbyParticipantCount" class="font-mono">0명</span>
+            </div>
+            <div id="lobbyParticipantsList" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Lobby Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <button id="toggleReadyBtn" class="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-extrabold text-white transition">
+              ✋ 준비 완료
+            </button>
+            <button id="leaveRoomBtn" class="py-3.5 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-800 text-sm font-bold text-slate-300 transition">
+              🚪 방 나가기
+            </button>
+          </div>
+          <button id="hostStartRaceBtn" class="hidden w-full py-4 rounded-2xl btn-lime font-black text-base flex items-center justify-center gap-2">
+            <span>🚀</span> 전원 동시 레이스 시작 (3-2-1)
+          </button>
+          <p id="nonHostWaitHint" class="hidden text-center text-xs text-slate-400">
+            방장이 레이스를 시작하면 모든 참가자 화면에서 동시에 카운트다운이 시작됩니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         TAB 3: 고스트 랭킹 (GHOST LEADERBOARD)
+         ------------------------------------------------------------------- -->
+    <section id="tabRanking" class="hidden space-y-4">
+      <div class="card-surface rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>🏆</span> 거리별 고스트 랭킹
+          </h2>
+          <span id="rankingTotalBadge" class="text-xs font-mono text-slate-400">0건</span>
+        </div>
+        <!-- Distance Filter Pills -->
+        <div id="rankingFilterBar" class="flex gap-1.5 overflow-x-auto pb-1">
+          <!-- Populated dynamically -->
+        </div>
+        <!-- Leaderboard List -->
+        <div id="rankingList" class="space-y-2.5">
+          <div class="text-center py-8 text-xs text-slate-500">저장된 고스트 기록이 아직 없습니다. 첫 기록을 남겨보세요!</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       BOTTOM NAVIGATION BAR (Hidden during active race)
+       ===================================================================== -->
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-md bg-[#090d16]/95 border-t border-slate-800">
+    <div class="max-w-3xl mx-auto grid grid-cols-3 p-1.5 gap-1">
+      <button data-tab="ghost" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition">
+        <span class="text-lg leading-none">👻</span>
+        <span class="text-[11px] font-bold">고스트 대결</span>
+      </button>
+      <button data-tab="room" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg leading-none">🔥</span>
+        <span class="text-[11px] font-bold">실시간 대결</span>
+      </button>
+      <button data-tab="ranking" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+        <span class="text-lg leading-none">🏆</span>
+        <span class="text-[11px] font-bold">고스트 랭킹</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       ACTIVE RACE HUD (Full-Screen High-Contrast Telemetry)
+       ===================================================================== -->
+  <section id="raceHudView" class="hidden fixed inset-0 z-50 bg-[#090d16] flex flex-col overflow-y-auto">
+    <!-- Top HUD Status Bar -->
+    <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hudModeBadge" class="px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold shrink-0">GHOST</span>
+        <span id="hudOpponentName" class="text-xs sm:text-sm font-bold text-white truncate">vs 5'00" 페이스메이커</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="hudGpsBadge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400">SIM</span>
+        <button id="hudVoiceBtn" title="음성 코칭 토글" class="p-2 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold">🔊</button>
+        <button id="hudOledLockBtn" title="오터치 방지 절전 잠금" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+          🔒 절전잠금
+        </button>
+        <button id="hudAbortBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300">
+          종료
+        </button>
+      </div>
+    </div>
+
+    <!-- Main HUD Body -->
+    <div class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
+
+      <!-- Live Race Track Canvas -->
+      <div class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span>LIVE TRACK TELEMETRY</span>
+          <span id="hudProgressPct" class="text-lime-400 font-bold">0.0%</span>
+        </div>
+        <div class="w-full h-[145px] sm:h-[165px] relative rounded-xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
+          <canvas id="raceTrackCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Real-Time Gap Banner -->
+      <div id="hudGapBanner" class="rounded-2xl px-4 py-3 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors">
+        <div>
+          <div id="hudGapLabel" class="text-[11px] font-bold text-slate-300 uppercase">고스트와의 실시간 격차</div>
+          <div id="hudGapValue" class="text-xl sm:text-2xl font-black font-mono text-lime-400 tabular-nums mt-0.5">0.0m 동률</div>
+        </div>
+        <div class="text-right">
+          <div id="hudRankLabel" class="text-[11px] text-slate-400 font-bold">예상 시차</div>
+          <div id="hudTimeGap" class="text-lg sm:text-xl font-extrabold font-mono text-white tabular-nums">±0초</div>
+        </div>
+      </div>
+
+      <!-- Big Telemetry Readouts -->
+      <div class="grid grid-cols-3 gap-2.5 shrink-0">
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-slate-400">현재 페이스</div>
+          <div id="hudPace" class="text-2xl sm:text-3xl font-black font-mono text-lime-400 tabular-nums mt-1">0'00"</div>
+          <div class="text-[10px] font-mono text-slate-500">/km</div>
+        </div>
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-slate-400">경과 시간</div>
+          <div id="hudElapsed" class="text-2xl sm:text-3xl font-black font-mono text-white tabular-nums mt-1">00:00</div>
+          <div class="text-[10px] font-mono text-slate-500">MM:SS</div>
+        </div>
+        <div class="card-surface rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-bold text-slate-400">거리 (km)</div>
+          <div id="hudDistance" class="text-2xl sm:text-3xl font-black font-mono text-cyan-400 tabular-nums mt-1">0.00</div>
+          <div id="hudTargetDist" class="text-[10px] font-mono text-slate-400">/ 0.50 km</div>
+        </div>
+      </div>
+
+      <!-- Indoor Simulator Deck (Visible in SIM mode) -->
+      <div id="simControlDeck" class="card-surface rounded-2xl p-4 space-y-3 border-lime-400/25 shrink-0">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-lime-300 flex items-center gap-1.5">
+            <span>⚡</span> 실내 테스트 시뮬레이터
+          </div>
+          <div class="text-xs font-mono text-slate-300">
+            설정 페이스: <strong id="simPaceReadout" class="text-lime-400">5'00"/km</strong>
+            <span id="simSpeedReadout" class="text-slate-400 ml-1">(12.0 km/h)</span>
+          </div>
+        </div>
+
+        <!-- Pace Slider (180s = 3'00" fast to 480s = 8'00" slow; inverted visually so right = faster!) -->
+        <div class="space-y-1">
+          <input id="simPaceSlider" type="range" min="180" max="480" step="5" value="300" class="pace-slider" style="direction: rtl;" />
+          <div class="flex justify-between text-[10px] font-mono text-slate-400">
+            <span>8'00" (천천히)</span>
+            <span>5'30" (보통)</span>
+            <span>3'00" (전력질주)</span>
+          </div>
+        </div>
+
+        <!-- Quick Presets + Spurt Boost -->
+        <div class="grid grid-cols-4 gap-2">
+          <button data-simpace="360" class="sim-preset-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-slate-200">6'00"</button>
+          <button data-simpace="300" class="sim-preset-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-slate-200">5'00"</button>
+          <button data-simpace="240" class="sim-preset-btn py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono font-bold text-slate-200">4'00"</button>
+          <button id="simSpurtBtn" class="py-2 rounded-xl btn-coral text-xs font-black flex items-center justify-center gap-1 select-none">
+            🔥 스퍼트
+          </button>
+        </div>
+        <div id="spurtActiveBar" class="hidden h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div id="spurtFill" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 w-full transition-all duration-100"></div>
+        </div>
+      </div>
+
+      <!-- Live Multiplayer Leaderboard (Visible in Room Race) -->
+      <div id="liveLeaderboardPanel" class="hidden card-surface rounded-2xl p-3.5 space-y-2 flex-1 min-h-[120px]">
+        <div class="flex items-center justify-between text-xs font-bold text-rose-300">
+          <span>🔥 실시간 참여자 순위</span>
+          <span class="text-[10px] font-mono text-slate-400">LIVE SYNC</span>
+        </div>
+        <div id="liveLeaderboardList" class="space-y-1.5 max-h-48 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Wake Lock & GPS Status Footer -->
+      <div class="text-center text-[11px] text-slate-500 pb-2 flex items-center justify-center gap-3">
+        <span id="wakeLockIndicator">🔋 화면 꺼짐 방지 대기</span>
+        <span>·</span>
+        <span id="gpsFilterIndicator">정확도 필터: ≤25m</span>
+      </div>
+    </div>
+
+    <!-- 3-2-1 Synchronized Countdown Overlay -->
+    <div id="countdownOverlay" class="hidden fixed inset-0 z-[70] bg-[#090d16]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+      <div class="text-sm font-bold text-cyan-400 tracking-widest uppercase">GET READY</div>
+      <div id="countdownNumber" class="text-8xl font-black font-mono text-lime-400 drop-shadow-[0_0_30px_rgba(163,230,53,0.6)]">3</div>
+      <div id="countdownSub" class="text-sm text-slate-300">레이스 출발 준비!</div>
+    </div>
+
+    <!-- OLED Power-Saving Anti-Touch Lock Overlay -->
+    <div id="oledLockOverlay" class="hidden fixed inset-0 z-[80] bg-black flex flex-col items-center justify-between py-12 px-6 select-none touch-none">
+      <div class="text-xs font-mono text-slate-600 tracking-widest uppercase">OLED 절전 · 오터치 방지 잠금</div>
+
+      <div class="text-center space-y-6 w-full max-w-sm">
+        <div>
+          <div class="text-xs text-slate-500 font-bold">현재 페이스</div>
+          <div id="lockPace" class="text-7xl font-black font-mono text-lime-400 tabular-nums mt-1">0'00"</div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-900">
+          <div>
+            <div class="text-xs text-slate-500">달린 거리</div>
+            <div id="lockDist" class="text-3xl font-black font-mono text-white tabular-nums mt-1">0.00 km</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">실시간 격차</div>
+            <div id="lockGap" class="text-3xl font-black font-mono text-cyan-400 tabular-nums mt-1">0m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hold 1.5s to Unlock Button -->
+      <div class="w-full max-w-xs space-y-2 text-center">
+        <button id="unlockHoldBtn" class="relative w-full py-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 font-bold text-sm overflow-hidden">
+          <div id="unlockProgressFill" class="absolute inset-y-0 left-0 bg-lime-400/30 w-0 pointer-events-none"></div>
+          <span class="relative z-10">🔓 길게 눌러 잠금 해제 (1.5초)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       POST-RACE RESULTS & ANALYTICS MODAL
+       ===================================================================== -->
+  <div id="resultsModal" class="hidden fixed inset-0 z-[90] bg-[#090d16]/95 backdrop-blur-md overflow-y-auto p-4 flex items-start sm:items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-5 my-4 border-slate-700/80 shadow-2xl">
+      <!-- Result Header Badge -->
+      <div class="text-center space-y-2">
+        <div id="resultBadge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black bg-lime-400/20 text-lime-300 border border-lime-400/40">
+          🏆 고스트 격파 성공!
+        </div>
+        <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-black text-white">완주했습니다!</h2>
+        <p id="resultSubline" class="text-xs sm:text-sm text-slate-400">vs 5'00" 페이스메이커 · 500m</p>
+      </div>
+
+      <!-- Core Stats Grid -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+          <div class="text-[11px] text-slate-400">완주 기록</div>
+          <div id="resFinishTime" class="text-xl font-black font-mono text-white tabular-nums mt-1">00:00</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+          <div class="text-[11px] text-slate-400">평균 페이스</div>
+          <div id="resAvgPace" class="text-xl font-black font-mono text-lime-400 tabular-nums mt-1">0'00"</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3 text-center">
+          <div class="text-[11px] text-slate-400">최종 격차</div>
+          <div id="resFinalGap" class="text-xl font-black font-mono text-cyan-400 tabular-nums mt-1">+0m</div>
+        </div>
+      </div>
+
+      <!-- Interactive Comparison Chart -->
+      <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-200">📈 기록 분석 차트</div>
+          <div class="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+            <button id="chartModeDistBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white">누적 거리</button>
+            <button id="chartModePaceBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400">구간 페이스</button>
+          </div>
+        </div>
+        <div class="w-full h-[185px] relative">
+          <canvas id="resultChartCanvas"></canvas>
+          <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 bg-slate-900/95 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shadow-lg"></div>
+        </div>
+        <div class="flex items-center justify-center gap-4 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span> 나 (Player)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 상대 고스트</span>
+        </div>
+      </div>
+
+      <!-- Final Room Standings (Only shown for Live Room Races) -->
+      <div id="resRoomStandingsWrap" class="hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+        <div class="text-xs font-bold text-rose-300">🏁 실시간 방 최종 순위</div>
+        <div id="resRoomStandingsList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Result Actions -->
+      <div class="space-y-2.5">
+        <button id="saveGhostRecordBtn" class="w-full py-3.5 rounded-2xl btn-cyan font-black text-sm flex items-center justify-center gap-2">
+          <span>💾</span> 내 기록 고스트로 저장 (랭킹 등록)
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="rematchBtn" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-white">
+            🔄 다시 도전
+          </button>
+          <button id="backToLobbyBtn" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-bold text-slate-300">
+            🏠 로비로 돌아가기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PROFILE / NICKNAME MODAL
+       ===================================================================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-sm w-full p-5 space-y-4 border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">🏃 러너 프로필 설정</h3>
+        <button id="closeProfileBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="nicknameInput" class="text-xs font-bold text-slate-300">닉네임 (고스트·실시간 방 표시 이름)</label>
+        <input id="nicknameInput" type="text" maxlength="16" placeholder="닉네임 입력" class="w-full bg-slate-950 border border-slate-700 focus:border-lime-400 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none" />
+      </div>
+      <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1">
+        <div class="text-[10px] font-bold text-slate-500 uppercase">USER ID (자동 익명 로그인)</div>
+        <div id="fullUserIdDisplay" class="text-[11px] font-mono text-slate-300 break-all select-all">인증 대기 중...</div>
+      </div>
+      <button id="saveProfileBtn" class="w-full py-3 rounded-xl btn-lime font-black text-sm">
+        저장하기
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       CONFIRM ABORT MODAL (No browser confirm())
+       ===================================================================== -->
+  <div id="abortModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-sm w-full p-5 space-y-4 border-rose-500/40 text-center">
+      <div class="text-3xl">⚠️</div>
+      <h3 class="text-base font-black text-white">레이스를 중단할까요?</h3>
+      <p class="text-xs text-slate-400">지금 종료하면 현재 달린 기록은 완주 기록으로 저장되지 않습니다.</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="cancelAbortBtn" class="py-3 rounded-xl bg-slate-800 text-sm font-bold text-white">계속 달리기</button>
+        <button id="confirmAbortBtn" class="py-3 rounded-xl btn-coral text-sm font-extrabold">중단하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (Firebase v11.6.1 + GPS + Ghost + Canvas)
+       ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONSTANTS & CONFIGURATION
+    // =========================================================================
+    const DISTANCES = [
+      { id: 500, label: '500m', sub: '테스트' },
+      { id: 1000, label: '1km', sub: '단거리' },
+      { id: 3000, label: '3km', sub: '중거리' },
+      { id: 5000, label: '5km', sub: '표준' },
+      { id: 10000, label: '10km', sub: '챌린지' },
+    ];
+
+    const PACEMAKERS = [
+      { id: 'pm_270', name: "4'30\" 페이스메이커", paceSec: 270, tier: '엘리트', color: '#38bdf8' },
+      { id: 'pm_300', name: "5'00\" 페이스메이커", paceSec: 300, tier: '상급', color: '#38bdf8' },
+      { id: 'pm_330', name: "5'30\" 페이스메이커", paceSec: 330, tier: '표준', color: '#38bdf8' },
+      { id: 'pm_360', name: "6'00\" 페이스메이커", paceSec: 360, tier: '입문', color: '#38bdf8' },
+    ];
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'runghost-default';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+      }
+    } catch (e) {
+      console.warn('Firebase config parse warning:', e);
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE (In-memory + Cloud Sync)
+    // =========================================================================
+    const state = {
+      // Auth & User
+      firebaseReady: false,
+      db: null,
+      auth: null,
+      user: null,
+      userId: 'runner-' + Math.random().toString(36).slice(2, 10),
+      nickname: '러너' + Math.floor(100 + Math.random() * 900),
+
+      // UI & Preferences
+      activeTab: 'ghost', // 'ghost' | 'room' | 'ranking'
+      inputMode: 'sim',   // 'gps' | 'sim'
+      voiceEnabled: true,
+      oledMode: false,
+
+      // Ghost Lobby State
+      selectedDistance: 500,
+      oppSubTab: 'pacemaker',
+      selectedGhost: {
+        type: 'pacemaker',
+        id: 'pm_300',
+        name: "5'00\" 페이스메이커",
+        paceSec: 300,
+        distance: 500,
+        timeline: null
+      },
+      uploadedGpxGhost: null,
+
+      // Cloud Data (Loaded via simple collection onSnapshot, filtered in memory)
+      savedGhosts: [],
+      activeRooms: [],
+      rankingFilter: 'all',
+
+      // Live Room State
+      roomDistance: 1000,
+      currentRoomId: null,
+      currentRoomData: null,
+      roomParticipants: [],
+      unsubRoomParticipants: null,
+      myReady: false,
+
+      // Active Race Runtime State
+      race: {
+        active: false,
+        mode: 'ghost', // 'ghost' | 'room'
+        targetDist: 500,
+        ghost: null,
+        startTimeMs: 0,
+        elapsedSec: 0,
+        playerDist: 0,
+        currentSpeedMs: 0, // m/s
+        timeline: [],      // [{t, d}] sampled every 2s
+        lastSampleSec: -2,
+        lastVoiceDist: 0,
+        wasAheadOfGhost: null,
+        finished: false,
+        finishTimeSec: 0,
+        finalGapMeters: 0,
+        savedToCloud: false,
+
+        // Simulator controls
+        simPaceSec: 300,
+        spurtUntilMs: 0,
+
+        // GPS tracking
+        gpsWatchId: null,
+        gpsPrevPos: null,
+        gpsAccuracy: null,
+        gpsSpeedEma: 0,
+
+        // Multiplayer throttling
+        lastCloudSyncMs: 0,
+        rivalsDisplay: {}, // Smooth interpolation map
+
+        // Loops & WakeLock
+        rafId: null,
+        lastFrameMs: 0,
+        countdownTimerId: null,
+        wakeLock: null,
+      },
+
+      // Results Chart
+      chartMode: 'dist', // 'dist' | 'pace'
+      lastRaceResult: null,
+    };
+
+    // =========================================================================
+    // 3. UTILITY FUNCTIONS (Formatting, Audio, Toast, Haversine)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900/95 border-cyan-400/50 text-cyan-200',
+        success: 'bg-slate-900/95 border-lime-400/60 text-lime-300',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+        warn: 'bg-amber-950/95 border-amber-400/60 text-amber-200',
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold text-center backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function formatTimeMMSS(totalSeconds) {
+      if (!isFinite(totalSeconds) || totalSeconds < 0) return '00:00';
+      const s = Math.floor(totalSeconds);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatPace(secPerKm) {
+      if (!isFinite(secPerKm) || secPerKm <= 0 || secPerKm > 1200) return "--'--\"";
+      const rounded = Math.round(secPerKm);
+      const mins = Math.floor(rounded / 60);
+      const secs = rounded % 60;
+      return `${mins}'${String(secs).padStart(2, '0')}"`;
+    }
+
+    function speedMsToPaceSec(speedMs) {
+      if (speedMs < 0.4) return 0;
+      return 1000 / speedMs;
+    }
+
+    function formatDistanceLabel(meters) {
+      return meters >= 1000 ? `${(meters / 1000).toFixed(meters % 1000 === 0 ? 0 : 1)}km` : `${meters}m`;
+    }
+
+    // Haversine formula in meters
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Web Audio API short beep (for 3-2-1-GO without external URLs)
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.12) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    // Korean Voice Coaching (Web Speech API)
+    function speakKo(text, urgent = false) {
+      if (!state.voiceEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        if (urgent) window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = 1.08;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('TTS error:', e);
+      }
+    }
+
+    // Clipboard copy using execCommand fallback (iframe safe)
+    function copyTextSafe(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(`방 코드 [${text}] 복사 완료!`, 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 코드를 직접 입력해주세요.', 'warn');
+      }
+    }
+
+    // =========================================================================
+    // 4. GHOST TIMELINE LINEAR INTERPOLATION (60FPS Smooth Movement)
+    // =========================================================================
+    function getGhostStateAtTime(ghost, elapsedSec, targetDist) {
+      if (!ghost) return { dist: 0, speedMs: 0, finished: false };
+
+      // Case 1: Built-in Pacemaker (Constant speed)
+      if (ghost.type === 'pacemaker' || !Array.isArray(ghost.timeline) || ghost.timeline.length < 2) {
+        const speedMs = 1000 / (ghost.paceSec || 300);
+        const dist = Math.min(targetDist, elapsedSec * speedMs);
+        return { dist, speedMs, finished: dist >= targetDist };
+      }
+
+      // Case 2: Recorded / GPX Timeline [{t, d}, ...]
+      const tl = ghost.timeline;
+      if (elapsedSec <= tl[0].t) {
+        return { dist: tl[0].d, speedMs: 0, finished: false };
+      }
+      const last = tl[tl.length - 1];
+      if (elapsedSec >= last.t) {
+        return { dist: Math.min(targetDist, last.d), speedMs: 0, finished: true };
+      }
+
+      // Binary search for segment containing elapsedSec
+      let lo = 0, hi = tl.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (tl[mid].t <= elapsedSec) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      const idx = Math.max(0, Math.min(tl.length - 2, hi));
+      const p1 = tl[idx];
+      const p2 = tl[idx + 1];
+      const dt = Math.max(0.001, p2.t - p1.t);
+      const ratio = (elapsedSec - p1.t) / dt;
+      const interpDist = p1.d + (p2.d - p1.d) * ratio;
+      const speedMs = Math.max(0, (p2.d - p1.d) / dt);
+
+      return {
+        dist: Math.min(targetDist, interpDist),
+        speedMs,
+        finished: interpDist >= targetDist
+      };
+    }
+
+    // =========================================================================
+    // 5. FIREBASE INITIALIZATION & REAL-TIME SUBSCRIPTIONS (Strict Rules 1-3)
+    // =========================================================================
+    async function initFirebase() {
+      const dot = document.getElementById('cloudStatusDot');
+      const statusText = document.getElementById('cloudStatusText');
+
+      if (!firebaseConfig) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusText.textContent = '로컬 데모 모드';
+        document.getElementById('fullUserIdDisplay').textContent = state.userId;
+        seedDemoGhostsIfOffline();
+        renderAllLobbyViews();
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        state.db = getFirestore(app);
+        state.auth = getAuth(app);
+
+        // RULE 3: Authenticate FIRST and await BEFORE any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(state.auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(state.auth);
+          state.user = cred.user;
+        }
+
+        state.userId = state.user.uid;
+        state.firebaseReady = true;
+        dot.className = 'w-2 h-2 rounded-full bg-lime-400';
+        statusText.textContent = '클라우드 실시간 연동';
+        document.getElementById('fullUserIdDisplay').textContent = state.userId;
+
+        // Load user's saved nickname from private profile doc
+        await loadUserProfile();
+
+        // Start real-time listeners (RULE 1 & RULE 2 compliant)
+        subscribePublicGhosts();
+        subscribePublicRooms();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        statusText.textContent = '오프라인 모드 전환';
+        document.getElementById('fullUserIdDisplay').textContent = state.userId;
+        seedDemoGhostsIfOffline();
+        renderAllLobbyViews();
+      }
+    }
+
+    async function loadUserProfile() {
+      if (!state.firebaseReady || !state.user) return;
+      try {
+        const profRef = doc(state.db, 'artifacts', appId, 'users', state.userId, 'profile', 'main');
+        const snap = await getDoc(profRef);
+        if (snap.exists() && snap.data().nickname) {
+          state.nickname = snap.data().nickname;
+        } else {
+          await setDoc(profRef, { nickname: state.nickname, updatedAt: Date.now() });
+        }
+        updateNicknameUI();
+      } catch (err) {
+        console.warn('Profile load warning:', err);
+      }
+    }
+
+    async function saveUserProfile(newNickname) {
+      const cleaned = newNickname.trim().slice(0, 16);
+      if (!cleaned) {
+        showToast('닉네임을 1글자 이상 입력해주세요.', 'warn');
+        return;
+      }
+      state.nickname = cleaned;
+      updateNicknameUI();
+
+      if (state.firebaseReady && state.user) {
+        try {
+          const profRef = doc(state.db, 'artifacts', appId, 'users', state.userId, 'profile', 'main');
+          await setDoc(profRef, { nickname: cleaned, updatedAt: Date.now() }, { merge: true });
+          // If currently inside a room, sync nickname there too
+          if (state.currentRoomId) {
+            const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${state.userId}`);
+            await updateDoc(partRef, { nickname: cleaned }).catch(() => {});
+          }
+          showToast('닉네임이 클라우드에 저장되었습니다!', 'success');
+        } catch (err) {
+          console.error('Profile save error:', err);
+          showToast('닉네임이 반영되었습니다 (로컬).', 'info');
+        }
+      } else {
+        showToast('닉네임이 변경되었습니다!', 'success');
+      }
+    }
+
+    function updateNicknameUI() {
+      document.getElementById('headerNickname').textContent = state.nickname;
+      document.getElementById('nicknameInput').value = state.nickname;
+    }
+
+    // Subscribe to saved Ghosts collection (No orderBy/where - filter/sort in memory)
+    function subscribePublicGhosts() {
+      if (!state.firebaseReady || !state.user) return;
+      const ghostsCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'ghosts');
+      onSnapshot(
+        ghostsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && d.distance && d.finishTimeSec) {
+              list.push({ id: docSnap.id, ...d });
+            }
+          });
+          // Sort fastest finish time first
+          list.sort((a, b) => a.finishTimeSec - b.finishTimeSec);
+          state.savedGhosts = list;
+          renderSavedGhostsPanel();
+          renderRankingList();
+        },
+        (err) => {
+          console.error('Ghosts snapshot error:', err);
+        }
+      );
+    }
+
+    // Subscribe to Public Rooms collection
+    function subscribePublicRooms() {
+      if (!state.firebaseReady || !state.user) return;
+      const roomsCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'rooms');
+      onSnapshot(
+        roomsCol,
+        (snapshot) => {
+          const now = Date.now();
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            // Keep rooms created/updated within last 2 hours
+            if (data && (now - (data.createdAt || 0) < 2 * 60 * 60 * 1000)) {
+              list.push({ id: docSnap.id, ...data });
+            }
+          });
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.activeRooms = list;
+          renderActiveRoomsList();
+
+          // Check if our current room changed state (e.g. Host triggered countdown!)
+          if (state.currentRoomId) {
+            const myRoom = list.find((r) => r.id === state.currentRoomId);
+            if (!myRoom) {
+              // Room closed
+              leaveCurrentRoom(false);
+              showToast('방이 종료되었습니다.', 'info');
+            } else {
+              const prevStatus = state.currentRoomData ? state.currentRoomData.status : null;
+              state.currentRoomData = myRoom;
+              renderRoomLobbyHeader();
+
+              if (myRoom.status === 'countdown' && prevStatus !== 'countdown' && !state.race.active) {
+                startSynchronizedRoomRace(myRoom);
+              }
+            }
+          }
+        },
+        (err) => {
+          console.error('Rooms snapshot error:', err);
+        }
+      );
+    }
+
+    // Subscribe to participants of the active room
+    function subscribeRoomParticipants(roomId) {
+      if (state.unsubRoomParticipants) {
+        state.unsubRoomParticipants();
+        state.unsubRoomParticipants = null;
+      }
+      if (!state.firebaseReady || !state.user) return;
+
+      const partCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'room_participants');
+      state.unsubRoomParticipants = onSnapshot(
+        partCol,
+        (snapshot) => {
+          const participants = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && d.roomId === roomId) {
+              participants.push({ docId: docSnap.id, ...d });
+            }
+          });
+          // Sort by distance desc (during race) or join time asc (in lobby)
+          participants.sort((a, b) => {
+            if (state.race.active) {
+              if (a.finished && b.finished) return (a.finishTimeSec || 9999) - (b.finishTimeSec || 9999);
+              if (a.finished) return -1;
+              if (b.finished) return 1;
+              return (b.distance || 0) - (a.distance || 0);
+            }
+            return (a.joinedAt || 0) - (b.joinedAt || 0);
+          });
+          state.roomParticipants = participants;
+
+          // Update smooth interpolation targets for live canvas
+          participants.forEach((p) => {
+            if (p.userId === state.userId) return;
+            if (!state.race.rivalsDisplay[p.userId]) {
+              state.race.rivalsDisplay[p.userId] = {
+                displayDist: p.distance || 0,
+                targetDist: p.distance || 0,
+                nickname: p.nickname,
+                paceSec: p.paceSec || 0,
+                finished: !!p.finished
+              };
+            } else {
+              state.race.rivalsDisplay[p.userId].targetDist = p.distance || 0;
+              state.race.rivalsDisplay[p.userId].nickname = p.nickname;
+              state.race.rivalsDisplay[p.userId].paceSec = p.paceSec || 0;
+              state.race.rivalsDisplay[p.userId].finished = !!p.finished;
+            }
+          });
+
+          renderRoomParticipantsLobby();
+          if (state.race.active && state.race.mode === 'room') {
+            renderLiveLeaderboard();
+          }
+          if (state.race.finished && state.race.mode === 'room') {
+            renderResultRoomStandings();
+          }
+        },
+        (err) => {
+          console.error('Participants snapshot error:', err);
+        }
+      );
+    }
+
+    function seedDemoGhostsIfOffline() {
+      // Sample ghost records for immediate local testing if Firebase config isn't injected
+      state.savedGhosts = [
+        {
+          id: 'demo_1',
+          runnerName: '한강러너민수',
+          distance: 500,
+          finishTimeSec: 138,
+          avgPaceSec: 276,
+          source: 'GPS',
+          createdAt: Date.now() - 86400000,
+          timeline: buildSyntheticTimeline(500, 138)
+        },
+        {
+          id: 'demo_2',
+          runnerName: '새벽질주지은',
+          distance: 1000,
+          finishTimeSec: 295,
+          avgPaceSec: 295,
+          source: 'GPX',
+          createdAt: Date.now() - 172800000,
+          timeline: buildSyntheticTimeline(1000, 295)
+        }
+      ];
+    }
+
+    function buildSyntheticTimeline(dist, totalSec) {
+      const tl = [{ t: 0, d: 0 }];
+      const steps = Math.max(10, Math.floor(totalSec / 2));
+      for (let i = 1; i <= steps; i++) {
+        const frac = i / steps;
+        // Slight negative split wave
+        const wave = Math.sin(frac * Math.PI * 2) * 0.015;
+        const d = Math.min(dist, Math.max(0, dist * (frac + wave)));
+        tl.push({ t: Number((totalSec * frac).toFixed(1)), d: Number(d.toFixed(1)) });
+      }
+      tl[tl.length - 1] = { t: Number(totalSec.toFixed(1)), d: dist };
+      return tl;
+    }
+
+    // =========================================================================
+    // 6. MULTIPLAYER ROOM OPERATIONS
+    // =========================================================================
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    async function createLiveRoom() {
+      if (!state.firebaseReady || !state.user) {
+        showToast('실시간 방 기능은 클라우드 연결 환경에서 사용할 수 있습니다.', 'warn');
+        return;
+      }
+      const code = generateRoomCode();
+      try {
+        const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        await setDoc(roomRef, {
+          code,
+          hostId: state.userId,
+          hostName: state.nickname,
+          distance: state.roomDistance,
+          status: 'waiting', // 'waiting' | 'countdown' | 'racing'
+          startAt: null,
+          createdAt: Date.now(),
+        });
+        await joinLiveRoom(code);
+        showToast(`방 [${code}] 생성 완료! 친구에게 코드를 공유하세요.`, 'success');
+      } catch (err) {
+        console.error('Create room error:', err);
+        showToast('방 생성 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    async function joinLiveRoom(codeInput) {
+      if (!state.firebaseReady || !state.user) {
+        showToast('클라우드 연결을 확인해주세요.', 'warn');
+        return;
+      }
+      const code = codeInput.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('4자리 방 코드를 입력해주세요.', 'warn');
+        return;
+      }
+      try {
+        const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(`방 코드 [${code}]를 찾을 수 없습니다.`, 'error');
+          return;
+        }
+        const roomData = { id: snap.id, ...snap.data() };
+        state.currentRoomId = code;
+        state.currentRoomData = roomData;
+        state.myReady = false;
+
+        // Register participant doc
+        const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${code}_${state.userId}`);
+        await setDoc(partRef, {
+          roomId: code,
+          userId: state.userId,
+          nickname: state.nickname,
+          inputMode: state.inputMode,
+          ready: false,
+          distance: 0,
+          paceSec: 0,
+          finished: false,
+          finishTimeSec: null,
+          joinedAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        subscribeRoomParticipants(code);
+        document.getElementById('roomEntryView').classList.add('hidden');
+        document.getElementById('roomLobbyView').classList.remove('hidden');
+        renderRoomLobbyHeader();
+
+        // If room is already racing, let user join in progress!
+        if (roomData.status === 'countdown' || roomData.status === 'racing') {
+          startSynchronizedRoomRace(roomData);
+        }
+      } catch (err) {
+        console.error('Join room error:', err);
+        showToast('방 입장에 실패했습니다.', 'error');
+      }
+    }
+
+    async function toggleReadyStatus() {
+      if (!state.currentRoomId || !state.firebaseReady || !state.user) return;
+      state.myReady = !state.myReady;
+      const btn = document.getElementById('toggleReadyBtn');
+      btn.textContent = state.myReady ? '✅ 준비 완료됨' : '✋ 준비 완료';
+      btn.className = state.myReady
+        ? 'py-3.5 rounded-xl bg-lime-400/20 border border-lime-400/50 text-sm font-extrabold text-lime-300 transition'
+        : 'py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-extrabold text-white transition';
+
+      try {
+        const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${state.userId}`);
+        await updateDoc(partRef, { ready: state.myReady, inputMode: state.inputMode, updatedAt: Date.now() });
+      } catch (e) {
+        console.warn('Ready update warning:', e);
+      }
+    }
+
+    async function hostTriggerRoomStart() {
+      if (!state.currentRoomId || !state.firebaseReady || !state.user) return;
+      try {
+        // Reset own telemetry before countdown
+        const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${state.userId}`);
+        await updateDoc(partRef, { distance: 0, paceSec: 0, finished: false, finishTimeSec: null });
+
+        const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', state.currentRoomId);
+        await updateDoc(roomRef, {
+          status: 'countdown',
+          startAt: Date.now() + 3600
+        });
+      } catch (err) {
+        console.error('Start room race error:', err);
+        showToast('레이스 시작 요청에 실패했습니다.', 'error');
+      }
+    }
+
+    async function leaveCurrentRoom(removeDoc = true) {
+      const prevRoomId = state.currentRoomId;
+      state.currentRoomId = null;
+      state.currentRoomData = null;
+      state.roomParticipants = [];
+      state.myReady = false;
+
+      if (state.unsubRoomParticipants) {
+        state.unsubRoomParticipants();
+        state.unsubRoomParticipants = null;
+      }
+
+      document.getElementById('roomLobbyView').classList.add('hidden');
+      document.getElementById('roomEntryView').classList.remove('hidden');
+
+      if (removeDoc && prevRoomId && state.firebaseReady && state.user) {
+        try {
+          const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${prevRoomId}_${state.userId}`);
+          await deleteDoc(partRef);
+        } catch (e) {
+          console.warn('Leave room cleanup warning:', e);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. GPX FILE PARSER (Client-side XML -> Ghost Timeline)
+    // =========================================================================
+    function handleGpxFileSelect(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const xmlText = e.target.result;
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+          const trkpts = xmlDoc.getElementsByTagName('trkpt');
+
+          if (!trkpts || trkpts.length < 2) {
+            showToast('유효한 GPX 트랙포인트(<trkpt>)를 찾을 수 없습니다.', 'error');
+            return;
+          }
+
+          let totalDist = 0;
+          let startTimeMs = null;
+          let prevLat = null, prevLon = null, prevTimeMs = null;
+          const rawPoints = [{ t: 0, d: 0 }];
+
+          for (let i = 0; i < trkpts.length; i++) {
+            const pt = trkpts[i];
+            const lat = parseFloat(pt.getAttribute('lat'));
+            const lon = parseFloat(pt.getAttribute('lon'));
+            if (!isFinite(lat) || !isFinite(lon)) continue;
+
+            const timeNode = pt.getElementsByTagName('time')[0];
+            let ptTimeMs = timeNode ? Date.parse(timeNode.textContent.trim()) : NaN;
+
+            if (prevLat !== null) {
+              const segDist = haversineMeters(prevLat, prevLon, lat, lon);
+              // Ignore GPS jump spikes in GPX (> 100m single jump)
+              if (segDist < 120) {
+                totalDist += segDist;
+              }
+            }
+
+            if (isNaN(ptTimeMs)) {
+              // Synthesize 5'30"/km pace if timestamps are absent
+              const syntheticSec = totalDist / (1000 / 330);
+              if (startTimeMs === null) startTimeMs = 0;
+              ptTimeMs = syntheticSec * 1000;
+            } else {
+              if (startTimeMs === null) startTimeMs = ptTimeMs;
+            }
+
+            const elapsedSec = Math.max(0, (ptTimeMs - startTimeMs) / 1000);
+            if (prevTimeMs === null || elapsedSec >= rawPoints[rawPoints.length - 1].t + 1.5) {
+              rawPoints.push({ t: Number(elapsedSec.toFixed(1)), d: Number(totalDist.toFixed(1)) });
+              prevTimeMs = ptTimeMs;
+            }
+
+            prevLat = lat;
+            prevLon = lon;
+          }
+
+          if (totalDist < 50) {
+            showToast('GPX 이동 거리가 너무 짧습니다 (최소 50m 이상).', 'warn');
+            return;
+          }
+
+          // Ensure final exact point and cap size to <= 450 points for lightweight Firestore storage
+          let timeline = rawPoints;
+          if (timeline.length > 450) {
+            const step = timeline.length / 450;
+            const resampled = [];
+            for (let i = 0; i < 450; i++) {
+              resampled.push(timeline[Math.floor(i * step)]);
+            }
+            resampled.push(timeline[timeline.length - 1]);
+            timeline = resampled;
+          }
+
+          const totalSec = Math.max(10, timeline[timeline.length - 1].t);
+          const avgPaceSec = totalSec / (totalDist / 1000);
+
+          // Snap to closest standard race distance or exact GPX distance
+          const nameNode = xmlDoc.getElementsByTagName('name')[0];
+          const gpxName = (nameNode && nameNode.textContent.trim())
+            ? nameNode.textContent.trim().slice(0, 18)
+            : file.name.replace(/\.gpx$/i, '').slice(0, 18);
+
+          state.uploadedGpxGhost = {
+            type: 'gpx',
+            id: 'gpx_' + Date.now(),
+            name: `${gpxName} (GPX)`,
+            runnerName: gpxName,
+            distance: Math.round(totalDist),
+            finishTimeSec: Math.round(totalSec),
+            avgPaceSec: Math.round(avgPaceSec),
+            paceSec: Math.round(avgPaceSec),
+            source: 'GPX',
+            timeline
+          };
+
+          // Show preview
+          document.getElementById('gpxPreviewCard').classList.remove('hidden');
+          document.getElementById('gpxTitle').textContent = state.uploadedGpxGhost.name;
+          document.getElementById('gpxMeta').textContent =
+            `${(totalDist / 1000).toFixed(2)}km · ${formatTimeMMSS(totalSec)} · ${formatPace(avgPaceSec)}/km (${timeline.length}pt)`;
+          showToast('GPX 파일이 고스트 타임라인으로 변환되었습니다!', 'success');
+        } catch (err) {
+          console.error('GPX parse error:', err);
+          showToast('GPX 파일을 읽는 중 오류가 발생했습니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function saveGhostToFirestore(ghostPayload) {
+      if (!state.firebaseReady || !state.user) {
+        // Offline fallback: store in memory so user sees it in ranking immediately
+        state.savedGhosts.unshift({ id: 'local_' + Date.now(), ...ghostPayload });
+        state.savedGhosts.sort((a, b) => a.finishTimeSec - b.finishTimeSec);
+        renderSavedGhostsPanel();
+        renderRankingList();
+        showToast('고스트 기록이 로컬 랭킹에 등록되었습니다!', 'success');
+        return true;
+      }
+
+      try {
+        const ghostsCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'ghosts');
+        await addDoc(ghostsCol, {
+          ...ghostPayload,
+          userId: state.userId,
+          createdAt: Date.now()
+        });
+        showToast('고스트 기록이 클라우드 랭킹에 저장되었습니다!', 'success');
+        return true;
+      } catch (err) {
+        console.error('Save ghost error:', err);
+        showToast('고스트 저장 중 오류가 발생했습니다.', 'error');
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 8. GPS ADAPTER (Haversine + Accuracy & Noise Filtering)
+    // =========================================================================
+    function startGpsTracking() {
+      const r = state.race;
+      r.gpsPrevPos = null;
+      r.gpsAccuracy = null;
+      r.gpsSpeedEma = 0;
+
+      if (!('geolocation' in navigator)) {
+        showToast('이 기기에서 GPS를 지원하지 않아 실내 테스트 모드로 전환합니다.', 'warn');
+        switchInputMode('sim', true);
+        return;
+      }
+
+      document.getElementById('hudGpsBadge').textContent = 'GPS 수신중...';
+
+      r.gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy, speed } = pos.coords;
+          const ts = pos.timestamp || Date.now();
+          r.gpsAccuracy = Math.round(accuracy);
+
+          const badge = document.getElementById('hudGpsBadge');
+          badge.textContent = `GPS ±${r.gpsAccuracy}m`;
+          badge.className = r.gpsAccuracy <= 15
+            ? 'px-2 py-1 rounded-lg bg-lime-400/15 border border-lime-400/40 text-[11px] font-mono text-lime-300'
+            : r.gpsAccuracy <= 25
+              ? 'px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-[11px] font-mono text-amber-300'
+              : 'px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono text-rose-300';
+
+          // Filter 1: Ignore noisy accuracy > 25m
+          if (accuracy > 25) return;
+
+          if (!r.gpsPrevPos) {
+            r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
+            return;
+          }
+
+          const dt = (ts - r.gpsPrevPos.ts) / 1000;
+          if (dt <= 0.2) return;
+
+          const stepDist = haversineMeters(r.gpsPrevPos.lat, r.gpsPrevPos.lon, latitude, longitude);
+
+          // Filter 2: Ignore micro-jitter < 2m
+          if (stepDist < 2.0) {
+            // Decay speed gently if standing still
+            r.gpsSpeedEma *= 0.7;
+            r.currentSpeedMs = r.gpsSpeedEma;
+            return;
+          }
+
+          const calcSpeed = stepDist / dt;
+          // Filter 3: Cap unrealistic GPS jump > 8.5 m/s (~30.6 km/h)
+          if (calcSpeed > 8.5) {
+            r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
+            return;
+          }
+
+          // Valid movement
+          if (r.active && !r.finished) {
+            r.playerDist += stepDist;
+          }
+          const rawSpeed = (speed !== null && speed >= 0 && speed <= 8.5) ? speed : calcSpeed;
+          r.gpsSpeedEma = r.gpsSpeedEma === 0 ? rawSpeed : (r.gpsSpeedEma * 0.55 + rawSpeed * 0.45);
+          r.currentSpeedMs = r.gpsSpeedEma;
+          r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
+        },
+        (err) => {
+          console.warn('GPS watch error:', err);
+          showToast('GPS 권한이 거부되었거나 신호가 약해 실내 테스트 모드로 전환합니다.', 'warn');
+          stopGpsTracking();
+          switchInputMode('sim', true);
+        },
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 12000 }
+      );
+    }
+
+    function stopGpsTracking() {
+      if (state.race.gpsWatchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(state.race.gpsWatchId);
+        state.race.gpsWatchId = null;
+      }
+    }
+
+    // Screen Wake Lock
+    async function requestWakeLock() {
+      const ind = document.getElementById('wakeLockIndicator');
+      if (!('wakeLock' in navigator)) {
+        ind.textContent = '🔋 절전 방지 미지원 브라우저';
+        return;
+      }
+      try {
+        state.race.wakeLock = await navigator.wakeLock.request('screen');
+        ind.textContent = '🔋 화면 꺼짐 방지 활성';
+        ind.className = 'text-lime-400';
+      } catch (e) {
+        ind.textContent = '🔋 화면 꺼짐 방지 대기';
+      }
+    }
+
+    function releaseWakeLock() {
+      if (state.race.wakeLock) {
+        state.race.wakeLock.release().catch(() => {});
+        state.race.wakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.race.active && !state.race.finished) {
+        requestWakeLock();
+      }
+    });
+
+    // =========================================================================
+    // 9. RACE ENGINE (Countdown, 60fps Loop, Voice Coaching, Finish)
+    // =========================================================================
+    function startGhostRace(customGhost = null, customDist = null) {
+      const ghost = customGhost || state.selectedGhost;
+      const targetDist = customDist || state.selectedDistance;
+
+      prepareRaceSession({
+        mode: 'ghost',
+        targetDist,
+        ghost,
+        opponentLabel: `vs ${ghost.name}`
+      });
+
+      runCountdown(Date.now() + 3200, () => beginActiveRaceLoop());
+    }
+
+    function startSynchronizedRoomRace(roomData) {
+      prepareRaceSession({
+        mode: 'room',
+        targetDist: roomData.distance || 1000,
+        ghost: null,
+        opponentLabel: `방 [${roomData.code}] 실시간 대결`
+      });
+
+      const targetStartAt = roomData.startAt || (Date.now() + 3000);
+      runCountdown(targetStartAt, () => {
+        beginActiveRaceLoop();
+        // Host updates room status to 'racing'
+        if (state.firebaseReady && state.user && roomData.hostId === state.userId) {
+          const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', roomData.code);
+          updateDoc(roomRef, { status: 'racing' }).catch(() => {});
+        }
+      });
+    }
+
+    function prepareRaceSession({ mode, targetDist, ghost, opponentLabel }) {
+      const r = state.race;
+      cleanupRaceRuntime();
+
+      r.active = true;
+      r.mode = mode;
+      r.targetDist = targetDist;
+      r.ghost = ghost;
+      r.elapsedSec = 0;
+      r.playerDist = 0;
+      r.currentSpeedMs = 0;
+      r.timeline = [{ t: 0, d: 0 }];
+      r.lastSampleSec = 0;
+      r.lastVoiceDist = 0;
+      r.wasAheadOfGhost = null;
+      r.finished = false;
+      r.finishTimeSec = 0;
+      r.finalGapMeters = 0;
+      r.savedToCloud = false;
+      r.spurtUntilMs = 0;
+      r.lastCloudSyncMs = 0;
+
+      // Show Race HUD
+      document.getElementById('mainHeader').classList.add('hidden');
+      document.getElementById('lobbyContainer').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('resultsModal').classList.add('hidden');
+      document.getElementById('raceHudView').classList.remove('hidden');
+
+      // Configure HUD badges
+      const modeBadge = document.getElementById('hudModeBadge');
+      if (mode === 'ghost') {
+        modeBadge.textContent = 'GHOST';
+        modeBadge.className = 'px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold shrink-0';
+        document.getElementById('liveLeaderboardPanel').classList.add('hidden');
+        document.getElementById('hudGapLabel').textContent = '고스트와의 실시간 격차';
+        document.getElementById('hudRankLabel').textContent = '예상 시차';
+      } else {
+        modeBadge.textContent = 'LIVE ROOM';
+        modeBadge.className = 'px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-extrabold shrink-0';
+        document.getElementById('liveLeaderboardPanel').classList.remove('hidden');
+        document.getElementById('hudGapLabel').textContent = '선두와의 실시간 격차';
+        document.getElementById('hudRankLabel').textContent = '현재 순위';
+      }
+
+      document.getElementById('hudOpponentName').textContent = opponentLabel;
+      document.getElementById('hudTargetDist').textContent = `/ ${(targetDist / 1000).toFixed(2)} km`;
+      updateVoiceButtonsUI();
+      updateSimDeckVisibility();
+      resizeRaceCanvas();
+      requestWakeLock();
+
+      if (state.inputMode === 'gps') {
+        startGpsTracking();
+      } else {
+        document.getElementById('hudGpsBadge').textContent = 'SIM';
+        document.getElementById('hudGpsBadge').className = 'px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400';
+      }
+    }
+
+    function runCountdown(targetStartMs, onGo) {
+      const overlay = document.getElementById('countdownOverlay');
+      const numEl = document.getElementById('countdownNumber');
+      const subEl = document.getElementById('countdownSub');
+      overlay.classList.remove('hidden');
+
+      let lastSpoken = -1;
+
+      function tick() {
+        const remainMs = targetStartMs - Date.now();
+        if (remainMs <= 0) {
+          numEl.textContent = 'GO!';
+          numEl.className = 'text-8xl font-black font-mono text-lime-400 countdown-pop';
+          subEl.textContent = '전력 질주 시작!';
+          playBeep(1100, 0.28);
+          speakKo('출발!', true);
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            onGo();
+          }, 420);
+          return;
+        }
+        const secLeft = Math.ceil(remainMs / 1000);
+        if (secLeft !== lastSpoken) {
+          lastSpoken = secLeft;
+          numEl.textContent = String(secLeft);
+          numEl.classList.remove('countdown-pop');
+          void numEl.offsetWidth; // trigger reflow
+          numEl.classList.add('countdown-pop');
+          subEl.textContent = `${formatDistanceLabel(state.race.targetDist)} 레이스 출발 준비`;
+          playBeep(660, 0.12);
+          if (secLeft <= 3) speakKo(String(secLeft), true);
+        }
+        state.race.countdownTimerId = setTimeout(tick, 60);
+      }
+      tick();
+    }
+
+    function beginActiveRaceLoop() {
+      const r = state.race;
+      r.startTimeMs = performance.now();
+      r.lastFrameMs = r.startTimeMs;
+      r.rafId = requestAnimationFrame(raceFrameLoop);
+    }
+
+    function raceFrameLoop(now) {
+      const r = state.race;
+      if (!r.active || r.finished) return;
+
+      const dt = Math.min(0.25, (now - r.lastFrameMs) / 1000);
+      r.lastFrameMs = now;
+      r.elapsedSec = (now - r.startTimeMs) / 1000;
+
+      // 1. Update Player Movement (Simulator or GPS)
+      if (state.inputMode === 'sim') {
+        const baseSpeed = 1000 / r.simPaceSec;
+        const isSpurting = now < r.spurtUntilMs;
+        const spurtBoost = isSpurting ? 1.85 : 0; // +1.85 m/s burst
+        r.currentSpeedMs = baseSpeed + spurtBoost;
+        r.playerDist += r.currentSpeedMs * dt;
+
+        // Update spurt progress bar
+        const spurtBar = document.getElementById('spurtActiveBar');
+        const spurtFill = document.getElementById('spurtFill');
+        if (isSpurting) {
+          spurtBar.classList.remove('hidden');
+          const pct = Math.max(0, Math.min(100, ((r.spurtUntilMs - now) / 3500) * 100));
+          spurtFill.style.width = `${pct}%`;
+        } else {
+          spurtBar.classList.add('hidden');
+        }
+      }
+
+      // 2. Sample Player Timeline every 2 seconds for Ghost Saving & Post-Race Chart
+      if (r.elapsedSec - r.lastSampleSec >= 2.0) {
+        r.lastSampleSec = r.elapsedSec;
+        r.timeline.push({
+          t: Number(r.elapsedSec.toFixed(1)),
+          d: Number(Math.min(r.targetDist, r.playerDist).toFixed(1))
+        });
+      }
+
+      // 3. Smoothly interpolate live multiplayer rivals
+      if (r.mode === 'room') {
+        Object.values(r.rivalsDisplay).forEach((rv) => {
+          rv.displayDist += (rv.targetDist - rv.displayDist) * Math.min(1, dt * 4.5);
+        });
+        // Throttled Firestore telemetry sync every ~1.5s
+        if (now - r.lastCloudSyncMs >= 1500) {
+          r.lastCloudSyncMs = now;
+          syncMyLiveRoomTelemetry(false);
+        }
+      }
+
+      // 4. Compute Gap & Voice Coaching
+      let gapMeters = 0;
+      let timeGapSec = 0;
+      let ghostDist = 0;
+
+      if (r.mode === 'ghost') {
+        const gs = getGhostStateAtTime(r.ghost, r.elapsedSec, r.targetDist);
+        ghostDist = gs.dist;
+        gapMeters = r.playerDist - ghostDist;
+        const refSpeed = Math.max(2.0, r.currentSpeedMs || gs.speedMs || 3.3);
+        timeGapSec = gapMeters / refSpeed;
+
+        // Voice Coaching: Overtake detection with 3m hysteresis
+        if (r.elapsedSec > 4) {
+          if (r.wasAheadOfGhost === null) {
+            if (Math.abs(gapMeters) >= 3) r.wasAheadOfGhost = gapMeters > 0;
+          } else if (!r.wasAheadOfGhost && gapMeters >= 3.5) {
+            r.wasAheadOfGhost = true;
+            playBeep(980, 0.14);
+            speakKo('고스트를 추월했습니다! 지금 페이스를 유지하세요.');
+          } else if (r.wasAheadOfGhost && gapMeters <= -3.5) {
+            r.wasAheadOfGhost = false;
+            playBeep(440, 0.16);
+            speakKo('고스트에게 추월당했습니다. 조금만 힘내세요!');
+          }
+        }
+      } else {
+        // Live Room: compare vs 1st place (or 2nd place if we are 1st)
+        const others = Object.values(r.rivalsDisplay);
+        if (others.length > 0) {
+          const bestRival = others.reduce((a, b) => (a.displayDist > b.displayDist ? a : b));
+          gapMeters = r.playerDist - bestRival.displayDist;
+        }
+      }
+
+      // Voice Coaching: Distance Milestones (every 250m for <=1km, every 500m for longer)
+      const milestoneStep = r.targetDist <= 1000 ? 250 : 500;
+      const nextMilestone = r.lastVoiceDist + milestoneStep;
+      if (r.playerDist >= nextMilestone && nextMilestone < r.targetDist - 30) {
+        r.lastVoiceDist = nextMilestone;
+        const distSpeech = nextMilestone >= 1000
+          ? `${(nextMilestone / 1000).toFixed(nextMilestone % 1000 === 0 ? 0 : 1)}킬로미터`
+          : `${nextMilestone}미터`;
+        const curPaceSec = speedMsToPaceSec(r.currentSpeedMs);
+        const paceMin = Math.floor(curPaceSec / 60);
+        const paceSec = Math.round(curPaceSec % 60);
+        const gapSpeech = r.mode === 'ghost'
+          ? (gapMeters >= 2
+              ? `고스트보다 ${Math.round(gapMeters)}미터 앞서고 있습니다.`
+              : gapMeters <= -2
+                ? `고스트보다 ${Math.round(Math.abs(gapMeters))}미터 뒤처져 있습니다.`
+                : '고스트와 접전 중입니다.')
+          : '';
+        const paceSpeech = curPaceSec > 0 ? `현재 페이스 ${paceMin}분 ${paceSec}초.` : '';
+        speakKo(`${distSpeech} 통과. ${paceSpeech} ${gapSpeech}`);
+      }
+
+      // 5. Update Telemetry DOM & Canvas
+      updateRaceHudDom(gapMeters, timeGapSec);
+      drawRaceTrackCanvas(ghostDist);
+
+      // 6. Check Finish Condition
+      if (r.playerDist >= r.targetDist) {
+        finishRace(gapMeters);
+        return;
+      }
+
+      r.rafId = requestAnimationFrame(raceFrameLoop);
+    }
+
+    async function syncMyLiveRoomTelemetry(isFinished) {
+      if (!state.firebaseReady || !state.user || !state.currentRoomId) return;
+      const r = state.race;
+      try {
+        const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${state.userId}`);
+        await updateDoc(partRef, {
+          distance: Number(Math.min(r.targetDist, r.playerDist).toFixed(1)),
+          paceSec: Math.round(speedMsToPaceSec(r.currentSpeedMs)),
+          finished: isFinished,
+          finishTimeSec: isFinished ? Number(r.finishTimeSec.toFixed(1)) : null,
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        // Ignore transient write errors during run
+      }
+    }
+
+    function updateRaceHudDom(gapMeters, timeGapSec) {
+      const r = state.race;
+      const curPaceSec = speedMsToPaceSec(r.currentSpeedMs);
+      const paceStr = formatPace(curPaceSec);
+      const distKmStr = (Math.min(r.targetDist, r.playerDist) / 1000).toFixed(2);
+      const pct = Math.min(100, (r.playerDist / r.targetDist) * 100);
+
+      document.getElementById('hudPace').textContent = paceStr;
+      document.getElementById('hudElapsed').textContent = formatTimeMMSS(r.elapsedSec);
+      document.getElementById('hudDistance').textContent = distKmStr;
+      document.getElementById('hudProgressPct').textContent = `${pct.toFixed(1)}%`;
+
+      // Gap Banner Styling
+      const banner = document.getElementById('hudGapBanner');
+      const gapVal = document.getElementById('hudGapValue');
+      const timeGapEl = document.getElementById('hudTimeGap');
+
+      let lockGapShort = '0m';
+      if (gapMeters >= 1.0) {
+        banner.className = 'rounded-2xl px-4 py-3 bg-lime-400/12 border border-lime-400/45 flex items-center justify-between gap-2 shrink-0 transition-colors';
+        gapVal.className = 'text-xl sm:text-2xl font-black font-mono text-lime-400 tabular-nums mt-0.5';
+        gapVal.textContent = `▲ +${gapMeters.toFixed(1)}m 앞서는 중`;
+        lockGapShort = `+${Math.round(gapMeters)}m`;
+      } else if (gapMeters <= -1.0) {
+        banner.className = 'rounded-2xl px-4 py-3 bg-rose-500/12 border border-rose-500/45 flex items-center justify-between gap-2 shrink-0 transition-colors';
+        gapVal.className = 'text-xl sm:text-2xl font-black font-mono text-rose-400 tabular-nums mt-0.5';
+        gapVal.textContent = `▼ ${gapMeters.toFixed(1)}m 추격 중`;
+        lockGapShort = `${Math.round(gapMeters)}m`;
+      } else {
+        banner.className = 'rounded-2xl px-4 py-3 bg-cyan-400/10 border border-cyan-400/40 flex items-center justify-between gap-2 shrink-0 transition-colors';
+        gapVal.className = 'text-xl sm:text-2xl font-black font-mono text-cyan-300 tabular-nums mt-0.5';
+        gapVal.textContent = `⚡ 동률 접전!`;
+        lockGapShort = '동률';
+      }
+
+      if (r.mode === 'ghost') {
+        const secAbs = Math.abs(Math.round(timeGapSec));
+        timeGapEl.textContent = gapMeters >= 1 ? `-${secAbs}초 빠름` : gapMeters <= -1 ? `+${secAbs}초 느림` : '±0초';
+      } else {
+        // Compute current live rank
+        const allDists = [
+          { me: true, d: r.playerDist },
+          ...Object.values(r.rivalsDisplay).map((rv) => ({ me: false, d: rv.displayDist }))
+        ].sort((a, b) => b.d - a.d);
+        const myRank = allDists.findIndex((x) => x.me) + 1;
+        timeGapEl.textContent = `${myRank}위 / ${allDists.length}명`;
+      }
+
+      // Sync OLED Lock Screen numbers
+      document.getElementById('lockPace').textContent = paceStr;
+      document.getElementById('lockDist').textContent = `${distKmStr} km`;
+      document.getElementById('lockGap').textContent = lockGapShort;
+    }
+
+    function finishRace(finalGapMeters) {
+      const r = state.race;
+      r.finished = true;
+      r.active = false;
+      r.finishTimeSec = r.elapsedSec;
+      r.finalGapMeters = finalGapMeters;
+      r.timeline.push({ t: Number(r.finishTimeSec.toFixed(1)), d: r.targetDist });
+
+      stopGpsTracking();
+      releaseWakeLock();
+      document.getElementById('oledLockOverlay').classList.add('hidden');
+
+      if (r.mode === 'room') {
+        syncMyLiveRoomTelemetry(true);
+      }
+
+      playBeep(1046, 0.16);
+      setTimeout(() => playBeep(1318, 0.28), 160);
+
+      const avgPaceSec = r.finishTimeSec / (r.targetDist / 1000);
+      let won = finalGapMeters >= 0;
+      let ghostFinishSec = null;
+
+      if (r.mode === 'ghost' && r.ghost) {
+        if (r.ghost.type === 'pacemaker') {
+          ghostFinishSec = (r.targetDist / 1000) * r.ghost.paceSec;
+        } else if (r.ghost.timeline && r.ghost.timeline.length > 0) {
+          ghostFinishSec = r.ghost.finishTimeSec || r.ghost.timeline[r.ghost.timeline.length - 1].t;
+        }
+        won = ghostFinishSec ? (r.finishTimeSec <= ghostFinishSec) : (finalGapMeters >= 0);
+      }
+
+      state.lastRaceResult = {
+        mode: r.mode,
+        targetDist: r.targetDist,
+        finishTimeSec: r.finishTimeSec,
+        avgPaceSec,
+        finalGapMeters,
+        won,
+        ghost: r.ghost,
+        ghostFinishSec,
+        timeline: [...r.timeline],
+        source: state.inputMode === 'gps' ? 'GPS' : 'SIM'
+      };
+
+      const speechSummary = won
+        ? `완주했습니다! 기록은 ${formatTimeMMSS(r.finishTimeSec)}. 대결에서 승리했습니다!`
+        : `완주했습니다! 기록은 ${formatTimeMMSS(r.finishTimeSec)}. 멋진 러닝이었습니다!`;
+      speakKo(speechSummary, true);
+
+      openResultsModal();
+    }
+
+    function cleanupRaceRuntime() {
+      const r = state.race;
+      if (r.rafId) cancelAnimationFrame(r.rafId);
+      if (r.countdownTimerId) clearTimeout(r.countdownTimerId);
+      r.rafId = null;
+      r.countdownTimerId = null;
+      stopGpsTracking();
+      releaseWakeLock();
+      document.getElementById('countdownOverlay').classList.add('hidden');
+      document.getElementById('oledLockOverlay').classList.add('hidden');
+    }
+
+    function exitRaceToLobby() {
+      cleanupRaceRuntime();
+      state.race.active = false;
+      document.getElementById('raceHudView').classList.add('hidden');
+      document.getElementById('resultsModal').classList.add('hidden');
+      document.getElementById('mainHeader').classList.remove('hidden');
+      document.getElementById('lobbyContainer').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. LIVE RACE TRACK CANVAS RENDERER (High-DPI 60FPS)
+    // =========================================================================
+    const trackCanvas = document.getElementById('raceTrackCanvas');
+    const trackCtx = trackCanvas.getContext('2d');
+
+    function resizeRaceCanvas() {
+      if (!trackCanvas.parentElement) return;
+      const rect = trackCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      trackCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      trackCanvas.height = Math.max(120, Math.floor(rect.height * dpr));
+      trackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawRaceTrackCanvas(ghostDist) {
+      const r = state.race;
+      const rect = trackCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w <= 0 || h <= 0) return;
+
+      trackCtx.clearRect(0, 0, w, h);
+
+      const padX = 24;
+      const trackW = w - padX * 2;
+      const target = Math.max(1, r.targetDist);
+
+      // Background subtle grid
+      trackCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      trackCtx.lineWidth = 1;
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const x = padX + (trackW * i) / ticks;
+        trackCtx.beginPath();
+        trackCtx.moveTo(x, 14);
+        trackCtx.lineTo(x, h - 22);
+        trackCtx.stroke();
+
+        // Distance label
+        trackCtx.fillStyle = i === ticks ? '#a3e635' : '#64748b';
+        trackCtx.font = 'bold 10px "JetBrains Mono", monospace';
+        trackCtx.textAlign = i === 0 ? 'left' : i === ticks ? 'right' : 'center';
+        const distMark = (target * i) / ticks;
+        const label = i === ticks ? 'FINISH' : (distMark >= 1000 ? `${(distMark / 1000).toFixed(1)}k` : `${Math.round(distMark)}m`);
+        trackCtx.fillText(label, x, h - 6);
+      }
+
+      // Finish line checkered stripe
+      const finishX = padX + trackW;
+      trackCtx.strokeStyle = 'rgba(163, 230, 53, 0.6)';
+      trackCtx.setLineDash([4, 4]);
+      trackCtx.lineWidth = 2;
+      trackCtx.beginPath();
+      trackCtx.moveTo(finishX, 16);
+      trackCtx.lineTo(finishX, h - 24);
+      trackCtx.stroke();
+      trackCtx.setLineDash([]);
+
+      // Build lane list
+      const lanes = [];
+      if (r.mode === 'ghost') {
+        lanes.push({
+          label: '나 (YOU)',
+          dist: r.playerDist,
+          color: '#a3e635',
+          glow: 'rgba(163, 230, 53, 0.5)',
+          isPlayer: true
+        });
+        lanes.push({
+          label: r.ghost ? r.ghost.name.slice(0, 12) : 'GHOST',
+          dist: ghostDist,
+          color: '#38bdf8',
+          glow: 'rgba(56, 189, 248, 0.45)',
+          isPlayer: false
+        });
+      } else {
+        lanes.push({
+          label: `${state.nickname} (나)`,
+          dist: r.playerDist,
+          color: '#a3e635',
+          glow: 'rgba(163, 230, 53, 0.5)',
+          isPlayer: true
+        });
+        const rivalColors = ['#fb7185', '#38bdf8', '#f59e0b', '#c084fc'];
+        Object.values(r.rivalsDisplay).slice(0, 4).forEach((rv, idx) => {
+          lanes.push({
+            label: (rv.nickname || '라이벌').slice(0, 10),
+            dist: rv.displayDist,
+            color: rivalColors[idx % rivalColors.length],
+            glow: 'rgba(251, 113, 133, 0.4)',
+            isPlayer: false
+          });
+        });
+      }
+
+      // Draw each lane track & runner dot
+      const topPad = 26;
+      const availH = h - topPad - 30;
+      const laneStep = lanes.length > 1 ? availH / (lanes.length - 1) : 0;
+
+      lanes.forEach((lane, idx) => {
+        const y = lanes.length === 1 ? topPad + availH / 2 : topPad + idx * Math.min(46, laneStep);
+        const pct = Math.max(0, Math.min(1, lane.dist / target));
+        const x = padX + trackW * pct;
+
+        // Track rail background
+        trackCtx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+        trackCtx.lineWidth = lane.isPlayer ? 8 : 6;
+        trackCtx.lineCap = 'round';
+        trackCtx.beginPath();
+        trackCtx.moveTo(padX, y);
+        trackCtx.lineTo(padX + trackW, y);
+        trackCtx.stroke();
+
+        // Active progress beam
+        trackCtx.strokeStyle = lane.color;
+        trackCtx.lineWidth = lane.isPlayer ? 8 : 6;
+        trackCtx.beginPath();
+        trackCtx.moveTo(padX, y);
+        trackCtx.lineTo(Math.max(padX, x), y);
+        trackCtx.stroke();
+
+        // Glowing runner marker
+        trackCtx.save();
+        trackCtx.shadowColor = lane.glow;
+        trackCtx.shadowBlur = lane.isPlayer ? 14 : 10;
+        trackCtx.fillStyle = '#ffffff';
+        trackCtx.beginPath();
+        trackCtx.arc(x, y, lane.isPlayer ? 7 : 5.5, 0, Math.PI * 2);
+        trackCtx.fill();
+        trackCtx.strokeStyle = lane.color;
+        trackCtx.lineWidth = 3;
+        trackCtx.stroke();
+        trackCtx.restore();
+
+        // Name & meters tag above dot
+        trackCtx.fillStyle = lane.isPlayer ? '#ecfccb' : '#cbd5e1';
+        trackCtx.font = lane.isPlayer ? 'bold 11px "Noto Sans KR", sans-serif' : '10px "Noto Sans KR", sans-serif';
+        trackCtx.textAlign = pct > 0.72 ? 'right' : 'left';
+        const textX = pct > 0.72 ? x - 10 : x + 10;
+        trackCtx.fillText(`${lane.label} · ${Math.round(lane.dist)}m`, textX, y - 9);
+      });
+    }
+
+    // =========================================================================
+    // 11. POST-RACE RESULTS & INTERACTIVE COMPARISON CHART
+    // =========================================================================
+    function openResultsModal() {
+      const res = state.lastRaceResult;
+      if (!res) return;
+
+      const modal = document.getElementById('resultsModal');
+      modal.classList.remove('hidden');
+
+      const badge = document.getElementById('resultBadge');
+      const headline = document.getElementById('resultHeadline');
+      const subline = document.getElementById('resultSubline');
+
+      if (res.mode === 'ghost') {
+        if (res.won) {
+          badge.textContent = '🏆 고스트 격파 성공!';
+          badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black bg-lime-400/20 text-lime-300 border border-lime-400/40';
+          headline.textContent = '고스트보다 빠르게 완주!';
+        } else {
+          badge.textContent = '🥈 아쉽게 패배 · 기록 경신 도전!';
+          badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black bg-cyan-400/20 text-cyan-300 border border-cyan-400/40';
+          headline.textContent = '완주에 성공했습니다!';
+        }
+        subline.textContent = `vs ${res.ghost ? res.ghost.name : '고스트'} · ${formatDistanceLabel(res.targetDist)} (${res.source})`;
+        document.getElementById('resRoomStandingsWrap').classList.add('hidden');
+      } else {
+        badge.textContent = '🔥 실시간 대결 완주!';
+        badge.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        headline.textContent = '레이스 완료!';
+        subline.textContent = `방 [${state.currentRoomId || '----'}] · ${formatDistanceLabel(res.targetDist)} (${res.source})`;
+        document.getElementById('resRoomStandingsWrap').classList.remove('hidden');
+        renderResultRoomStandings();
+      }
+
+      document.getElementById('resFinishTime').textContent = formatTimeMMSS(res.finishTimeSec);
+      document.getElementById('resAvgPace').textContent = formatPace(res.avgPaceSec);
+
+      const gapEl = document.getElementById('resFinalGap');
+      if (res.mode === 'ghost' && res.ghostFinishSec) {
+        const diffSec = Math.round(res.finishTimeSec - res.ghostFinishSec);
+        gapEl.textContent = diffSec <= 0 ? `${diffSec}초 빠름` : `+${diffSec}초`;
+        gapEl.className = diffSec <= 0
+          ? 'text-xl font-black font-mono text-lime-400 tabular-nums mt-1'
+          : 'text-xl font-black font-mono text-rose-400 tabular-nums mt-1';
+      } else {
+        const m = Math.round(res.finalGapMeters);
+        gapEl.textContent = m >= 0 ? `+${m}m` : `${m}m`;
+        gapEl.className = m >= 0
+          ? 'text-xl font-black font-mono text-lime-400 tabular-nums mt-1'
+          : 'text-xl font-black font-mono text-rose-400 tabular-nums mt-1';
+      }
+
+      // Reset save button
+      const saveBtn = document.getElementById('saveGhostRecordBtn');
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<span>💾</span> 내 기록 고스트로 저장 (랭킹 등록)';
+      saveBtn.className = 'w-full py-3.5 rounded-2xl btn-cyan font-black text-sm flex items-center justify-center gap-2';
+
+      // Draw interactive chart after modal becomes visible
+      requestAnimationFrame(() => drawResultChart());
+    }
+
+    function renderResultRoomStandings() {
+      const list = document.getElementById('resRoomStandingsList');
+      if (!state.roomParticipants.length) return;
+      list.innerHTML = state.roomParticipants.map((p, idx) => {
+        const isMe = p.userId === state.userId;
+        const statusStr = p.finished ? formatTimeMMSS(p.finishTimeSec) : `${Math.round(p.distance || 0)}m 주행중`;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl ${isMe ? 'bg-lime-400/15 border border-lime-400/35' : 'bg-slate-900/90'} text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</span>
+              <span class="font-bold ${isMe ? 'text-lime-300' : 'text-white'}">${escapeHtml(p.nickname || '러너')}${isMe ? ' (나)' : ''}</span>
+            </div>
+            <span class="font-mono font-bold text-slate-200">${statusStr}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const resultCanvas = document.getElementById('resultChartCanvas');
+    const resultCtx = resultCanvas.getContext('2d');
+    let chartHoverX = null;
+
+    function drawResultChart() {
+      const res = state.lastRaceResult;
+      if (!res || !resultCanvas.parentElement) return;
+
+      const rect = resultCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(260, rect.width);
+      const h = Math.max(150, rect.height);
+      resultCanvas.width = Math.floor(w * dpr);
+      resultCanvas.height = Math.floor(h * dpr);
+      resultCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      resultCtx.clearRect(0, 0, w, h);
+
+      const pad = { top: 14, right: 14, bottom: 24, left: 42 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      const maxT = Math.max(res.finishTimeSec, res.ghostFinishSec || res.finishTimeSec, 10);
+
+      // Grid & Axes
+      resultCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      resultCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        resultCtx.beginPath();
+        resultCtx.moveTo(pad.left, y);
+        resultCtx.lineTo(w - pad.right, y);
+        resultCtx.stroke();
+      }
+
+      if (state.chartMode === 'dist') {
+        const maxD = res.targetDist;
+
+        // Y-axis labels (Distance)
+        resultCtx.fillStyle = '#64748b';
+        resultCtx.font = '10px "JetBrains Mono", monospace';
+        resultCtx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const val = maxD * (1 - i / 4);
+          const y = pad.top + (plotH * i) / 4 + 3;
+          resultCtx.fillText(val >= 1000 ? `${(val / 1000).toFixed(1)}k` : `${Math.round(val)}m`, pad.left - 6, y);
+        }
+
+        // X-axis labels (Time)
+        resultCtx.textAlign = 'center';
+        for (let i = 0; i <= 3; i++) {
+          const tVal = (maxT * i) / 3;
+          const x = pad.left + (plotW * i) / 3;
+          resultCtx.fillText(formatTimeMMSS(tVal), x, h - 6);
+        }
+
+        // Draw Ghost curve (Electric Cyan)
+        if (res.ghost) {
+          resultCtx.strokeStyle = '#38bdf8';
+          resultCtx.lineWidth = 2.5;
+          resultCtx.beginPath();
+          const steps = 60;
+          for (let i = 0; i <= steps; i++) {
+            const t = (maxT * i) / steps;
+            const gState = getGhostStateAtTime(res.ghost, t, maxD);
+            const x = pad.left + (t / maxT) * plotW;
+            const y = pad.top + (1 - gState.dist / maxD) * plotH;
+            if (i === 0) resultCtx.moveTo(x, y);
+            else resultCtx.lineTo(x, y);
+          }
+          resultCtx.stroke();
+        }
+
+        // Draw Player curve (Neon Lime)
+        resultCtx.strokeStyle = '#a3e635';
+        resultCtx.lineWidth = 3;
+        resultCtx.beginPath();
+        res.timeline.forEach((pt, idx) => {
+          const x = pad.left + (pt.t / maxT) * plotW;
+          const y = pad.top + (1 - pt.d / maxD) * plotH;
+          if (idx === 0) resultCtx.moveTo(x, y);
+          else resultCtx.lineTo(x, y);
+        });
+        resultCtx.stroke();
+
+        // Interactive Hover Inspect Line
+        const tooltip = document.getElementById('chartTooltip');
+        if (chartHoverX !== null && chartHoverX >= pad.left && chartHoverX <= w - pad.right) {
+          const tInspect = ((chartHoverX - pad.left) / plotW) * maxT;
+          const pState = getGhostStateAtTime({ type: 'recorded', timeline: res.timeline }, tInspect, maxD);
+          const gState = res.ghost ? getGhostStateAtTime(res.ghost, tInspect, maxD) : null;
+
+          resultCtx.strokeStyle = 'rgba(255,255,255,0.35)';
+          resultCtx.setLineDash([3, 3]);
+          resultCtx.beginPath();
+          resultCtx.moveTo(chartHoverX, pad.top);
+          resultCtx.lineTo(chartHoverX, pad.top + plotH);
+          resultCtx.stroke();
+          resultCtx.setLineDash([]);
+
+          tooltip.classList.remove('hidden');
+          tooltip.innerHTML = gState
+            ? `시간 ${formatTimeMMSS(tInspect)}<br><span class="text-lime-400">나: ${Math.round(pState.dist)}m</span> · <span class="text-cyan-400">고스트: ${Math.round(gState.dist)}m</span>`
+            : `시간 ${formatTimeMMSS(tInspect)} · <span class="text-lime-400">나: ${Math.round(pState.dist)}m</span>`;
+        } else {
+          tooltip.classList.add('hidden');
+        }
+      } else {
+        // Pace over time chart (sec/km)
+        const pacePts = [];
+        for (let i = 1; i < res.timeline.length; i++) {
+          const dt = res.timeline[i].t - res.timeline[i - 1].t;
+          const dd = res.timeline[i].d - res.timeline[i - 1].d;
+          if (dt > 0.3 && dd > 0.5) {
+            const pSec = Math.min(540, Math.max(150, 1000 / (dd / dt)));
+            pacePts.push({ t: res.timeline[i].t, pace: pSec });
+          }
+        }
+        const minPace = 180; // 3'00" (top)
+        const maxPace = 480; // 8'00" (bottom)
+
+        resultCtx.fillStyle = '#64748b';
+        resultCtx.font = '10px "JetBrains Mono", monospace';
+        resultCtx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+          const pVal = minPace + ((maxPace - minPace) * i) / 4;
+          const y = pad.top + (plotH * i) / 4 + 3;
+          resultCtx.fillText(formatPace(pVal), pad.left - 6, y);
+        }
+
+        // Ghost average pace reference line
+        if (res.ghost) {
+          const gPace = res.ghost.paceSec || res.ghost.avgPaceSec || 300;
+          const gy = pad.top + Math.min(1, Math.max(0, (gPace - minPace) / (maxPace - minPace))) * plotH;
+          resultCtx.strokeStyle = '#38bdf8';
+          resultCtx.setLineDash([5, 4]);
+          resultCtx.lineWidth = 2;
+          resultCtx.beginPath();
+          resultCtx.moveTo(pad.left, gy);
+          resultCtx.lineTo(w - pad.right, gy);
+          resultCtx.stroke();
+          resultCtx.setLineDash([]);
+        }
+
+        // Player pace line
+        if (pacePts.length >= 2) {
+          resultCtx.strokeStyle = '#a3e635';
+          resultCtx.lineWidth = 2.5;
+          resultCtx.beginPath();
+          pacePts.forEach((pt, idx) => {
+            const x = pad.left + (pt.t / maxT) * plotW;
+            const y = pad.top + Math.min(1, Math.max(0, (pt.pace - minPace) / (maxPace - minPace))) * plotH;
+            if (idx === 0) resultCtx.moveTo(x, y);
+            else resultCtx.lineTo(x, y);
+          });
+          resultCtx.stroke();
+        }
+        document.getElementById('chartTooltip').classList.add('hidden');
+      }
+    }
+
+    // Touch / Mouse interaction on Results Chart
+    function handleChartPointer(clientX) {
+      const rect = resultCanvas.getBoundingClientRect();
+      chartHoverX = clientX - rect.left;
+      drawResultChart();
+    }
+    resultCanvas.addEventListener('mousemove', (e) => handleChartPointer(e.clientX));
+    resultCanvas.addEventListener('mouseleave', () => { chartHoverX = null; drawResultChart(); });
+    resultCanvas.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) handleChartPointer(e.touches[0].clientX);
+    }, { passive: true });
+
+    // =========================================================================
+    // 12. LOBBY & LEADERBOARD UI RENDERERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAllLobbyViews() {
+      renderDistanceSelectors();
+      renderPacemakerCards();
+      renderSavedGhostsPanel();
+      renderActiveRoomsList();
+      renderRankingFilterBar();
+      renderRankingList();
+      updateSelectedGhostUI();
+    }
+
+    function renderDistanceSelectors() {
+      const ghostGrid = document.getElementById('ghostDistanceGrid');
+      ghostGrid.innerHTML = DISTANCES.map((d) => {
+        const active = state.selectedDistance === d.id;
+        return `
+          <button data-gdist="${d.id}" class="py-2.5 px-1 rounded-xl border text-center transition ${
+            active
+              ? 'bg-lime-400/15 border-lime-400 text-lime-300 shadow-[0_0_12px_rgba(163,230,53,0.2)]'
+              : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
+          }">
+            <div class="text-xs sm:text-sm font-black font-mono">${d.label}</div>
+            <div class="text-[10px] opacity-80">${d.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      ghostGrid.querySelectorAll('[data-gdist]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDistance = Number(btn.dataset.gdist);
+          // If current ghost is a saved ghost of another distance, reset to default pacemaker
+          if (state.selectedGhost.type === 'saved' && state.selectedGhost.distance !== state.selectedDistance) {
+            selectPacemaker(PACEMAKERS[1]);
+          }
+          renderDistanceSelectors();
+          renderPacemakerCards();
+          renderSavedGhostsPanel();
+          updateSelectedGhostUI();
+        });
+      });
+
+      const roomGrid = document.getElementById('roomDistanceGrid');
+      roomGrid.innerHTML = DISTANCES.map((d) => {
+        const active = state.roomDistance === d.id;
+        return `
+          <button data-rdist="${d.id}" class="py-2.5 px-1 rounded-xl border text-center transition ${
+            active
+              ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+              : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white'
+          }">
+            <div class="text-xs sm:text-sm font-black font-mono">${d.label}</div>
+            <div class="text-[10px] opacity-80">${d.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      roomGrid.querySelectorAll('[data-rdist]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.roomDistance = Number(btn.dataset.rdist);
+          renderDistanceSelectors();
+        });
+      });
+    }
+
+    function selectPacemaker(pm) {
+      state.selectedGhost = {
+        type: 'pacemaker',
+        id: pm.id,
+        name: pm.name,
+        paceSec: pm.paceSec,
+        distance: state.selectedDistance,
+        timeline: null
+      };
+      renderPacemakerCards();
+      updateSelectedGhostUI();
+    }
+
+    function renderPacemakerCards() {
+      const container = document.getElementById('oppPanelPacemaker');
+      container.innerHTML = PACEMAKERS.map((pm) => {
+        const active = state.selectedGhost.type === 'pacemaker' && state.selectedGhost.id === pm.id;
+        const estSec = (state.selectedDistance / 1000) * pm.paceSec;
+        return `
+          <button data-pmid="${pm.id}" class="p-3.5 rounded-2xl border text-left transition ${
+            active
+              ? 'bg-cyan-400/15 border-cyan-400 shadow-[0_0_16px_rgba(56,189,248,0.2)]'
+              : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black font-mono ${active ? 'text-cyan-300' : 'text-white'}">${formatPace(pm.paceSec)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${pm.tier}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono mt-1.5">
+              예상 완주 <strong class="text-slate-200">${formatTimeMMSS(estSec)}</strong>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-pmid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pm = PACEMAKERS.find((p) => p.id === btn.dataset.pmid);
+          if (pm) selectPacemaker(pm);
+        });
+      });
+    }
+
+    function renderSavedGhostsPanel() {
+      const container = document.getElementById('oppPanelSaved');
+      const filtered = state.savedGhosts.filter((g) => g.distance === state.selectedDistance);
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-xl bg-slate-950/50 border border-slate-800/80 text-xs text-slate-400">
+            <strong>${formatDistanceLabel(state.selectedDistance)}</strong> 종목에 저장된 고스트가 아직 없습니다.<br>
+            페이스메이커와 먼저 달려 내 기록을 고스트로 등록해보세요!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((g, idx) => {
+        const active = state.selectedGhost.id === g.id;
+        return `
+          <button data-ghostid="${g.id}" class="w-full p-3 rounded-xl border flex items-center justify-between gap-2 text-left transition ${
+            active
+              ? 'bg-cyan-400/15 border-cyan-400'
+              : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 text-center font-mono text-xs font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(g.runnerName || '익명러너')}</div>
+                <div class="text-[11px] font-mono text-slate-400">${formatPace(g.avgPaceSec)}/km · <span class="text-cyan-400">${g.source || 'GPS'}</span></div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-black font-mono text-cyan-300">${formatTimeMMSS(g.finishTimeSec)}</div>
+              <div class="text-[10px] text-slate-500">${active ? '✓ 선택됨' : '선택'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-ghostid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = filtered.find((g) => g.id === btn.dataset.ghostid);
+          if (found) {
+            state.selectedGhost = {
+              type: 'saved',
+              id: found.id,
+              name: `${found.runnerName} (${formatTimeMMSS(found.finishTimeSec)})`,
+              paceSec: found.avgPaceSec,
+              finishTimeSec: found.finishTimeSec,
+              distance: found.distance,
+              timeline: found.timeline
+            };
+            renderSavedGhostsPanel();
+            updateSelectedGhostUI();
+          }
+        });
+      });
+    }
+
+    function updateSelectedGhostUI() {
+      document.getElementById('selectedGhostChip').textContent = state.selectedGhost.name;
+      document.getElementById('startGhostBtnLabel').textContent =
+        `고스트 레이스 시작 (${formatDistanceLabel(state.selectedDistance)})`;
+    }
+
+    function renderActiveRoomsList() {
+      const container = document.getElementById('activeRoomsList');
+      document.getElementById('activeRoomCount').textContent = `${state.activeRooms.length}개 방`;
+
+      if (!state.activeRooms.length) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">현재 열려 있는 방이 없습니다. 위에서 새 방을 만들어보세요!</div>`;
+        return;
+      }
+
+      container.innerHTML = state.activeRooms.map((room) => {
+        const isWaiting = room.status === 'waiting';
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-black text-sm text-white tracking-wider">${escapeHtml(room.code)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-lime-400/15 text-lime-300">${formatDistanceLabel(room.distance)}</span>
+                <span class="text-[10px] font-bold ${isWaiting ? 'text-cyan-400' : 'text-rose-400'}">${isWaiting ? '대기중' : '진행중'}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">방장: ${escapeHtml(room.hostName || '러너')}</div>
+            </div>
+            <button data-joinroom="${escapeHtml(room.code)}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-400 hover:text-slate-950 text-xs font-extrabold text-cyan-300 transition shrink-0">
+              입장
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-joinroom]').forEach((btn) => {
+        btn.addEventListener('click', () => joinLiveRoom(btn.dataset.joinroom));
+      });
+    }
+
+    function renderRoomLobbyHeader() {
+      const room = state.currentRoomData;
+      if (!room) return;
+      document.getElementById('lobbyRoomCode').textContent = room.code;
+      document.getElementById('lobbyRoomDistance').textContent = formatDistanceLabel(room.distance);
+      document.getElementById('lobbyRoomStatus').textContent =
+        room.status === 'waiting' ? '출발 대기 중' : room.status === 'countdown' ? '카운트다운 중!' : '레이스 진행 중';
+
+      const isHost = room.hostId === state.userId;
+      document.getElementById('hostStartRaceBtn').classList.toggle('hidden', !isHost);
+      document.getElementById('nonHostWaitHint').classList.toggle('hidden', isHost);
+    }
+
+    function renderRoomParticipantsLobby() {
+      const container = document.getElementById('lobbyParticipantsList');
+      document.getElementById('lobbyParticipantCount').textContent = `${state.roomParticipants.length}명`;
+
+      container.innerHTML = state.roomParticipants.map((p) => {
+        const isMe = p.userId === state.userId;
+        const isHost = state.currentRoomData && state.currentRoomData.hostId === p.userId;
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/90 border ${isMe ? 'border-lime-400/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${p.ready ? 'bg-lime-400' : 'bg-slate-600'}"></span>
+              <span class="text-sm font-bold text-white truncate">${escapeHtml(p.nickname || '러너')}${isMe ? ' (나)' : ''}</span>
+              ${isHost ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">방장</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${p.inputMode === 'gps' ? '📡 GPS' : '⚡ SIM'}</span>
+              <span class="text-xs font-bold ${p.ready ? 'text-lime-400' : 'text-slate-500'}">${p.ready ? '준비완료' : '대기'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLiveLeaderboard() {
+      const container = document.getElementById('liveLeaderboardList');
+      const target = Math.max(1, state.race.targetDist);
+
+      // Combine live local distance for self + Firestore distance for rivals
+      const rows = state.roomParticipants.map((p) => {
+        const isMe = p.userId === state.userId;
+        const dist = isMe ? state.race.playerDist : (state.race.rivalsDisplay[p.userId]?.displayDist ?? (p.distance || 0));
+        const pace = isMe ? speedMsToPaceSec(state.race.currentSpeedMs) : (p.paceSec || 0);
+        return { ...p, isMe, dist, pace };
+      }).sort((a, b) => b.dist - a.dist);
+
+      container.innerHTML = rows.map((p, idx) => {
+        const pct = Math.min(100, (p.dist / target) * 100);
+        return `
+          <div class="p-2.5 rounded-xl ${p.isMe ? 'bg-lime-400/15 border border-lime-400/40' : 'bg-slate-950/80 border border-slate-800/80'} space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</span>
+                <span class="font-bold ${p.isMe ? 'text-lime-300' : 'text-white'} truncate">${escapeHtml(p.nickname || '러너')}${p.isMe ? ' (나)' : ''}</span>
+              </div>
+              <div class="font-mono text-[11px] text-slate-300 shrink-0">
+                <strong class="text-white">${Math.round(p.dist)}m</strong> · ${formatPace(p.pace)}
+              </div>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${p.isMe ? 'bg-lime-400' : 'bg-rose-400'} transition-all duration-300" style="width: ${pct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRankingFilterBar() {
+      const bar = document.getElementById('rankingFilterBar');
+      const items = [{ id: 'all', label: '전체' }, ...DISTANCES.map((d) => ({ id: d.id, label: d.label }))];
+      bar.innerHTML = items.map((item) => {
+        const active = state.rankingFilter === item.id;
+        return `
+          <button data-rfilter="${item.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+            active ? 'bg-lime-400 text-slate-950' : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+          }">
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('[data-rfilter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.rankingFilter = btn.dataset.rfilter === 'all' ? 'all' : Number(btn.dataset.rfilter);
+          renderRankingFilterBar();
+          renderRankingList();
+        });
+      });
+    }
+
+    function renderRankingList() {
+      const container = document.getElementById('rankingList');
+      let list = [...state.savedGhosts];
+      if (state.rankingFilter !== 'all') {
+        list = list.filter((g) => g.distance === state.rankingFilter);
+        list.sort((a, b) => a.finishTimeSec - b.finishTimeSec);
+      } else {
+        list.sort((a, b) => (a.avgPaceSec || 999) - (b.avgPaceSec || 999));
+      }
+
+      document.getElementById('rankingTotalBadge').textContent = `${list.length}건`;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">해당 거리에 등록된 고스트 기록이 없습니다.</div>`;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      container.innerHTML = list.map((g, idx) => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/85 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-7 text-center text-sm font-black font-mono ${idx < 3 ? '' : 'text-slate-500'}">
+              ${idx < 3 ? medals[idx] : `#${idx + 1}`}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-white truncate">${escapeHtml(g.runnerName || '익명러너')}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-cyan-300">${formatDistanceLabel(g.distance)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-slate-400">${g.source || 'GPS'}</span>
+              </div>
+              <div class="text-xs font-mono text-slate-400 mt-0.5">
+                완주 <strong class="text-white">${formatTimeMMSS(g.finishTimeSec)}</strong> · 평균 <strong class="text-lime-400">${formatPace(g.avgPaceSec)}</strong>/km
+              </div>
+            </div>
+          </div>
+          <button data-challengeid="${g.id}" class="px-3 py-2 rounded-xl bg-cyan-400/15 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold whitespace-nowrap transition shrink-0">
+            ⚔️ 바로 도전
+          </button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-challengeid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetGhost = list.find((g) => g.id === btn.dataset.challengeid);
+          if (!targetGhost) return;
+          state.selectedDistance = targetGhost.distance;
+          state.selectedGhost = {
+            type: 'saved',
+            id: targetGhost.id,
+            name: `${targetGhost.runnerName} (${formatTimeMMSS(targetGhost.finishTimeSec)})`,
+            paceSec: targetGhost.avgPaceSec,
+            finishTimeSec: targetGhost.finishTimeSec,
+            distance: targetGhost.distance,
+            timeline: targetGhost.timeline
+          };
+          renderAllLobbyViews();
+          startGhostRace(state.selectedGhost, targetGhost.distance);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 13. EVENT BINDINGS & INTERACTIVE UTILITIES
+    // =========================================================================
+    function switchInputMode(mode, silent = false) {
+      state.inputMode = mode;
+      const gpsBtn = document.getElementById('inputModeGpsBtn');
+      const simBtn = document.getElementById('inputModeSimBtn');
+      const preview = document.getElementById('gpsPreviewText');
+
+      if (mode === 'gps') {
+        gpsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-400 text-slate-950 shadow';
+        simBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
+        preview.textContent = '야외 GPS 모드 활성 (정확도 ≤25m)';
+        if (!silent) showToast('실제 GPS 모드로 전환했습니다. 야외에서 시작하세요!', 'info');
+      } else {
+        simBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-lime-400 text-slate-950 shadow';
+        gpsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
+        preview.textContent = '실내 시뮬레이터 준비됨';
+        if (!silent) showToast('실내 테스트 모드: 슬라이더와 스퍼트로 바로 테스트하세요!', 'info');
+      }
+      updateSimDeckVisibility();
+    }
+
+    function updateSimDeckVisibility() {
+      const deck = document.getElementById('simControlDeck');
+      deck.classList.toggle('hidden', state.inputMode !== 'sim');
+    }
+
+    function updateVoiceButtonsUI() {
+      const lobbyBtn = document.getElementById('lobbyVoiceToggle');
+      const hudBtn = document.getElementById('hudVoiceBtn');
+      if (state.voiceEnabled) {
+        lobbyBtn.textContent = 'ON 켜짐';
+        lobbyBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lime-400/20 text-lime-300 border border-lime-400/40 transition';
+        hudBtn.textContent = '🔊';
+        hudBtn.className = 'p-2 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold';
+      } else {
+        lobbyBtn.textContent = 'OFF 꺼짐';
+        lobbyBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-400 border border-slate-700 transition';
+        hudBtn.textContent = '🔇';
+        hudBtn.className = 'p-2 rounded-lg bg-slate-900 text-slate-500 text-xs font-bold';
+      }
+    }
+
+    function switchMainTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('tabGhost').classList.toggle('hidden', tab !== 'ghost');
+      document.getElementById('tabRoom').classList.toggle('hidden', tab !== 'room');
+      document.getElementById('tabRanking').classList.toggle('hidden', tab !== 'ranking');
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isCur = btn.dataset.tab === tab;
+        btn.className = isCur
+          ? 'nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition'
+          : 'nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition';
+      });
+    }
+
+    function bindEvents() {
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+      });
+
+      // Input Source Toggle
+      document.getElementById('inputModeGpsBtn').addEventListener('click', () => switchInputMode('gps'));
+      document.getElementById('inputModeSimBtn').addEventListener('click', () => switchInputMode('sim'));
+
+      // OLED Black Mode Toggle
+      document.getElementById('oledToggleBtn').addEventListener('click', () => {
+        state.oledMode = !state.oledMode;
+        document.body.classList.toggle('oled-mode', state.oledMode);
+        showToast(state.oledMode ? 'OLED 리얼 블랙 모드 적용' : '다크 텔레메트리 모드 적용', 'info');
+      });
+
+      // Profile Modal
+      document.getElementById('openProfileBtn').addEventListener('click', () => {
+        document.getElementById('profileModal').classList.remove('hidden');
+        document.getElementById('nicknameInput').focus();
+      });
+      document.getElementById('closeProfileBtn').addEventListener('click', () => {
+        document.getElementById('profileModal').classList.add('hidden');
+      });
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        await saveUserProfile(document.getElementById('nicknameInput').value);
+        document.getElementById('profileModal').classList.add('hidden');
+      });
+
+      // Opponent Sub-Tabs
+      document.querySelectorAll('.opp-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.oppSubTab = btn.dataset.opptab;
+          document.querySelectorAll('.opp-tab-btn').forEach((b) => {
+            const active = b.dataset.opptab === state.oppSubTab;
+            b.className = active
+              ? 'opp-tab-btn py-2 rounded-lg text-xs font-bold bg-slate-800 text-cyan-300 transition'
+              : 'opp-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+          });
+          document.getElementById('oppPanelPacemaker').classList.toggle('hidden', state.oppSubTab !== 'pacemaker');
+          document.getElementById('oppPanelSaved').classList.toggle('hidden', state.oppSubTab !== 'saved');
+          document.getElementById('oppPanelGpx').classList.toggle('hidden', state.oppSubTab !== 'gpx');
+        });
+      });
+
+      // GPX File Upload
+      document.getElementById('gpxFileInput').addEventListener('change', (e) => {
+        handleGpxFileSelect(e.target.files[0]);
+      });
+      document.getElementById('useGpxGhostBtn').addEventListener('click', () => {
+        if (!state.uploadedGpxGhost) return;
+        state.selectedDistance = state.uploadedGpxGhost.distance;
+        state.selectedGhost = { ...state.uploadedGpxGhost };
+        updateSelectedGhostUI();
+        showToast(`GPX 고스트(${formatDistanceLabel(state.selectedDistance)}) 선택 완료!`, 'success');
+      });
+      document.getElementById('saveGpxToDbBtn').addEventListener('click', async () => {
+        if (!state.uploadedGpxGhost) return;
+        const g = state.uploadedGpxGhost;
+        await saveGhostToFirestore({
+          runnerName: g.runnerName,
+          distance: g.distance,
+          finishTimeSec: g.finishTimeSec,
+          avgPaceSec: g.avgPaceSec,
+          source: 'GPX',
+          timeline: g.timeline
+        });
+      });
+
+      // Voice Coaching Toggles
+      const toggleVoice = () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        updateVoiceButtonsUI();
+        if (state.voiceEnabled) speakKo('음성 코칭이 켜졌습니다.', true);
+      };
+      document.getElementById('lobbyVoiceToggle').addEventListener('click', toggleVoice);
+      document.getElementById('hudVoiceBtn').addEventListener('click', toggleVoice);
+
+      // Start Ghost Race
+      document.getElementById('startGhostRaceBtn').addEventListener('click', () => {
+        startGhostRace();
+      });
+
+      // Multiplayer Room Actions
+      document.getElementById('createRoomBtn').addEventListener('click', createLiveRoom);
+      document.getElementById('joinCodeBtn').addEventListener('click', () => {
+        joinLiveRoom(document.getElementById('joinCodeInput').value);
+      });
+      document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+        if (state.currentRoomId) copyTextSafe(state.currentRoomId);
+      });
+      document.getElementById('toggleReadyBtn').addEventListener('click', toggleReadyStatus);
+      document.getElementById('leaveRoomBtn').addEventListener('click', () => leaveCurrentRoom(true));
+      document.getElementById('hostStartRaceBtn').addEventListener('click', hostTriggerRoomStart);
+
+      // Indoor Simulator Controls
+      const slider = document.getElementById('simPaceSlider');
+      function updateSimPaceDisplay(sec) {
+        state.race.simPaceSec = sec;
+        const kmh = (3600 / sec).toFixed(1);
+        document.getElementById('simPaceReadout').textContent = `${formatPace(sec)}/km`;
+        document.getElementById('simSpeedReadout').textContent = `(${kmh} km/h)`;
+      }
+      slider.addEventListener('input', (e) => updateSimPaceDisplay(Number(e.target.value)));
+      document.querySelectorAll('.sim-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.simpace);
+          slider.value = val;
+          updateSimPaceDisplay(val);
+        });
+      });
+      document.getElementById('simSpurtBtn').addEventListener('click', () => {
+        state.race.spurtUntilMs = performance.now() + 3500;
+        playBeep(920, 0.09);
+      });
+
+      // OLED Anti-Touch Lock & 1.5s Hold-to-Unlock
+      document.getElementById('hudOledLockBtn').addEventListener('click', () => {
+        document.getElementById('oledLockOverlay').classList.remove('hidden');
+      });
+
+      const unlockBtn = document.getElementById('unlockHoldBtn');
+      const unlockFill = document.getElementById('unlockProgressFill');
+      let holdStart = 0;
+      let holdRaf = null;
+
+      function startUnlockHold(e) {
+        e.preventDefault();
+        holdStart = performance.now();
+        function step(now) {
+          const pct = Math.min(100, ((now - holdStart) / 1500) * 100);
+          unlockFill.style.width = `${pct}%`;
+          if (pct >= 100) {
+            cancelUnlockHold();
+            document.getElementById('oledLockOverlay').classList.add('hidden');
+            playBeep(760, 0.08);
+            return;
+          }
+          holdRaf = requestAnimationFrame(step);
+        }
+        holdRaf = requestAnimationFrame(step);
+      }
+
+      function cancelUnlockHold() {
+        if (holdRaf) cancelAnimationFrame(holdRaf);
+        holdRaf = null;
+        unlockFill.style.width = '0%';
+      }
+
+      unlockBtn.addEventListener('mousedown', startUnlockHold);
+      unlockBtn.addEventListener('mouseup', cancelUnlockHold);
+      unlockBtn.addEventListener('mouseleave', cancelUnlockHold);
+      unlockBtn.addEventListener('touchstart', startUnlockHold, { passive: false });
+      unlockBtn.addEventListener('touchend', cancelUnlockHold);
+      unlockBtn.addEventListener('touchcancel', cancelUnlockHold);
+
+      // Abort Race Modal
+      document.getElementById('hudAbortBtn').addEventListener('click', () => {
+        document.getElementById('abortModal').classList.remove('hidden');
+      });
+      document.getElementById('cancelAbortBtn').addEventListener('click', () => {
+        document.getElementById('abortModal').classList.add('hidden');
+      });
+      document.getElementById('confirmAbortBtn').addEventListener('click', () => {
+        document.getElementById('abortModal').classList.add('hidden');
+        exitRaceToLobby();
+      });
+
+      // Results Modal Actions
+      document.getElementById('chartModeDistBtn').addEventListener('click', () => {
+        state.chartMode = 'dist';
+        document.getElementById('chartModeDistBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white';
+        document.getElementById('chartModePaceBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+        drawResultChart();
+      });
+      document.getElementById('chartModePaceBtn').addEventListener('click', () => {
+        state.chartMode = 'pace';
+        document.getElementById('chartModePaceBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white';
+        document.getElementById('chartModeDistBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+        drawResultChart();
+      });
+
+      document.getElementById('saveGhostRecordBtn').addEventListener('click', async () => {
+        const res = state.lastRaceResult;
+        if (!res || state.race.savedToCloud) return;
+        const btn = document.getElementById('saveGhostRecordBtn');
+        btn.disabled = true;
+        btn.textContent = '저장 중...';
+
+        const ok = await saveGhostToFirestore({
+          runnerName: state.nickname,
+          distance: res.targetDist,
+          finishTimeSec: Number(res.finishTimeSec.toFixed(1)),
+          avgPaceSec: Math.round(res.avgPaceSec),
+          source: res.source,
+          timeline: res.timeline
+        });
+
+        if (ok) {
+          state.race.savedToCloud = true;
+          btn.textContent = '✅ 고스트 저장 완료!';
+          btn.className = 'w-full py-3.5 rounded-2xl bg-lime-400/20 border border-lime-400/40 text-lime-300 font-black text-sm';
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<span>💾</span> 내 기록 고스트로 저장 (랭킹 등록)';
+        }
+      });
+
+      document.getElementById('rematchBtn').addEventListener('click', () => {
+        const res = state.lastRaceResult;
+        document.getElementById('resultsModal').classList.add('hidden');
+        if (res && res.mode === 'ghost') {
+          startGhostRace(res.ghost, res.targetDist);
+        } else {
+          exitRaceToLobby();
+          switchMainTab('room');
+        }
+      });
+
+      document.getElementById('backToLobbyBtn').addEventListener('click', () => {
+        exitRaceToLobby();
+      });
+
+      // Responsive Canvas Resize
+      window.addEventListener('resize', () => {
+        if (state.race.active) resizeRaceCanvas();
+        if (!document.getElementById('resultsModal').classList.contains('hidden')) drawResultChart();
+      });
+    }
+
+    // =========================================================================
+    // 14. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = async function () {
+      updateNicknameUI();
+      bindEvents();
+      renderAllLobbyViews();
+      await initFirebase();
+    };
+  </script>
+</body>
+</html>
