@@ -648,19 +648,29 @@
         </div>
       </div>
 
-      <!-- Interactive Comparison Chart -->
+      <!-- Interactive Comparison Chart & Route Map -->
       <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-slate-200">📈 기록 분석 차트</div>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-bold text-slate-200">📈 기록 분석 &amp; 주행 코스</div>
           <div class="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
             <button id="chartModeDistBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white">누적 거리</button>
             <button id="chartModePaceBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400">구간 페이스</button>
+            <button id="chartModeMapBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400">🗺️ 주행 지도</button>
           </div>
         </div>
-        <div class="w-full h-[185px] relative">
+
+        <div id="resultChartWrap" class="w-full h-[195px] relative">
           <canvas id="resultChartCanvas"></canvas>
           <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 bg-slate-900/95 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-200 shadow-lg"></div>
         </div>
+
+        <div id="resultMapWrap" class="hidden w-full h-[215px] relative rounded-xl overflow-hidden border border-slate-800">
+          <div id="resultMapContainer" class="w-full h-full"></div>
+          <div id="resultMapFallback" class="hidden absolute inset-0 bg-slate-950/92 flex items-center justify-center p-4 text-center text-xs text-slate-400">
+            네이버 지도를 표시할 수 없는 환경이거나 저장된 GPS 좌표가 없습니다.
+          </div>
+        </div>
+
         <div class="flex items-center justify-center gap-4 text-[11px] text-slate-400">
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span> 나 (Player)</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 상대 고스트</span>
@@ -772,6 +782,60 @@
     // =========================================================================
     // 2. APPLICATION STATE (In-memory + Cloud Sync)
     // =========================================================================
+    // =========================================================================
+    // NAVER MAPS 설정 — 발급받은 Client ID(= ncpKeyId)만 여기에 넣으면 됩니다.
+    // NCP 콘솔 > Application Services > Maps > Application 에서
+    // "Web 서비스 URL"에 이 페이지가 열리는 주소(도메인)를 꼭 등록하세요.
+    // =========================================================================
+    const NAVER_MAP_CLIENT_ID = '6a4b3pp4qy';
+
+    const naverMapLoader = {
+      status: 'idle', // 'idle' | 'loading' | 'ready' | 'failed'
+      waiters: [],
+    };
+
+    function loadNaverMaps() {
+      return new Promise((resolve) => {
+        if (window.naver && window.naver.maps && naverMapLoader.status !== 'failed') {
+          naverMapLoader.status = 'ready';
+          return resolve(true);
+        }
+        if (naverMapLoader.status === 'failed' || !NAVER_MAP_CLIENT_ID) return resolve(false);
+        naverMapLoader.waiters.push(resolve);
+        if (naverMapLoader.status === 'loading') return;
+        naverMapLoader.status = 'loading';
+
+        const finish = (ok) => {
+          naverMapLoader.status = ok ? 'ready' : 'failed';
+          naverMapLoader.waiters.splice(0).forEach((fn) => fn(ok));
+        };
+
+        // 인증 실패(Client ID 오류, 미등록 도메인) 시 네이버가 호출하는 전역 콜백
+        window.navermap_authFailure = function () {
+          console.warn('Naver Maps 인증 실패: Client ID 또는 Web 서비스 URL 등록을 확인하세요.');
+          finish(false);
+          showResultMapFallback('네이버 지도 인증에 실패했습니다. Client ID와 NCP 콘솔의 Web 서비스 URL 등록을 확인해 주세요.');
+        };
+        window.__onNaverMapsReady = () => finish(true);
+
+        const script = document.createElement('script');
+        script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(NAVER_MAP_CLIENT_ID)}&callback=__onNaverMapsReady`;
+        script.async = true;
+        script.onerror = () => finish(false);
+        document.head.appendChild(script);
+        setTimeout(() => { if (naverMapLoader.status === 'loading') finish(false); }, 10000);
+      });
+    }
+
+    // GPS 좌표 배열을 최대 maxPts개로 균등 샘플링 (Firestore 용량 절약)
+    function downsampleRoute(points, maxPts = 400) {
+      if (!Array.isArray(points) || points.length <= maxPts) return Array.isArray(points) ? points.slice() : [];
+      const out = [];
+      const step = (points.length - 1) / (maxPts - 1);
+      for (let i = 0; i < maxPts; i++) out.push(points[Math.round(i * step)]);
+      return out;
+    }
+
     const state = {
       // Auth & User
       firebaseReady: false,
@@ -841,6 +905,7 @@
         gpsPrevPos: null,
         gpsAccuracy: null,
         gpsSpeedEma: 0,
+        route: [],         // [{lat, lng}] 주행 경로 (지도 표시용)
 
         // Multiplayer throttling
         lastCloudSyncMs: 0,
@@ -854,7 +919,9 @@
       },
 
       // Results Chart
-      chartMode: 'dist', // 'dist' | 'pace'
+      chartMode: 'dist', // 'dist' | 'pace' | 'map'
+      resultMap: null,
+      resultMapOverlays: [],
       lastRaceResult: null,
     };
 
@@ -1460,12 +1527,14 @@
           let startTimeMs = null;
           let prevLat = null, prevLon = null, prevTimeMs = null;
           const rawPoints = [{ t: 0, d: 0 }];
+          const gpxRoute = [];
 
           for (let i = 0; i < trkpts.length; i++) {
             const pt = trkpts[i];
             const lat = parseFloat(pt.getAttribute('lat'));
             const lon = parseFloat(pt.getAttribute('lon'));
             if (!isFinite(lat) || !isFinite(lon)) continue;
+            gpxRoute.push({ lat: Number(lat.toFixed(6)), lng: Number(lon.toFixed(6)) });
 
             const timeNode = pt.getElementsByTagName('time')[0];
             let ptTimeMs = timeNode ? Date.parse(timeNode.textContent.trim()) : NaN;
@@ -1533,7 +1602,8 @@
             avgPaceSec: Math.round(avgPaceSec),
             paceSec: Math.round(avgPaceSec),
             source: 'GPX',
-            timeline
+            timeline,
+            route: downsampleRoute(gpxRoute, 400)
           };
 
           // Show preview
@@ -1610,6 +1680,14 @@
 
           // Filter 1: Ignore noisy accuracy > 25m
           if (accuracy > 25) return;
+
+          // 지도용 경로 기록: 레이스 중, 직전 기록 지점에서 5m 이상 이동했을 때만 저장
+          if (r.active && !r.finished) {
+            const last = r.route[r.route.length - 1];
+            if (!last || haversineMeters(last.lat, last.lng, latitude, longitude) >= 5) {
+              r.route.push({ lat: Number(latitude.toFixed(6)), lng: Number(longitude.toFixed(6)) });
+            }
+          }
 
           if (!r.gpsPrevPos) {
             r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
@@ -1748,6 +1826,7 @@
       r.savedToCloud = false;
       r.spurtUntilMs = 0;
       r.lastCloudSyncMs = 0;
+      r.route = [];
 
       // Show Race HUD
       document.getElementById('mainHeader').classList.add('hidden');
@@ -2064,6 +2143,7 @@
         ghost: r.ghost,
         ghostFinishSec,
         timeline: [...r.timeline],
+        route: downsampleRoute(r.route, 400),
         source: state.inputMode === 'gps' ? 'GPS' : 'SIM'
       };
 
@@ -2089,6 +2169,7 @@
 
     function exitRaceToLobby() {
       cleanupRaceRuntime();
+      destroyResultMap();
       state.race.active = false;
       document.getElementById('raceHudView').classList.add('hidden');
       document.getElementById('resultsModal').classList.add('hidden');
@@ -2301,8 +2382,8 @@
       saveBtn.innerHTML = '<span>💾</span> 내 기록 고스트로 저장 (랭킹 등록)';
       saveBtn.className = 'w-full py-3.5 rounded-2xl btn-cyan font-black text-sm flex items-center justify-center gap-2';
 
-      // Draw interactive chart after modal becomes visible
-      requestAnimationFrame(() => drawResultChart());
+      // Draw chart or map (current view) after modal becomes visible
+      requestAnimationFrame(() => setResultViewMode(state.chartMode));
     }
 
     function renderResultRoomStandings() {
@@ -2321,6 +2402,134 @@
           </div>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // RESULT VIEW SWITCHER (누적 거리 / 구간 페이스 / 주행 지도)
+    // =========================================================================
+    const RESULT_TAB_ON = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white';
+    const RESULT_TAB_OFF = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+
+    function setResultViewMode(mode) {
+      state.chartMode = mode;
+      document.getElementById('chartModeDistBtn').className = mode === 'dist' ? RESULT_TAB_ON : RESULT_TAB_OFF;
+      document.getElementById('chartModePaceBtn').className = mode === 'pace' ? RESULT_TAB_ON : RESULT_TAB_OFF;
+      document.getElementById('chartModeMapBtn').className = mode === 'map' ? RESULT_TAB_ON : RESULT_TAB_OFF;
+
+      const isMap = mode === 'map';
+      document.getElementById('resultChartWrap').classList.toggle('hidden', isMap);
+      document.getElementById('resultMapWrap').classList.toggle('hidden', !isMap);
+
+      if (isMap) renderResultMap();
+      else drawResultChart();
+    }
+
+    function showResultMapFallback(message) {
+      const fb = document.getElementById('resultMapFallback');
+      if (!fb) return;
+      if (message) fb.textContent = message;
+      fb.classList.remove('hidden');
+    }
+
+    function hideResultMapFallback() {
+      document.getElementById('resultMapFallback').classList.add('hidden');
+    }
+
+    function destroyResultMap() {
+      state.resultMapOverlays.forEach((o) => { try { o.setMap(null); } catch (_) {} });
+      state.resultMapOverlays = [];
+      if (state.resultMap) {
+        try { state.resultMap.destroy(); } catch (_) {}
+        state.resultMap = null;
+      }
+      document.getElementById('resultMapContainer').innerHTML = '';
+    }
+
+    function isValidRoute(route) {
+      return Array.isArray(route) && route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng)).length >= 2;
+    }
+
+    function makeDotMarkerIcon(color, label) {
+      return {
+        content: `<div style="display:flex;align-items:center;gap:4px;transform:translate(-7px,-7px);">
+          <div style="width:14px;height:14px;border-radius:9999px;background:${color};border:2px solid #0f172a;box-shadow:0 0 0 2px ${color}55;"></div>
+          <div style="font:700 10px 'Noto Sans KR',sans-serif;color:#e2e8f0;background:rgba(15,23,42,.88);padding:1px 5px;border-radius:6px;white-space:nowrap;">${label}</div>
+        </div>`,
+        anchor: new naver.maps.Point(0, 0)
+      };
+    }
+
+    async function renderResultMap() {
+      const res = state.lastRaceResult;
+      const playerRoute = res && isValidRoute(res.route) ? res.route : null;
+      const ghostRoute = res && res.ghost && isValidRoute(res.ghost.route) ? res.ghost.route : null;
+
+      destroyResultMap();
+
+      if (!playerRoute && !ghostRoute) {
+        showResultMapFallback(res && res.source === 'SIM'
+          ? '실내 시뮬레이터 기록에는 GPS 좌표가 없습니다. 실제 GPS 모드로 달리면 코스가 지도에 표시됩니다.'
+          : '저장된 GPS 좌표가 없어 주행 코스를 표시할 수 없습니다.');
+        return;
+      }
+
+      showResultMapFallback('🗺️ 네이버 지도를 불러오는 중...');
+      const ok = await loadNaverMaps();
+      if (state.chartMode !== 'map') return; // 로딩 중 다른 탭으로 전환됨
+      if (!ok || !(window.naver && window.naver.maps)) {
+        showResultMapFallback('네이버 지도를 불러오지 못했습니다. Client ID, 등록된 Web 서비스 URL, 네트워크 상태를 확인해 주세요.');
+        return;
+      }
+      hideResultMapFallback();
+
+      const toLatLngs = (route) => route
+        .filter((p) => p && isFinite(p.lat) && isFinite(p.lng))
+        .map((p) => new naver.maps.LatLng(p.lat, p.lng));
+
+      const playerPath = playerRoute ? toLatLngs(playerRoute) : [];
+      const ghostPath = ghostRoute ? toLatLngs(ghostRoute) : [];
+      const allPts = [...playerPath, ...ghostPath];
+
+      const map = new naver.maps.Map('resultMapContainer', {
+        center: allPts[0],
+        zoom: 16,
+        mapDataControl: false,
+        scaleControl: true,
+        logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT },
+        zoomControl: true,
+        zoomControlOptions: { style: naver.maps.ZoomControlStyle.SMALL, position: naver.maps.Position.TOP_RIGHT }
+      });
+      state.resultMap = map;
+
+      if (ghostPath.length >= 2) {
+        state.resultMapOverlays.push(new naver.maps.Polyline({
+          map, path: ghostPath, strokeColor: '#22d3ee', strokeWeight: 5, strokeOpacity: 0.75,
+          strokeStyle: 'shortdash', strokeLineCap: 'round', strokeLineJoin: 'round'
+        }));
+      }
+      if (playerPath.length >= 2) {
+        state.resultMapOverlays.push(new naver.maps.Polyline({
+          map, path: playerPath, strokeColor: '#a3e635', strokeWeight: 6, strokeOpacity: 0.95,
+          strokeLineCap: 'round', strokeLineJoin: 'round'
+        }));
+        state.resultMapOverlays.push(new naver.maps.Marker({
+          map, position: playerPath[0], icon: makeDotMarkerIcon('#a3e635', '출발'), zIndex: 10
+        }));
+        state.resultMapOverlays.push(new naver.maps.Marker({
+          map, position: playerPath[playerPath.length - 1], icon: makeDotMarkerIcon('#f43f5e', '도착'), zIndex: 11
+        }));
+      }
+
+      // 모든 경로가 보이도록 화면 맞춤
+      const bounds = new naver.maps.LatLngBounds(allPts[0], allPts[0]);
+      allPts.forEach((pt) => bounds.extend(pt));
+      map.fitBounds(bounds, { top: 28, right: 28, bottom: 28, left: 28 });
+    }
+
+    function resizeResultMap() {
+      if (!state.resultMap || !window.naver) return;
+      const el = document.getElementById('resultMapContainer');
+      state.resultMap.setSize(new naver.maps.Size(el.clientWidth, el.clientHeight));
     }
 
     const resultCanvas = document.getElementById('resultChartCanvas');
@@ -2661,7 +2870,8 @@
               paceSec: found.avgPaceSec,
               finishTimeSec: found.finishTimeSec,
               distance: found.distance,
-              timeline: found.timeline
+              timeline: found.timeline,
+              route: found.route || null
             };
             renderSavedGhostsPanel();
             updateSelectedGhostUI();
@@ -2854,7 +3064,8 @@
             paceSec: targetGhost.avgPaceSec,
             finishTimeSec: targetGhost.finishTimeSec,
             distance: targetGhost.distance,
-            timeline: targetGhost.timeline
+            timeline: targetGhost.timeline,
+            route: targetGhost.route || null
           };
           renderAllLobbyViews();
           startGhostRace(state.selectedGhost, targetGhost.distance);
@@ -3090,18 +3301,9 @@
       });
 
       // Results Modal Actions
-      document.getElementById('chartModeDistBtn').addEventListener('click', () => {
-        state.chartMode = 'dist';
-        document.getElementById('chartModeDistBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white';
-        document.getElementById('chartModePaceBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
-        drawResultChart();
-      });
-      document.getElementById('chartModePaceBtn').addEventListener('click', () => {
-        state.chartMode = 'pace';
-        document.getElementById('chartModePaceBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-white';
-        document.getElementById('chartModeDistBtn').className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
-        drawResultChart();
-      });
+      document.getElementById('chartModeDistBtn').addEventListener('click', () => setResultViewMode('dist'));
+      document.getElementById('chartModePaceBtn').addEventListener('click', () => setResultViewMode('pace'));
+      document.getElementById('chartModeMapBtn').addEventListener('click', () => setResultViewMode('map'));
 
       document.getElementById('saveGhostRecordBtn').addEventListener('click', async () => {
         const res = state.lastRaceResult;
@@ -3116,7 +3318,8 @@
           finishTimeSec: Number(res.finishTimeSec.toFixed(1)),
           avgPaceSec: Math.round(res.avgPaceSec),
           source: res.source,
-          timeline: res.timeline
+          timeline: res.timeline,
+          route: Array.isArray(res.route) ? res.route : []
         });
 
         if (ok) {
@@ -3147,7 +3350,10 @@
       // Responsive Canvas Resize
       window.addEventListener('resize', () => {
         if (state.race.active) resizeRaceCanvas();
-        if (!document.getElementById('resultsModal').classList.contains('hidden')) drawResultChart();
+        if (!document.getElementById('resultsModal').classList.contains('hidden')) {
+          if (state.chartMode === 'map') resizeResultMap();
+          else drawResultChart();
+        }
       });
     }
 
