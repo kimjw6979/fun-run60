@@ -503,7 +503,7 @@
       <!-- Live Naver Map (GPS mode only) -->
       <div id="liveMapCard" class="hidden card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
         <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-          <span>🗺️ LIVE MAP</span>
+          <span>🗺️ LIVE MAP <span id="liveMapModeTag" class="text-amber-300"></span></span>
           <span class="flex items-center gap-3">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
             <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
@@ -1913,6 +1913,10 @@
       r.spurtUntilMs = 0;
       r.lastCloudSyncMs = 0;
       r.route = [];
+      r.simRoute = null;
+      r.simCum = null;
+      r.simUsesGhostRoute = false;
+      r.simToken = (r.simToken || 0) + 1;
       setupRaceItems();
 
       // Show Race HUD
@@ -1951,7 +1955,7 @@
         requestAnimationFrame(() => initLiveMap());
       } else {
         destroyLiveMap();
-        document.getElementById('liveMapCard').classList.add('hidden');
+        prepareSimMap(); // 실내 테스트: 가상 코스 위에서 지도 미리보기
         document.getElementById('hudGpsBadge').textContent = 'SIM';
         document.getElementById('hudGpsBadge').className = 'px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400';
       }
@@ -2018,6 +2022,7 @@
         r.currentSpeedMs = (baseSpeed + spurtBoost) * getBoostMult(now);
         r.playerDist += r.currentSpeedMs * dt;
         checkSimItemPickup();
+        updateSimMapPlayer(now);
 
         // Update spurt progress bar
         const spurtBar = document.getElementById('spurtActiveBar');
@@ -2799,6 +2804,100 @@
     }
 
     // =========================================================================
+    // SIM MAP (실내 테스트 모드용 가상 코스)
+    // =========================================================================
+    const SIM_DEFAULT_START = { lat: 37.5663, lng: 126.9779 }; // 위치 권한이 없을 때: 서울시청
+
+    function getSimStartPoint() {
+      return new Promise((resolve) => {
+        if (!('geolocation' in navigator)) return resolve(null);
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        setTimeout(() => finish(null), 3500);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => finish({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => finish(null),
+          { enableHighAccuracy: false, maximumAge: 600000, timeout: 3000 }
+        );
+      });
+    }
+
+    // 출발점에서 목표 거리만큼 구불구불한 가상 코스 생성 (10m 간격)
+    function generateVirtualCourse(start, lengthM) {
+      const pts = [{ lat: start.lat, lng: start.lng }];
+      let heading = Math.random() * 360;
+      const steps = Math.ceil(lengthM / 10);
+      for (let i = 1; i <= steps; i++) {
+        heading += (Math.random() - 0.5) * 12;                       // 완만한 커브
+        if (i % 15 === 0 && Math.random() < 0.35) {                   // 150m마다 가끔 큰 꺾임
+          heading += (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 50);
+        }
+        const prev = pts[pts.length - 1];
+        pts.push(offsetLatLng(prev.lat, prev.lng, heading, 10));
+      }
+      return pts;
+    }
+
+    // 실내 모드에서 거리 d(m)에 해당하는 가상 좌표
+    function simPosAt(d) {
+      const r = state.race;
+      if (!r.simRoute || !r.simCum) return null;
+      const len = r.simCum[r.simCum.length - 1];
+      const total = r.simUsesGhostRoute ? ((r.ghost && r.ghost.distance) || r.targetDist) : r.targetDist;
+      const frac = Math.max(0, Math.min(1, d / Math.max(1, total)));
+      return pointAlongRoute(r.simRoute, r.simCum, frac * len);
+    }
+
+    async function prepareSimMap() {
+      const r = state.race;
+      const token = r.simToken;
+      const card = document.getElementById('liveMapCard');
+      card.classList.remove('hidden');
+      document.getElementById('liveMapModeTag').textContent = '· 가상 코스';
+      setLiveMapStatus('🧭 가상 코스를 만드는 중...');
+
+      let route = null;
+      if (r.mode === 'ghost' && r.ghost && isValidRoute(r.ghost.route)) {
+        route = r.ghost.route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng));
+        r.simUsesGhostRoute = true;
+      } else {
+        const start = (await getSimStartPoint()) || SIM_DEFAULT_START;
+        if (token !== r.simToken) return; // 그 사이 다른 레이스 시작됨
+        route = generateVirtualCourse(start, r.targetDist);
+        r.simUsesGhostRoute = false;
+      }
+      r.simRoute = route;
+      r.simCum = buildCumulative(route);
+
+      // 트랙에 배치된 아이템을 가상 코스 좌표에도 표시
+      r.items.forEach((it) => {
+        if (it.d != null) {
+          const pt = simPosAt(it.d);
+          it.lat = pt.lat; it.lng = pt.lng;
+        }
+      });
+
+      const startPt = simPosAt(r.playerDist || 0);
+      liveMap.lastFix = { lat: startPt.lat, lng: startPt.lng };
+      liveMap.lastSimPush = null;
+      await initLiveMap();
+    }
+
+    // 레이스 루프(실내 모드)에서 호출: 내 위치를 가상 코스 위로 이동
+    function updateSimMapPlayer(nowMs) {
+      const r = state.race;
+      if (state.inputMode !== 'sim' || !r.simRoute || !liveMap.map) return;
+      if (liveMap.lastSimUpdateMs && nowMs - liveMap.lastSimUpdateMs < 150) return;
+      liveMap.lastSimUpdateMs = nowMs;
+      const pt = simPosAt(r.playerDist);
+      if (!pt) return;
+      const last = liveMap.lastSimPush;
+      const add = !last || haversineMeters(last.lat, last.lng, pt.lat, pt.lng) >= 6;
+      if (add) liveMap.lastSimPush = pt;
+      updateLiveMapPlayer(pt.lat, pt.lng, add, true);
+    }
+
+    // =========================================================================
     // LIVE MAP (달리는 중 실시간 내 위치·경로 + 고스트 위치)
     // =========================================================================
     const liveMap = {
@@ -2857,8 +2956,10 @@
     async function initLiveMap() {
       destroyLiveMap();
       const card = document.getElementById('liveMapCard');
-      if (state.inputMode !== 'gps') { card.classList.add('hidden'); return; }
+      const isSim = state.inputMode === 'sim';
+      if (isSim && !state.race.simRoute) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
+      document.getElementById('liveMapModeTag').textContent = isSim ? '· 가상 코스' : '';
       document.getElementById('liveMapRecenterBtn').classList.add('hidden');
       setLiveMapStatus('🗺️ 네이버 지도를 불러오는 중...');
 
@@ -2912,8 +3013,25 @@
           icon: liveDotIcon('#22d3ee', 14, false), zIndex: 20
         });
         document.getElementById('liveMapGhostLegend').classList.remove('hidden');
+      } else if (isSim && ghost) {
+        // 실내 모드 + 경로 없는 고스트: 가상 코스 위에서 고스트도 함께 달림
+        const g0 = r.simRoute[0];
+        liveMap.ghostMarker = new naver.maps.Marker({
+          map, position: new naver.maps.LatLng(g0.lat, g0.lng),
+          icon: liveDotIcon('#22d3ee', 14, false), zIndex: 20
+        });
+        document.getElementById('liveMapGhostLegend').classList.remove('hidden');
       } else {
         document.getElementById('liveMapGhostLegend').classList.add('hidden');
+      }
+
+      // 실내 모드: 앞으로 달릴 가상 코스를 옅은 선으로 미리 표시
+      if (isSim && !r.simUsesGhostRoute) {
+        liveMap.courseLine = new naver.maps.Polyline({
+          map, path: r.simRoute.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
+          strokeColor: '#e2e8f0', strokeWeight: 4, strokeOpacity: 0.35,
+          strokeStyle: 'shortdot', strokeLineCap: 'round', strokeLineJoin: 'round'
+        });
       }
 
       liveMap.playerLine = new naver.maps.Polyline({
@@ -2926,13 +3044,13 @@
 
       if (liveMap.lastFix) {
         updateLiveMapPlayer(liveMap.lastFix.lat, liveMap.lastFix.lng, false);
-      } else {
+      } else if (!isSim) {
         setLiveMapStatus('📡 GPS 위치를 찾는 중... (야외에서 잠시 기다려 주세요)');
       }
     }
 
     // GPS 수신 때마다 호출: 내 위치 마커 이동 (+ 새 경로점이면 선 연장)
-    function updateLiveMapPlayer(lat, lng, addedRoutePoint) {
+    function updateLiveMapPlayer(lat, lng, addedRoutePoint, instant = false) {
       liveMap.lastFix = { lat, lng };
       if (!liveMap.map) return;
       setLiveMapStatus(null);
@@ -2950,15 +3068,26 @@
       if (addedRoutePoint && liveMap.playerLine) {
         liveMap.playerLine.getPath().push(pos);
       }
-      if (liveMap.follow) liveMap.map.panTo(pos, { duration: 400 });
+      if (liveMap.follow) {
+        if (instant) liveMap.map.setCenter(pos);
+        else liveMap.map.panTo(pos, { duration: 400 });
+      }
     }
 
     // 레이스 루프에서 호출: 고스트 위치를 고스트 경로 위에 표시 (1초마다)
     function updateLiveMapGhost(ghostDist, nowMs) {
-      if (!liveMap.map || !liveMap.ghostMarker || !liveMap.ghostCum) return;
-      if (nowMs - liveMap.lastGhostUpdateMs < 1000) return;
-      liveMap.lastGhostUpdateMs = nowMs;
+      if (!liveMap.map || !liveMap.ghostMarker) return;
       const r = state.race;
+      const isSim = state.inputMode === 'sim';
+      if (nowMs - liveMap.lastGhostUpdateMs < (isSim ? 200 : 1000)) return;
+      liveMap.lastGhostUpdateMs = nowMs;
+      if (!liveMap.ghostCum) {
+        if (isSim && r.simRoute) {
+          const gp = simPosAt(ghostDist);
+          if (gp) liveMap.ghostMarker.setPosition(new naver.maps.LatLng(gp.lat, gp.lng));
+        }
+        return;
+      }
       const routeLen = liveMap.ghostCum[liveMap.ghostCum.length - 1];
       const ghostTotal = (r.ghost && r.ghost.distance) || r.targetDist || 1;
       const frac = Math.max(0, Math.min(1, ghostDist / ghostTotal));
@@ -2969,12 +3098,13 @@
     function destroyLiveMap() {
       liveMap.session++;
       clearItemMarkers();
-      [liveMap.playerMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker].forEach((o) => {
+      [liveMap.playerMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
         if (o) { try { o.setMap(null); } catch (_) {} }
       });
       if (liveMap.map) { try { liveMap.map.destroy(); } catch (_) {} }
       Object.assign(liveMap, {
-        map: null, playerMarker: null, playerLine: null, ghostLine: null, ghostMarker: null,
+        map: null, playerMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
+        lastSimPush: null, lastSimUpdateMs: 0,
         ghostCum: null, ghostRoutePts: null, follow: true, lastGhostUpdateMs: 0
       });
       const c = document.getElementById('liveMapContainer');
