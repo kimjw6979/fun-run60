@@ -502,15 +502,44 @@
 
       <!-- Live Naver Map (GPS mode only) -->
       <div id="liveMapCard" class="hidden card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
-        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-          <span>🗺️ LIVE MAP <span id="liveMapModeTag" class="text-amber-300"></span></span>
-          <span class="flex items-center gap-3">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+          <span class="truncate">🗺️ LIVE MAP <span id="liveMapModeTag" class="text-amber-300"></span></span>
+          <span class="flex items-center gap-2.5 shrink-0">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
             <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
+            <button id="liveMapExpandBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-white">⛶ 크게</button>
           </span>
         </div>
-        <div class="w-full h-[210px] sm:h-[240px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90">
+
+        <!-- 큰 지도 모드 상단 요약 -->
+        <div id="liveMapStatsBar" class="hidden grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">거리</div>
+            <div id="mapStatDist" class="text-base font-black font-mono text-cyan-400 tabular-nums">0.00</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">페이스</div>
+            <div id="mapStatPace" class="text-base font-black font-mono text-lime-400 tabular-nums">0'00"</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">격차</div>
+            <div id="mapStatGap" class="text-base font-black font-mono text-white tabular-nums truncate px-1">-</div>
+          </div>
+        </div>
+
+        <div id="liveMapFrame" class="w-full h-[210px] sm:h-[240px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90">
           <div id="liveMapContainer" class="w-full h-full"></div>
+
+          <!-- 가장 가까운 아이템 방향 안내 (지도는 북쪽이 위) -->
+          <div id="itemGuideBadge" class="hidden absolute top-2 left-2 z-10 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/60 shadow-lg">
+            <div id="itemGuideArrow" class="w-6 h-6 flex items-center justify-center text-amber-300 text-lg font-black" style="transition:transform .3s;">↑</div>
+            <div class="leading-tight">
+              <div id="itemGuideLabel" class="text-[11px] font-bold text-amber-200">🪙 코인</div>
+              <div id="itemGuideDist" class="text-sm font-black font-mono text-white tabular-nums">0m</div>
+            </div>
+          </div>
+
+          <button id="itemRerollBtn" class="hidden absolute bottom-2 left-2 z-10 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow-lg" style="margin-bottom:22px;">🔄 아이템 다시 놓기</button>
           <button id="liveMapRecenterBtn" class="hidden absolute bottom-2 right-2 z-10 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-lime-400/50 text-[11px] font-bold text-lime-300 shadow-lg">📍 내 위치로</button>
           <div id="liveMapStatus" class="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-slate-400 bg-slate-950/90">GPS 위치를 찾는 중...</div>
         </div>
@@ -2154,6 +2183,11 @@
         r.lastItemHudMs = now;
         updateItemHud(now);
       }
+      if (!r.lastGuideMs || now - r.lastGuideMs > 300) {
+        r.lastGuideMs = now;
+        updateItemGuide();
+        updateMapStatsBar();
+      }
 
       // 6. Check Finish Condition
       if (r.playerDist >= r.targetDist) {
@@ -2689,7 +2723,7 @@
       // 보행로 데이터 확보 (처음, 또는 기존 범위 밖으로 많이 벗어났을 때 다시 받기)
       if (!walkNet.graph || !walkNet.center ||
           haversineMeters(lat, lng, walkNet.center.lat, walkNet.center.lng) > walkNet.radius * 0.6) {
-        ensureWalkNetwork({ lat, lng }, 800); // 비동기, 기다리지 않음
+        ensureWalkNetwork({ lat, lng }, 600); // 비동기, 기다리지 않음
       }
 
       let pt = null;
@@ -2719,7 +2753,8 @@
       }
       r.items.forEach((it) => {
         if (it.collected || it.expired || it.lat == null) return;
-        if (haversineMeters(lat, lng, it.lat, it.lng) <= ITEM_PICKUP_RADIUS_M) collectItem(it);
+        const radiusM = walkNet.graph ? ITEM_PICKUP_RADIUS_M : 30; // 보행로 데이터 없으면 넉넉하게
+        if (haversineMeters(lat, lng, it.lat, it.lng) <= radiusM) collectItem(it);
       });
       spawnGpsItemsAround(lat, lng);
     }
@@ -2852,7 +2887,9 @@
     // =========================================================================
     const OVERPASS_ENDPOINTS = [
       'https://overpass-api.de/api/interpreter',
+      'https://overpass.private.coffee/api/interpreter',
       'https://overpass.kumi.systems/api/interpreter',
+      'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     ];
     // 사람이 달릴 수 있는 길 종류 (고속도로·자동차 전용도로·계단 제외)
     const WALKABLE_HIGHWAYS = 'footway|path|pedestrian|living_street|residential|cycleway|track|unclassified|service|tertiary|secondary|tertiary_link|secondary_link';
@@ -2869,7 +2906,7 @@
     async function fetchOverpass(query) {
       for (const url of OVERPASS_ENDPOINTS) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const timer = setTimeout(() => ctrl.abort(), 9000);
         try {
           const resp = await fetch(url, {
             method: 'POST',
@@ -2878,8 +2915,10 @@
             signal: ctrl.signal,
           });
           clearTimeout(timer);
-          if (!resp.ok) continue;
-          return await resp.json();
+          if (!resp.ok) { console.warn('Overpass 응답 오류:', url, resp.status); continue; }
+          const json = await resp.json();
+          if (json && Array.isArray(json.elements) && json.elements.length) return json;
+          console.warn('Overpass 빈 응답:', url);
         } catch (e) {
           clearTimeout(timer);
           console.warn('Overpass 요청 실패:', url, e && e.name);
@@ -2924,7 +2963,7 @@
       if (walkNet.status === 'failed' && Date.now() - walkNet.lastFailMs < 30000) return walkNet.graph;
 
       walkNet.status = 'loading';
-      const q = `[out:json][timeout:20];way(around:${Math.round(radius)},${center.lat.toFixed(6)},${center.lng.toFixed(6)})["highway"~"^(${WALKABLE_HIGHWAYS})$"]["access"!~"^(private|no)$"]["foot"!~"^(no|private)$"];out geom;`;
+      const q = `[out:json][timeout:15];way["highway"~"^(${WALKABLE_HIGHWAYS})$"]["access"!~"^(private|no)$"]["foot"!~"^(no|private)$"](around:${Math.round(radius)},${center.lat.toFixed(6)},${center.lng.toFixed(6)});out geom qt;`;
       walkNet.pending = (async () => {
         const data = await fetchOverpass(q);
         const graph = data ? buildWalkGraph(data.elements) : null;
@@ -2938,6 +2977,10 @@
           walkNet.lastFailMs = Date.now();
         }
         walkNet.pending = null;
+        if (state.inputMode === 'gps') {
+          const tag = document.getElementById('liveMapModeTag');
+          if (tag) tag.textContent = walkNet.status === 'ready' ? '· 보행로 ✓' : '· 보행로 데이터 없음';
+        }
         return walkNet.graph;
       })();
       return walkNet.pending;
@@ -3007,6 +3050,118 @@
     }
 
     // =========================================================================
+    // BIG MAP MODE + ITEM DIRECTION GUIDE
+    // =========================================================================
+    let liveMapExpanded = false;
+
+    function setLiveMapExpanded(on) {
+      liveMapExpanded = on;
+      const card = document.getElementById('liveMapCard');
+      const frame = document.getElementById('liveMapFrame');
+      const btn = document.getElementById('liveMapExpandBtn');
+      const stats = document.getElementById('liveMapStatsBar');
+      if (on) {
+        card.className = 'fixed inset-0 z-[60] bg-[#090d16] p-3 flex flex-col gap-2';
+        card.style.paddingTop = 'max(12px, env(safe-area-inset-top))';
+        card.style.paddingBottom = 'max(12px, env(safe-area-inset-bottom))';
+        frame.className = 'w-full flex-1 min-h-0 relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90';
+        stats.classList.remove('hidden');
+        btn.textContent = '✕ 작게';
+        updateMapStatsBar();
+      } else {
+        card.className = 'card-surface rounded-2xl p-3 space-y-1.5 shrink-0';
+        card.style.paddingTop = '';
+        card.style.paddingBottom = '';
+        frame.className = 'w-full h-[210px] sm:h-[240px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90';
+        stats.classList.add('hidden');
+        btn.textContent = '⛶ 크게';
+      }
+      requestAnimationFrame(() => {
+        resizeLiveMap();
+        if (liveMap.map && liveMap.lastFix) liveMap.map.setCenter(new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng));
+      });
+    }
+
+    function updateMapStatsBar() {
+      if (!liveMapExpanded) return;
+      document.getElementById('mapStatDist').textContent = document.getElementById('hudDistance').textContent;
+      document.getElementById('mapStatPace').textContent = document.getElementById('hudPace').textContent;
+      const gapSrc = document.getElementById('hudGapValue');
+      const gapEl = document.getElementById('mapStatGap');
+      gapEl.textContent = gapSrc.textContent;
+      gapEl.className = gapSrc.className.replace(/text-(xl|2xl)|sm:text-\S+|mt-\S+/g, '') + ' text-base truncate px-1';
+    }
+
+    function getNearestActiveItem() {
+      const r = state.race;
+      if (!liveMap.lastFix || !state.itemsEnabled) return null;
+      let best = null;
+      r.items.forEach((it) => {
+        if (it.collected || it.expired || it.lat == null) return;
+        const d = haversineMeters(liveMap.lastFix.lat, liveMap.lastFix.lng, it.lat, it.lng);
+        if (!best || d < best.dist) best = { it, dist: d };
+      });
+      return best;
+    }
+
+    // 지도 위 안내: 화살표(북쪽 기준 방위) + 거리 + 점선 가이드
+    function updateItemGuide() {
+      const badge = document.getElementById('itemGuideBadge');
+      const rerollBtn = document.getElementById('itemRerollBtn');
+      const near = state.race.active ? getNearestActiveItem() : null;
+      rerollBtn.classList.toggle('hidden', !(state.itemsEnabled && state.inputMode === 'gps' && state.race.active));
+      if (!near) {
+        badge.classList.add('hidden');
+        if (liveMap.guideLine) { try { liveMap.guideLine.setMap(null); } catch (_) {} liveMap.guideLine = null; }
+        return;
+      }
+      const info = ITEM_TYPES[near.it.type];
+      const brg = bearingBetween(liveMap.lastFix, near.it);
+      badge.classList.remove('hidden');
+      document.getElementById('itemGuideArrow').style.transform = `rotate(${Math.round(brg)}deg)`;
+      document.getElementById('itemGuideLabel').textContent = `${info.emoji} ${info.name}`;
+      document.getElementById('itemGuideDist').textContent = `${Math.round(near.dist)}m`;
+
+      if (liveMap.map && window.naver) {
+        const path = [
+          new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng),
+          new naver.maps.LatLng(near.it.lat, near.it.lng),
+        ];
+        if (!liveMap.guideLine) {
+          liveMap.guideLine = new naver.maps.Polyline({
+            map: liveMap.map, path, strokeColor: '#fbbf24', strokeWeight: 3,
+            strokeOpacity: 0.85, strokeStyle: 'shortdash', zIndex: 5
+          });
+        } else {
+          liveMap.guideLine.setPath(path);
+        }
+      }
+    }
+
+    // GPS 모드: 현재 아이템이 못 가는 곳에 있으면 다시 배치
+    function rerollGpsItems() {
+      const r = state.race;
+      let removed = 0;
+      r.items.forEach((it) => {
+        if (!it.collected && !it.expired && it.lat != null) {
+          it.expired = true;
+          if (it.marker) { try { it.marker.setMap(null); } catch (_) {} it.marker = null; }
+          r.itemsSpawned--;
+          removed++;
+        }
+      });
+      r.lastItemSpawnMs = 0;
+      if (liveMap.lastFix) {
+        spawnGpsItemsAround(liveMap.lastFix.lat, liveMap.lastFix.lng);
+        setTimeout(() => {
+          state.race.lastItemSpawnMs = 0;
+          if (liveMap.lastFix) spawnGpsItemsAround(liveMap.lastFix.lat, liveMap.lastFix.lng);
+        }, 50);
+      }
+      showToast(removed ? '아이템을 새 위치에 다시 놓았어요 🔄' : '새 아이템을 찾는 중이에요', 'info');
+    }
+
+    // =========================================================================
     // SIM MAP (실내 테스트 모드용 가상 코스)
     // =========================================================================
     const SIM_DEFAULT_START = { lat: 37.5663, lng: 126.9779 }; // 위치 권한이 없을 때: 서울시청
@@ -3067,7 +3222,7 @@
         const start = (await getSimStartPoint()) || SIM_DEFAULT_START;
         if (token !== r.simToken) return; // 그 사이 다른 레이스 시작됨
         setLiveMapStatus('🚶 주변 보행로를 불러오는 중...');
-        const radius = Math.min(1200, Math.max(500, r.targetDist * 0.45));
+        const radius = Math.min(900, Math.max(450, r.targetDist * 0.4));
         const graph = await ensureWalkNetwork(start, radius);
         if (token !== r.simToken) return;
         route = graph ? walkCourseOnGraph(graph, start, r.targetDist) : null;
@@ -3314,6 +3469,9 @@
     function destroyLiveMap() {
       liveMap.session++;
       clearItemMarkers();
+      if (liveMap.guideLine) { try { liveMap.guideLine.setMap(null); } catch (_) {} liveMap.guideLine = null; }
+      if (liveMapExpanded) setLiveMapExpanded(false);
+      document.getElementById('itemGuideBadge').classList.add('hidden');
       [liveMap.playerMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
         if (o) { try { o.setMap(null); } catch (_) {} }
       });
@@ -4239,6 +4397,9 @@
       });
 
       // Results Modal Actions
+      document.getElementById('liveMapExpandBtn').addEventListener('click', () => setLiveMapExpanded(!liveMapExpanded));
+      document.getElementById('itemRerollBtn').addEventListener('click', () => rerollGpsItems());
+
       document.getElementById('liveMapRecenterBtn').addEventListener('click', () => {
         liveMap.follow = true;
         document.getElementById('liveMapRecenterBtn').classList.add('hidden');
