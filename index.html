@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>런고스트 (RunGhost) - 실시간 러닝 기록 경쟁</title>
+  <title>펀-런 (Fun-Run) - 실시간 달리기</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & JetBrains Mono for Telemetry -->
@@ -173,7 +173,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">런고스트 <span class="text-lime-400 text-xs font-mono uppercase">RunGhost</span></h1>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-mono uppercase">RunGhost</span></h1>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -767,8 +767,32 @@
       { id: 'pm_360', name: "6'00\" 페이스메이커", paceSec: 360, tier: '입문', color: '#38bdf8' },
     ];
 
+    // =========================================================================
+    // FIREBASE 설정 — Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 에서 복사한
+    // firebaseConfig 값을 아래에 붙여넣으세요. (null이면 로컬 데모 모드로 동작)
+    // =========================================================================
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDru8kXGbNwNsj-BxzpXcN8J90B9-duGmk",
+      authDomain: "project-175809062384046162.firebaseapp.com",
+      projectId: "project-175809062384046162",
+      storageBucket: "project-175809062384046162.firebasestorage.app",
+      messagingSenderId: "363436876178",
+      appId: "1:363436876178:web:36af31f2286f098a34a14b",
+      measurementId: "G-23M38RKY5B"
+    };
+    /* 예시:
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIza...",
+      authDomain: "내프로젝트.firebaseapp.com",
+      projectId: "내프로젝트",
+      storageBucket: "내프로젝트.firebasestorage.app",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef"
+    };
+    */
+
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'runghost-default';
-    let firebaseConfig = null;
+    let firebaseConfig = MY_FIREBASE_CONFIG;
     try {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         firebaseConfig = typeof __firebase_config === 'string'
