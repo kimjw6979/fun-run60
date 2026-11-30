@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>펀-런 (Fun-Run) - 러닝 & 산책 </title>
+  <title>펀-런 (Fun-Run) - 러닝 &amp; 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & JetBrains Mono for Telemetry -->
@@ -36,97 +36,250 @@
   </script>
 
   <style>
-    /* Custom High-Contrast Sports Telemetry Aesthetics */
+    /* =====================================================================
+       TOSS / NIKE RUN CLUB INSPIRED CLEAN LIGHT THEME (+ OLED DARK MODE)
+       ===================================================================== */
     :root {
-      --bg-main: #090d16;
-      --bg-card: #111827;
-      --accent-lime: #a3e635;
-      --accent-cyan: #38bdf8;
-      --accent-coral: #fb7185;
-    }
-
-    body.oled-mode {
-      --bg-main: #000000;
-      --bg-card: #080808;
+      --bg-main: #f3f5f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f6f8fa;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --border-soft: rgba(15, 23, 42, 0.07);
+      --brand-accent: #111827;
+      --brand-blue: #2563eb;
+      --brand-green: #059669;
     }
 
     body {
       background-color: var(--bg-main);
-      color: #f8fafc;
-      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--text-primary);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
     }
 
     .card-surface {
       background-color: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Neon Glow Buttons & Accents */
+    /* Clean Modern Flat Buttons (No Cheesy Neon Glow) */
     .btn-lime {
-      background: linear-gradient(135deg, #a3e635 0%, #65a30d 100%);
-      color: #090d16;
-      box-shadow: 0 0 22px rgba(163, 230, 53, 0.32);
-      transition: transform 0.14s ease, box-shadow 0.2s ease;
-    }
-    .btn-lime:active {
-      transform: scale(0.97);
-    }
-
-    .btn-cyan {
-      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-      color: #090d16;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
-      transition: transform 0.14s ease;
-    }
-    .btn-cyan:active {
-      transform: scale(0.97);
-    }
-
-    .btn-coral {
-      background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+      background: #111827;
       color: #ffffff;
-      box-shadow: 0 0 20px rgba(251, 113, 133, 0.3);
-      transition: transform 0.14s ease;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
+      transition: transform 0.14s ease, background-color 0.18s ease;
     }
-    .btn-coral:active {
-      transform: scale(0.97);
-    }
+    .btn-lime:hover { background: #1f2937; }
+    .btn-lime:active { transform: scale(0.98); }
 
     .btn-emerald {
-      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
-      color: #090d16;
-      box-shadow: 0 0 22px rgba(52, 211, 153, 0.32);
-      transition: transform 0.14s ease, box-shadow 0.2s ease;
+      background: #059669;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.2);
+      transition: transform 0.14s ease, background-color 0.18s ease;
     }
-    .btn-emerald:active {
-      transform: scale(0.97);
+    .btn-emerald:hover { background: #047857; }
+    .btn-emerald:active { transform: scale(0.98); }
+
+    .btn-cyan {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2);
+      transition: transform 0.14s ease, background-color 0.18s ease;
     }
+    .btn-cyan:hover { background: #1d4ed8; }
+    .btn-cyan:active { transform: scale(0.98); }
+
+    .btn-coral {
+      background: #e11d48;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.2);
+      transition: transform 0.14s ease, background-color 0.18s ease;
+    }
+    .btn-coral:hover { background: #be123c; }
+    .btn-coral:active { transform: scale(0.98); }
+
+    /* Clean Light-Mode Surface & Text Normalization (applies across all tabs & modals when not OLED) */
+    body:not(.oled-mode) #mainHeader {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.06) !important;
+    }
+    body:not(.oled-mode) #bottomNav {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-top-color: rgba(15, 23, 42, 0.07) !important;
+    }
+    body:not(.oled-mode) #raceHudView {
+      background-color: #f3f5f8 !important;
+    }
+    body:not(.oled-mode) #raceHudView > div:first-child {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.07) !important;
+    }
+    body:not(.oled-mode) #resultsModal {
+      background-color: rgba(15, 23, 42, 0.45) !important;
+    }
+    body:not(.oled-mode) #countdownOverlay {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+    }
+    body:not(.oled-mode) #modeDropdownMenu {
+      background-color: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+    }
+    body:not(.oled-mode) .bg-slate-950,
+    body:not(.oled-mode) .bg-slate-950\/90,
+    body:not(.oled-mode) .bg-slate-950\/85,
+    body:not(.oled-mode) .bg-slate-950\/80,
+    body:not(.oled-mode) .bg-slate-950\/70,
+    body:not(.oled-mode) .bg-slate-950\/60,
+    body:not(.oled-mode) .bg-slate-950\/50 {
+      background-color: #f4f6f9 !important;
+    }
+    body:not(.oled-mode) .bg-slate-900,
+    body:not(.oled-mode) .bg-slate-900\/95,
+    body:not(.oled-mode) .bg-slate-900\/90 {
+      background-color: #f1f5f9 !important;
+    }
+    body:not(.oled-mode) .bg-slate-800,
+    body:not(.oled-mode) .bg-slate-800\/90,
+    body:not(.oled-mode) .bg-slate-800\/80 {
+      background-color: #eef2f6 !important;
+    }
+    body:not(.oled-mode) .hover\:bg-slate-800:hover,
+    body:not(.oled-mode) .hover\:bg-slate-800\/80:hover,
+    body:not(.oled-mode) .hover\:bg-slate-800\/40:hover,
+    body:not(.oled-mode) .hover\:bg-slate-700:hover {
+      background-color: #e2e8f0 !important;
+    }
+    body:not(.oled-mode) .border-slate-800,
+    body:not(.oled-mode) .border-slate-800\/80,
+    body:not(.oled-mode) .border-slate-800\/90,
+    body:not(.oled-mode) .border-slate-700,
+    body:not(.oled-mode) .border-slate-700\/80,
+    body:not(.oled-mode) .border-slate-700\/90 {
+      border-color: rgba(15, 23, 42, 0.09) !important;
+    }
+    body:not(.oled-mode) .text-white {
+      color: #111827 !important;
+    }
+    body:not(.oled-mode) .btn-lime,
+    body:not(.oled-mode) .btn-lime *,
+    body:not(.oled-mode) .btn-emerald,
+    body:not(.oled-mode) .btn-emerald *,
+    body:not(.oled-mode) .btn-cyan,
+    body:not(.oled-mode) .btn-cyan *,
+    body:not(.oled-mode) .btn-coral,
+    body:not(.oled-mode) .btn-coral *,
+    body:not(.oled-mode) #oledLockOverlay,
+    body:not(.oled-mode) #oledLockOverlay .text-white,
+    body:not(.oled-mode) #itemPickupPop .text-white,
+    body:not(.oled-mode) #itemGuideBadge .text-white {
+      color: #ffffff !important;
+    }
+    body:not(.oled-mode) .text-slate-200 { color: #1f2937 !important; }
+    body:not(.oled-mode) .text-slate-300 { color: #374151 !important; }
+    body:not(.oled-mode) .text-slate-400 { color: #6b7280 !important; }
+    body:not(.oled-mode) .text-slate-500 { color: #9ca3af !important; }
+    body:not(.oled-mode) .hover\:text-white:hover { color: #111827 !important; }
+
+    /* Refine Bright Neon Text Colors to Crisp Daylight Ink */
+    body:not(.oled-mode) .text-lime-400,
+    body:not(.oled-mode) .text-lime-300 { color: #2563eb !important; }
+    body:not(.oled-mode) .text-emerald-400,
+    body:not(.oled-mode) .text-emerald-300,
+    body:not(.oled-mode) .text-emerald-200 { color: #059669 !important; }
+    body:not(.oled-mode) .text-cyan-400,
+    body:not(.oled-mode) .text-cyan-300 { color: #0284c7 !important; }
+    body:not(.oled-mode) .text-amber-300,
+    body:not(.oled-mode) .text-amber-200 { color: #d97706 !important; }
+    body:not(.oled-mode) .text-rose-400,
+    body:not(.oled-mode) .text-rose-300 { color: #e11d48 !important; }
+
+    body:not(.oled-mode) .bg-lime-400 { background-color: #111827 !important; color: #ffffff !important; }
+    body:not(.oled-mode) .bg-lime-400\/10,
+    body:not(.oled-mode) .bg-lime-400\/15,
+    body:not(.oled-mode) .bg-lime-400\/20 { background-color: rgba(37, 99, 235, 0.08) !important; }
+    body:not(.oled-mode) .border-lime-400\/30,
+    body:not(.oled-mode) .border-lime-400\/35,
+    body:not(.oled-mode) .border-lime-400\/40,
+    body:not(.oled-mode) .border-lime-400\/45,
+    body:not(.oled-mode) .border-lime-400\/50 { border-color: rgba(37, 99, 235, 0.22) !important; }
+
+    body:not(.oled-mode) .bg-emerald-400 { background-color: #059669 !important; color: #ffffff !important; }
+    body:not(.oled-mode) .bg-emerald-400\/10,
+    body:not(.oled-mode) .bg-emerald-400\/15,
+    body:not(.oled-mode) .bg-emerald-400\/20 { background-color: rgba(5, 150, 105, 0.08) !important; }
+    body:not(.oled-mode) .border-emerald-400\/30,
+    body:not(.oled-mode) .border-emerald-400\/35,
+    body:not(.oled-mode) .border-emerald-400\/40,
+    body:not(.oled-mode) .border-emerald-400\/45,
+    body:not(.oled-mode) .border-emerald-400\/50 { border-color: rgba(5, 150, 105, 0.25) !important; }
+
+    body:not(.oled-mode) .bg-cyan-400 { background-color: #2563eb !important; color: #ffffff !important; }
+    body:not(.oled-mode) .bg-cyan-400\/10,
+    body:not(.oled-mode) .bg-cyan-400\/15,
+    body:not(.oled-mode) .bg-cyan-400\/20 { background-color: rgba(37, 99, 235, 0.08) !important; }
+    body:not(.oled-mode) .border-cyan-400\/30,
+    body:not(.oled-mode) .border-cyan-400\/40 { border-color: rgba(37, 99, 235, 0.22) !important; }
+
+    body:not(.oled-mode) .bg-amber-400\/10,
+    body:not(.oled-mode) .bg-amber-400\/15,
+    body:not(.oled-mode) .bg-amber-400\/5 { background-color: rgba(217, 119, 6, 0.08) !important; }
+    body:not(.oled-mode) .bg-rose-950\/80 { background-color: rgba(225, 29, 72, 0.08) !important; }
+    body:not(.oled-mode) .bg-slate-700 { background-color: #111827 !important; color: #ffffff !important; }
+
+    /* Wheel Picker Light Fade Masks */
+    body:not(.oled-mode) .wheel-fade-top {
+      background: linear-gradient(to bottom, #f4f6f9 12%, rgba(244, 246, 249, 0) 100%) !important;
+    }
+    body:not(.oled-mode) .wheel-fade-bottom {
+      background: linear-gradient(to top, #f4f6f9 12%, rgba(244, 246, 249, 0) 100%) !important;
+    }
+    body:not(.oled-mode) #goalWheelBand {
+      background-color: #ffffff !important;
+      border-color: rgba(15, 23, 42, 0.08) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    /* OLED Dark Mode (Night Run Optional) */
+    body.oled-mode {
+      --bg-main: #000000;
+      --bg-card: #0c0e14;
+      --text-primary: #f8fafc;
+      --border-soft: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+    }
+    body.oled-mode .btn-lime { background: #a3e635; color: #090d16; }
+    body.oled-mode .btn-emerald { background: #34d399; color: #090d16; }
+    body.oled-mode .btn-cyan { background: #38bdf8; color: #090d16; }
 
     /* Custom Pace Range Slider */
     input[type="range"].pace-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 10px;
+      height: 8px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #fb7185 0%, #a3e635 50%, #38bdf8 100%);
+      background: #e2e8f0;
       outline: none;
     }
     input[type="range"].pace-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 4px solid #a3e635;
-      box-shadow: 0 0 14px rgba(163, 230, 53, 0.7);
+      background: #111827;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
       cursor: pointer;
     }
 
@@ -159,6 +312,20 @@
       width: 100%;
       height: 100%;
     }
+
+    /* Scroll-Snap Wheel Picker */
+    .wheel-scroll {
+      scroll-snap-type: y mandatory;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .wheel-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .wheel-item {
+      scroll-snap-align: center;
+      height: 48px;
+    }
   </style>
   <style>
     @keyframes livePulse { 0% { transform: scale(.6); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
@@ -178,8 +345,8 @@
        ===================================================================== -->
   <header id="mainHeader" class="sticky top-0 z-40 backdrop-blur-md bg-[#090d16]/90 border-b border-slate-800/80">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5">
+      <!-- Brand (로고 5번 연속 터치 시 관리자 테스트 설정 열기) -->
+      <div id="brandLogoArea" class="flex items-center gap-2.5 select-none">
         <div class="w-9 h-9 rounded-xl bg-lime-400/15 border border-lime-400/40 flex items-center justify-center text-lime-400">
           <!-- Runner SVG Icon -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -197,35 +364,21 @@
         </div>
       </div>
 
-      <!-- Right Controls: Nickname & OLED Toggle -->
-      <div class="flex items-center gap-2">
-        <button id="oledToggleBtn" title="OLED 블랙 모드 전환" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition">
-          🌙 <span class="hidden sm:inline">OLED</span>
+      <!-- Right Controls: Help, Settings & Profile -->
+      <div class="flex items-center gap-1.5">
+        <button id="simModeNoticePill" title="현재 실내 테스트 모드입니다 (클릭해 설정 열기)" class="hidden px-2 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold transition">
+          ⚡ 테스트
         </button>
-        <button id="openProfileBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition">
+        <button id="openHelpBtn" title="사용법 안내" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9.5a2.5 2.5 0 014.5 1.5c0 1.5-2 2-2 3m0 3h.01"/></svg>
+        </button>
+        <button id="openSettingsBtn" title="설정" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="openProfileBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition">
           <span class="w-2 h-2 rounded-full bg-lime-400"></span>
-          <span id="headerNickname" class="text-xs sm:text-sm font-bold text-white max-w-[96px] truncate">러너</span>
-          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828H9v-2.828z" />
-          </svg>
+          <span id="headerNickname" class="text-xs sm:text-sm font-bold text-white max-w-[80px] truncate">러너</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Input Source Switcher Bar (GPS vs Indoor Simulator) -->
-    <div class="max-w-3xl mx-auto px-4 pb-2.5 flex items-center justify-between gap-2">
-      <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-900 border border-slate-800 w-full sm:w-auto sm:min-w-[300px]">
-        <button id="inputModeGpsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400">
-          <span>📡</span> 실제 GPS
-        </button>
-        <button id="inputModeSimBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-lime-400 text-slate-950 shadow">
-          <span>⚡</span> 실내 테스트
-        </button>
-      </div>
-      <button id="itemModeBtn" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-amber-400/15 border-amber-400/50 text-amber-300">🎁 아이템 ON</button>
-      <div id="gpsPreviewBadge" class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl">
-        <span class="w-2 h-2 rounded-full bg-lime-400"></span>
-        <span id="gpsPreviewText">시뮬레이터 준비됨</span>
       </div>
     </div>
   </header>
@@ -239,23 +392,97 @@
          TAB 1: 고스트 대결 (GHOST MODE)
          ------------------------------------------------------------------- -->
     <section id="tabGhost" class="space-y-5">
-      <!-- Run Mode Switch: 나홀로 런 / 산책 모드 / 고스트 대결 -->
-      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-900 border border-slate-800">
-        <button id="runModeSoloBtn" class="py-2.5 rounded-xl text-xs sm:text-sm font-black bg-lime-400 text-slate-950 shadow transition">🏃 나홀로 런</button>
-        <button id="runModeWalkBtn" class="py-2.5 rounded-xl text-xs sm:text-sm font-black text-slate-400 hover:text-white transition">🚶 산책 모드</button>
-        <button id="runModeGhostBtn" class="py-2.5 rounded-xl text-xs sm:text-sm font-black text-slate-400 hover:text-white transition">👻 고스트 대결</button>
-      </div>
+      <!-- Unified Workout Setup Card: 운동 모드 드롭다운 + 거리/시간 휠 피커 -->
+      <div id="workoutSetupCard" class="card-surface rounded-2xl p-4 space-y-4">
+        <!-- 01. 운동 모드 커스텀 드롭다운 -->
+        <div class="space-y-1.5 relative">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-400">운동 종류</span>
+            <span id="modeAccentBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">개인 운동</span>
+          </div>
+          <button id="modeDropdownBtn" type="button" class="w-full px-3.5 py-3 rounded-2xl bg-slate-950/90 hover:bg-slate-900 border border-slate-700/90 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="modeDropdownIcon" class="w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400/40 flex items-center justify-center text-xl shrink-0">🏃</span>
+              <div class="min-w-0">
+                <div id="modeDropdownTitle" class="text-sm sm:text-base font-black text-white truncate">나홀로 런</div>
+                <div id="modeDropdownDesc" class="text-[11px] text-slate-400 truncate">내 페이스대로 편하게 달리기</div>
+              </div>
+            </div>
+            <span id="modeDropdownChevron" class="text-slate-400 text-xs font-bold transition-transform shrink-0">▼</span>
+          </button>
 
-      <!-- Distance Selector -->
-      <div class="card-surface rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <span id="distStepNum" class="text-lime-400">01</span> <span id="distCardTitle">목표 거리 선택</span>
-          </h2>
-          <span class="text-[11px] text-slate-400 font-mono">GOAL</span>
+          <!-- Dropdown Menu -->
+          <div id="modeDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl bg-[#0d1424] border border-slate-700 shadow-2xl p-1.5 space-y-1">
+            <button data-runmode="solo" type="button" class="mode-option-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left hover:bg-slate-800/80 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-lime-400/15 text-lg flex items-center justify-center shrink-0">🏃</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-white">나홀로 런</div>
+                  <div class="text-[11px] text-slate-400">내 페이스대로 편하게 달리기</div>
+                </div>
+              </div>
+              <span data-modecheck="solo" class="text-lime-400 font-black text-sm">✓</span>
+            </button>
+            <button data-runmode="walk" type="button" class="mode-option-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left hover:bg-slate-800/80 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-emerald-400/15 text-lg flex items-center justify-center shrink-0">🚶</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-white">산책 모드</div>
+                  <div class="text-[11px] text-slate-400">가볍게 걸으며 걸음 수·칼로리 기록</div>
+                </div>
+              </div>
+              <span data-modecheck="walk" class="hidden text-emerald-400 font-black text-sm">✓</span>
+            </button>
+            <button data-runmode="ghost" type="button" class="mode-option-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left hover:bg-slate-800/80 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-cyan-400/15 text-lg flex items-center justify-center shrink-0">👻</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-white">고스트 대결</div>
+                  <div class="text-[11px] text-slate-400">페이스메이커·기록과 함께 달리기</div>
+                </div>
+              </div>
+              <span data-modecheck="ghost" class="hidden text-cyan-400 font-black text-sm">✓</span>
+            </button>
+          </div>
         </div>
-        <div id="ghostDistanceGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          <!-- Populated dynamically -->
+
+        <!-- 02. 목표 휠 피커 (거리 / 시간 전환) -->
+        <div class="pt-3 border-t border-slate-800/90 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+              <span id="distStepNum" class="text-lime-400">●</span>
+              <span id="distCardTitle">목표 선택 (위아래로 굴려보세요)</span>
+            </h2>
+            <!-- 거리 / 시간 전환 세그먼트 -->
+            <div id="goalTypeSwitchWrap" class="grid grid-cols-2 p-0.5 rounded-xl bg-slate-950 border border-slate-800 shrink-0">
+              <button id="goalTypeDistBtn" type="button" class="px-3.5 py-1 rounded-lg text-xs font-bold bg-lime-400 text-slate-950 transition">거리</button>
+              <button id="goalTypeTimeBtn" type="button" class="px-3.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">시간</button>
+            </div>
+          </div>
+
+          <!-- Wheel Picker Container -->
+          <div class="relative rounded-2xl bg-slate-950/90 overflow-hidden flex items-center">
+            <!-- Top & Bottom Fade Masks -->
+            <div class="wheel-fade-top pointer-events-none absolute inset-x-0 top-0 h-12 z-10 bg-gradient-to-b from-[#060a12] to-transparent"></div>
+            <div class="wheel-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 h-12 z-10 bg-gradient-to-t from-[#060a12] to-transparent"></div>
+            <!-- Center Selection Band -->
+            <div id="goalWheelBand" class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-2xl bg-lime-400/10 border border-lime-400/45 z-0"></div>
+
+            <!-- Scrollable Drum -->
+            <div id="goalWheelList" class="wheel-scroll relative z-10 flex-1 h-[144px] overflow-y-auto px-3">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Subtle Circular Stepper Buttons -->
+            <div class="relative z-20 flex flex-col gap-1.5 pr-3 pl-1 shrink-0">
+              <button id="goalWheelPrevBtn" type="button" title="이전 목표" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+              </button>
+              <button id="goalWheelNextBtn" type="button" title="다음 목표" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -321,49 +548,120 @@
         </div>
       </div>
 
-      <!-- Solo Run Info (나홀로 런 선택 시) -->
-      <div id="soloInfoCard" class="card-surface rounded-2xl p-4 space-y-3 border-lime-400/30">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <span class="text-lime-400">02</span> 나홀로 런 · 개인 러닝 운동
-          </h2>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30">운동 모드</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">경쟁 없이 내 페이스대로 달리며 거리·페이스·예상 칼로리·걸음 수를 기록해요. 중간에 일시정지하거나 자유 러닝 중 원할 때 운동을 마칠 수 있어요.</p>
-        <div id="soloTodaySummary" class="grid grid-cols-3 gap-2 pt-1"></div>
+      <!-- Active GPX Course Pill (선택되어 있을 때 메인에도 표시) -->
+      <div id="lobbyCourseQuickBar" class="hidden rounded-2xl bg-emerald-400/10 border border-emerald-400/40 px-4 py-2.5 flex items-center justify-between gap-2">
+        <div id="lobbyCourseQuickText" class="text-xs font-bold text-emerald-300 truncate">🗺️ GPX 코스 적용됨</div>
+        <button id="lobbyCourseQuickClearBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300 shrink-0">✕ 해제</button>
       </div>
 
-      <!-- Walk Mode Info (산책 모드 선택 시) -->
-      <div id="walkInfoCard" class="hidden card-surface rounded-2xl p-4 space-y-3 border-emerald-400/30">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-            <span class="text-emerald-400">02</span> 산책 모드 · 가볍게 걷기 운동
-          </h2>
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">4~6 km/h</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">부담 없는 속도로 걸으며 이동 거리, 현재 속도(km/h), 예상 걸음 수와 소모 칼로리를 확인해요. 신호등 대기 시 일시정지할 수 있고, 기록은 자동으로 내 운동 기록에 저장돼요.</p>
-        <div id="walkTodaySummary" class="grid grid-cols-3 gap-2 pt-1"></div>
-      </div>
+      <!-- Start Workout / Race CTA (첫 화면 핵심 행동) -->
+      <div class="space-y-2.5">
+        <button id="startGhostRaceBtn" class="w-full py-4 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2">
+          <span id="startGhostBtnIcon">🏃</span>
+          <span id="startGhostBtnLabel">나홀로 런 시작 (자유)</span>
+        </button>
 
-      <!-- Audio Coaching & Pre-Race Options -->
-      <div class="card-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg">🎧</div>
-          <div>
-            <div class="text-sm font-bold text-white">한국어 음성 코칭 (TTS)</div>
-            <div id="lobbyVoiceDesc" class="text-xs text-slate-400">구간 통과 시 거리·속도·칼로리 실시간 안내</div>
-          </div>
-        </div>
-        <button id="lobbyVoiceToggle" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lime-400/20 text-lime-300 border border-lime-400/40 transition">
-          ON 켜짐
+        <!-- Sample Trial Button for First-Time Users -->
+        <button id="trySampleWalkBtn" class="w-full py-3 rounded-2xl card-surface hover:bg-slate-800/40 text-xs sm:text-sm font-bold text-slate-300 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>예시 산책 코스 체험해보기 (1km)</span>
         </button>
       </div>
 
-      <!-- Start Workout / Race CTA -->
-      <button id="startGhostRaceBtn" class="w-full py-4 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2">
-        <span id="startGhostBtnIcon">🏃</span>
-        <span id="startGhostBtnLabel">나홀로 런 시작 (자유)</span>
-      </button>
+      <!-- Compact Today Workout Summary (나홀로 / 산책) -->
+      <div id="todayCompactCard" class="card-surface rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="todayModeCaption" class="font-bold text-slate-300">🏃 오늘의 운동 요약</span>
+          <span class="text-[11px] text-slate-500">자동 저장</span>
+        </div>
+        <div id="soloTodaySummary" class="grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Collapsible Extra Options (세부 옵션 접기/펼치기) -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <button id="extraOptionsToggleBtn" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <span>세부 옵션</span>
+            </div>
+            <div id="extraOptionsSummary" class="text-[11px] text-slate-400 mt-0.5 truncate">GPX 코스 · 음성 ON · 아이템 ON</div>
+          </div>
+          <span id="extraOptionsChevron" class="text-slate-400 text-xs font-bold transition-transform">▼</span>
+        </button>
+
+        <div id="extraOptionsPanel" class="hidden border-t border-slate-800 p-4 space-y-4">
+          <!-- Solo / Walk Brief Tips -->
+          <div id="soloInfoCard" class="rounded-xl bg-slate-950/70 border border-lime-400/25 p-3 space-y-1">
+            <div class="text-xs font-bold text-lime-300">🏃 나홀로 런 안내</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">경쟁 없이 내 페이스대로 달리며 거리·페이스·예상 칼로리·걸음 수를 기록해요. 중간에 일시정지하거나 자유 러닝 중 원할 때 완료할 수 있어요.</p>
+          </div>
+          <div id="walkInfoCard" class="hidden rounded-xl bg-slate-950/70 border border-emerald-400/25 p-3 space-y-1">
+            <div class="text-xs font-bold text-emerald-300">🚶 산책 모드 안내 (권장 4~6 km/h)</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">부담 없는 속도로 걸으며 속도(km/h)·예상 걸음 수·칼로리를 확인해요. 신호등 대기 시 일시정지할 수 있고, 기록은 자동으로 내 운동 일지에 저장돼요.</p>
+          </div>
+
+          <!-- Personal GPX Course & Import Card (나홀로 런 / 산책 모드 공용) -->
+          <div id="personalGpxCard" class="rounded-2xl bg-slate-950/60 border border-slate-800 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
+                <span id="personalGpxStepNum" class="text-lime-400">🗺️</span> GPX 코스 따라가기 · 기록 가져오기
+              </h2>
+              <span id="personalGpxActiveBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 truncate max-w-[145px]">
+                선택 안 함
+              </span>
+            </div>
+
+            <div id="personalGpxActiveBar" class="hidden rounded-xl bg-emerald-400/10 border border-emerald-400/40 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="personalGpxActiveName" class="text-xs font-extrabold text-emerald-300 truncate">🗺️ GPX 코스 적용됨</div>
+                <div id="personalGpxActiveMeta" class="text-[11px] font-mono text-slate-300 mt-0.5">지도에 코스 안내선이 표시됩니다</div>
+              </div>
+              <button id="clearPersonalGpxCourseBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 shrink-0">
+                ✕ 해제
+              </button>
+            </div>
+
+            <label for="personalGpxInput" class="block border-2 border-dashed border-slate-700 hover:border-emerald-400/70 rounded-xl p-3.5 text-center cursor-pointer transition bg-slate-950/50">
+              <div class="text-xs font-bold text-slate-200">📂 GPX 코스·워치 파일 올리기 (.gpx)</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">둘레길·러닝 코스 안내선을 지도에 띄우거나 기록을 가져와요</p>
+              <input id="personalGpxInput" type="file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" />
+            </label>
+
+            <div id="personalGpxPreview" class="hidden rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="personalGpxTitle" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">GPX 코스</div>
+                  <div id="personalGpxMeta" class="text-[11px] text-slate-300 font-mono mt-0.5">0.00 km · 00:00</div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">GPX</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="usePersonalGpxCourseBtn" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">
+                  🗺️ 이 코스 따라가기
+                </button>
+                <button id="importGpxToLogBtn" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+                  📋 운동 일지에 저장
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audio Coaching Option -->
+          <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg">🎧</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-white">한국어 음성 코칭 (TTS)</div>
+                <div id="lobbyVoiceDesc" class="text-[11px] text-slate-400 truncate">구간 통과 시 거리·속도·칼로리 안내</div>
+              </div>
+            </div>
+            <button id="lobbyVoiceToggle" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400/20 text-lime-300 border border-lime-400/40 transition shrink-0">
+              ON 켜짐
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- -------------------------------------------------------------------
@@ -532,16 +830,16 @@
        ===================================================================== -->
   <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-md bg-[#090d16]/95 border-t border-slate-800">
     <div class="max-w-3xl mx-auto grid grid-cols-3 p-1.5 gap-1">
-      <button data-tab="ghost" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition">
-        <span class="text-lg leading-none">🏃</span>
+      <button data-tab="ghost" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 4a2 2 0 114 0 2 2 0 01-4 0zM9 21l2-6 3 2v4m-5-9l3-3 3 2 3-2m-8 4l-3 1"/></svg>
         <span class="text-[11px] font-bold">운동하기</span>
       </button>
-      <button data-tab="room" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
-        <span class="text-lg leading-none">🔥</span>
-        <span class="text-[11px] font-bold">실시간 대결</span>
+      <button data-tab="room" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[11px] font-bold">함께 달리기</span>
       </button>
-      <button data-tab="ranking" class="nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
-        <span class="text-lg leading-none">📊</span>
+      <button data-tab="ranking" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
         <span class="text-[11px] font-bold">기록·랭킹</span>
       </button>
     </div>
@@ -578,21 +876,80 @@
     <!-- Main HUD Body -->
     <div class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
 
-      <!-- Live Race Track Canvas -->
-      <div class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
-        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
-          <span>LIVE TRACK TELEMETRY</span>
-          <span id="hudProgressPct" class="text-lime-400 font-bold">0.0%</span>
+      <!-- Paused Banner (Solo / Walk) -->
+      <div id="hudPausedBanner" class="hidden rounded-2xl px-4 py-2.5 bg-amber-400/15 border border-amber-400/50 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-xs font-bold text-amber-200">⏸ 일시정지됨 · 준비되면 재개 버튼을 눌러 이어서 운동하세요</span>
+        <button id="hudResumeInlineBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shrink-0">▶ 재개</button>
+      </div>
+
+      <!-- Primary 3 Big Numbers (야외에서 한눈에 보는 핵심 숫자 3개) -->
+      <div class="grid grid-cols-3 gap-2.5 shrink-0">
+        <div class="card-surface rounded-2xl p-3.5 text-center border-slate-700/80">
+          <div class="text-[11px] font-bold text-slate-400">거리 (km)</div>
+          <div id="hudDistance" class="text-3xl sm:text-4xl font-black font-mono text-cyan-400 tabular-nums mt-1 leading-none">0.00</div>
+          <div id="hudTargetDist" class="text-[11px] font-mono text-slate-400 mt-1.5">/ 0.50 km</div>
         </div>
-        <div class="w-full h-[145px] sm:h-[165px] relative rounded-xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
-          <canvas id="raceTrackCanvas"></canvas>
+        <div class="card-surface rounded-2xl p-3.5 text-center border-slate-700/80">
+          <div class="text-[11px] font-bold text-slate-400">운동 시간</div>
+          <div id="hudElapsed" class="text-3xl sm:text-4xl font-black font-mono text-white tabular-nums mt-1 leading-none">00:00</div>
+          <div class="text-[11px] font-mono text-slate-500 mt-1.5">MM:SS</div>
+        </div>
+        <div class="card-surface rounded-2xl p-3.5 text-center border-slate-700/80">
+          <div id="hudPaceLabel" class="text-[11px] font-bold text-slate-400">현재 페이스</div>
+          <div id="hudPace" class="text-3xl sm:text-4xl font-black font-mono text-lime-400 tabular-nums mt-1 leading-none">0'00"</div>
+          <div id="hudPaceUnit" class="text-[11px] font-mono text-slate-500 mt-1.5">/km</div>
         </div>
       </div>
 
-      <!-- Live Naver Map (GPS mode only) -->
+      <!-- Personal Exercise Metrics Strip (보조 지표: 칼로리·걸음·속도) -->
+      <div id="hudWorkoutMetrics" class="hidden grid grid-cols-3 gap-2 shrink-0">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">🔥 예상 칼로리</div>
+          <div id="hudKcal" class="text-sm font-black font-mono text-amber-300 tabular-nums mt-0.5">0 kcal</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
+          <div class="text-[10px] text-slate-400 font-bold">👟 예상 걸음</div>
+          <div id="hudSteps" class="text-sm font-black font-mono text-emerald-300 tabular-nums mt-0.5">0보</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
+          <div id="hudSubSpeedLabel" class="text-[10px] text-slate-400 font-bold">⚡ 현재 속도</div>
+          <div id="hudSubSpeedVal" class="text-sm font-black font-mono text-slate-200 tabular-nums mt-0.5">0.0 km/h</div>
+        </div>
+      </div>
+
+      <!-- Real-Time Gap / Progress Banner -->
+      <div id="hudGapBanner" class="rounded-2xl px-4 py-2.5 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors">
+        <div>
+          <div id="hudGapLabel" class="text-[11px] font-bold text-slate-300">고스트와의 실시간 격차</div>
+          <div id="hudGapValue" class="text-lg sm:text-xl font-black font-mono text-lime-400 tabular-nums mt-0.5">0.0m 동률</div>
+        </div>
+        <div class="text-right">
+          <div id="hudRankLabel" class="text-[11px] text-slate-400 font-bold">예상 시차</div>
+          <div id="hudTimeGap" class="text-base sm:text-lg font-extrabold font-mono text-white tabular-nums">±0초</div>
+        </div>
+      </div>
+
+      <!-- Fun-Run Item Bar -->
+      <div id="itemHudBar" class="hidden rounded-2xl px-3.5 py-2 bg-amber-400/10 border border-amber-400/30 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-amber-300">🎁 아이템 <span id="itemHudCount" class="font-mono text-slate-300">0/0</span></div>
+          <div id="itemHudEffect" class="text-xs sm:text-sm font-black text-white truncate mt-0.5">아이템을 찾아 달려보세요!</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[11px] text-slate-400 font-bold">🪙 코인</div>
+          <div id="itemHudCoins" class="text-base font-black font-mono text-amber-300 tabular-nums">0</div>
+        </div>
+      </div>
+      <div id="itemPickupPop" class="hidden fixed left-1/2 top-[38%] z-[70] pointer-events-none px-6 py-4 rounded-3xl bg-slate-950/95 border-2 border-amber-400/70 shadow-2xl text-center" style="transform:translate(-50%,-50%);">
+        <div id="itemPickupEmoji" class="text-5xl">🚀</div>
+        <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
+        <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
+      </div>
+
+      <!-- Live Naver Map -->
       <div id="liveMapCard" class="hidden card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
         <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-          <span class="truncate">🗺️ LIVE MAP <span id="liveMapModeTag" class="text-amber-300"></span></span>
+          <span class="truncate">🗺️ 실시간 지도 <span id="liveMapModeTag" class="text-amber-300"></span></span>
           <span class="flex items-center gap-2.5 shrink-0">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
             <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
@@ -607,11 +964,11 @@
             <div id="mapStatDist" class="text-base font-black font-mono text-cyan-400 tabular-nums">0.00</div>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
-            <div class="text-[10px] text-slate-400 font-bold">페이스</div>
+            <div class="text-[10px] text-slate-400 font-bold">속도/페이스</div>
             <div id="mapStatPace" class="text-base font-black font-mono text-lime-400 tabular-nums">0'00"</div>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
-            <div class="text-[10px] text-slate-400 font-bold">격차</div>
+            <div class="text-[10px] text-slate-400 font-bold">상태</div>
             <div id="mapStatGap" class="text-base font-black font-mono text-white tabular-nums truncate px-1">-</div>
           </div>
         </div>
@@ -634,73 +991,14 @@
         </div>
       </div>
 
-      <!-- Real-Time Gap Banner -->
-      <div id="hudGapBanner" class="rounded-2xl px-4 py-3 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors">
-        <div>
-          <div id="hudGapLabel" class="text-[11px] font-bold text-slate-300 uppercase">고스트와의 실시간 격차</div>
-          <div id="hudGapValue" class="text-xl sm:text-2xl font-black font-mono text-lime-400 tabular-nums mt-0.5">0.0m 동률</div>
+      <!-- Live Race Track Canvas -->
+      <div class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+          <span>📍 실시간 진행 트랙</span>
+          <span id="hudProgressPct" class="text-lime-400 font-bold">0.0%</span>
         </div>
-        <div class="text-right">
-          <div id="hudRankLabel" class="text-[11px] text-slate-400 font-bold">예상 시차</div>
-          <div id="hudTimeGap" class="text-lg sm:text-xl font-extrabold font-mono text-white tabular-nums">±0초</div>
-        </div>
-      </div>
-
-      <!-- Fun-Run Item Bar -->
-      <div id="itemHudBar" class="hidden rounded-2xl px-3.5 py-2.5 bg-amber-400/10 border border-amber-400/30 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <div class="text-[11px] font-bold text-amber-300">🎁 아이템 <span id="itemHudCount" class="font-mono text-slate-300">0/0</span></div>
-          <div id="itemHudEffect" class="text-sm font-black text-white truncate mt-0.5">아이템을 찾아 달려보세요!</div>
-        </div>
-        <div class="text-right shrink-0">
-          <div class="text-[11px] text-slate-400 font-bold">🪙 코인</div>
-          <div id="itemHudCoins" class="text-lg font-black font-mono text-amber-300 tabular-nums">0</div>
-        </div>
-      </div>
-      <div id="itemPickupPop" class="hidden fixed left-1/2 top-[38%] z-[70] pointer-events-none px-6 py-4 rounded-3xl bg-slate-950/95 border-2 border-amber-400/70 shadow-2xl text-center" style="transform:translate(-50%,-50%);">
-        <div id="itemPickupEmoji" class="text-5xl">🚀</div>
-        <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
-        <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
-      </div>
-
-      <!-- Paused Banner (Solo / Walk) -->
-      <div id="hudPausedBanner" class="hidden rounded-2xl px-4 py-2.5 bg-amber-400/15 border border-amber-400/50 flex items-center justify-between gap-2 shrink-0">
-        <span class="text-xs font-bold text-amber-200">⏸ 일시정지됨 · 준비되면 재개 버튼을 눌러 이어서 운동하세요</span>
-        <button id="hudResumeInlineBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shrink-0">▶ 재개</button>
-      </div>
-
-      <!-- Big Telemetry Readouts -->
-      <div class="grid grid-cols-3 gap-2.5 shrink-0">
-        <div class="card-surface rounded-2xl p-3 text-center">
-          <div id="hudPaceLabel" class="text-[11px] font-bold text-slate-400">현재 페이스</div>
-          <div id="hudPace" class="text-2xl sm:text-3xl font-black font-mono text-lime-400 tabular-nums mt-1">0'00"</div>
-          <div id="hudPaceUnit" class="text-[10px] font-mono text-slate-500">/km</div>
-        </div>
-        <div class="card-surface rounded-2xl p-3 text-center">
-          <div class="text-[11px] font-bold text-slate-400">운동 시간</div>
-          <div id="hudElapsed" class="text-2xl sm:text-3xl font-black font-mono text-white tabular-nums mt-1">00:00</div>
-          <div class="text-[10px] font-mono text-slate-500">MM:SS</div>
-        </div>
-        <div class="card-surface rounded-2xl p-3 text-center">
-          <div class="text-[11px] font-bold text-slate-400">거리 (km)</div>
-          <div id="hudDistance" class="text-2xl sm:text-3xl font-black font-mono text-cyan-400 tabular-nums mt-1">0.00</div>
-          <div id="hudTargetDist" class="text-[10px] font-mono text-slate-400">/ 0.50 km</div>
-        </div>
-      </div>
-
-      <!-- Personal Exercise Metrics Strip (Solo / Walk) -->
-      <div id="hudWorkoutMetrics" class="hidden grid grid-cols-3 gap-2 shrink-0">
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
-          <div class="text-[10px] text-slate-400 font-bold">🔥 예상 칼로리</div>
-          <div id="hudKcal" class="text-sm font-black font-mono text-amber-300 tabular-nums mt-0.5">0 kcal</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
-          <div class="text-[10px] text-slate-400 font-bold">👟 예상 걸음</div>
-          <div id="hudSteps" class="text-sm font-black font-mono text-emerald-300 tabular-nums mt-0.5">0보</div>
-        </div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
-          <div id="hudSubSpeedLabel" class="text-[10px] text-slate-400 font-bold">⚡ 현재 속도</div>
-          <div id="hudSubSpeedVal" class="text-sm font-black font-mono text-slate-200 tabular-nums mt-0.5">0.0 km/h</div>
+        <div class="w-full h-[130px] sm:h-[145px] relative rounded-xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
+          <canvas id="raceTrackCanvas"></canvas>
         </div>
       </div>
 
@@ -886,6 +1184,131 @@
   </div>
 
   <!-- =====================================================================
+       SETTINGS MODAL (GPS / 실내 테스트 / 아이템 / OLED 화면)
+       ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-sm w-full p-5 space-y-4 border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">⚙️ 운동 환경 설정</h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <!-- 측정 방식 (관리자 전용 — 기본 숨김, 로고 5회 터치 또는 ?dev=비밀코드로 열림) -->
+      <div id="devTestSettingsBlock" class="hidden space-y-2 p-3 rounded-2xl bg-amber-400/5 border border-amber-400/35">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-amber-300">🔐 관리자 측정 방식</div>
+          <button id="lockDevModeBtn" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-400">
+            🔒 숨기기
+          </button>
+        </div>
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+          <button id="inputModeGpsBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-400 text-slate-950 shadow">
+            <span>📡</span> 실제 GPS
+          </button>
+          <button id="inputModeSimBtn" class="px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400">
+            <span>⚡</span> 실내 테스트
+          </button>
+        </div>
+        <div id="gpsPreviewBadge" class="flex items-center gap-1.5 text-[11px] font-mono text-slate-400 px-1">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span id="gpsPreviewText">야외 GPS 모드 활성 (정확도 ≤25m)</span>
+        </div>
+      </div>
+
+      <!-- 펀런 아이템 모드 -->
+      <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+        <div>
+          <div class="text-xs font-bold text-white">🎁 펀런 아이템 모드</div>
+          <div class="text-[11px] text-slate-400">코스 곳곳의 코인·부스터 아이템 표시</div>
+        </div>
+        <button id="itemModeBtn" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border bg-amber-400/15 border-amber-400/50 text-amber-300">🎁 아이템 ON</button>
+      </div>
+
+      <!-- OLED 블랙 모드 -->
+      <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+        <div>
+          <div class="text-xs font-bold text-white">🌙 OLED 리얼 블랙 모드</div>
+          <div class="text-[11px] text-slate-400">배터리 절약을 위한 순수 블랙 배경</div>
+        </div>
+        <button id="oledToggleBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+          🌙 OLED
+        </button>
+      </div>
+
+      <button id="doneSettingsBtn" class="w-full py-3 rounded-xl btn-lime font-black text-sm">
+        닫기
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DEV / ADMIN PIN MODAL (로고 5번 터치 시 표시)
+       ===================================================================== -->
+  <div id="devPinModal" class="hidden fixed inset-0 z-[97] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-xs w-full p-5 space-y-4 border-amber-400/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-amber-300">🔐 관리자 테스트 모드</h3>
+        <button id="closeDevPinBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="devPinInput" class="text-xs text-slate-400">PIN 번호를 입력하면 실내 테스트 설정이 열립니다.</label>
+        <input id="devPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 입력" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-3 text-center text-base font-mono tracking-widest text-white outline-none" />
+      </div>
+      <button id="submitDevPinBtn" class="w-full py-3 rounded-xl btn-lime font-black text-sm">
+        잠금 해제
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FIRST-TIME HELP / ONBOARDING MODAL (? 버튼)
+       ===================================================================== -->
+  <div id="helpModal" class="hidden fixed inset-0 z-[96] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="card-surface rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-lime-400">FUN-RUN GUIDE</div>
+          <h3 class="text-lg font-black text-white">처음 오셨나요? 3단계로 바로 시작!</h3>
+        </div>
+        <button id="closeHelpBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-lime-400/20 text-lime-300 font-black text-xs flex items-center justify-center shrink-0">1</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">나홀로 런 또는 산책 모드 고르기</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">목표 거리를 정하거나 <strong class="text-slate-200">자유</strong>를 선택하면 시간·거리 제한 없이 편하게 운동할 수 있어요.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-emerald-400/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">걷고 뛰며 일시정지 · 완료하기</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">거리·시간·속도가 크게 표시돼요. 신호등에선 <strong class="text-slate-200">⏸ 정지</strong>, 운동이 끝나면 <strong class="text-slate-200">✅ 완료</strong>를 누르세요.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-cyan-400/20 text-cyan-300 font-black text-xs flex items-center justify-center shrink-0">3</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">기록 확인 &amp; 코스 따라 걷기</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">완료한 운동은 <strong class="text-slate-200">📊 기록·랭킹</strong>에 자동 저장되며, 세부 옵션에서 GPX 코스를 올려 따라 걸을 수도 있어요.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button id="helpTrySampleBtn" class="w-full py-3 rounded-xl btn-emerald font-black text-sm">
+          ✨ 예시 산책 코스 체험해보기 (1km · 실내)
+        </button>
+        <button id="helpStartBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-white">
+          이해했어요, 바로 시작하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        PROFILE / NICKNAME MODAL
        ===================================================================== -->
   <div id="profileModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
@@ -941,6 +1364,14 @@
     // =========================================================================
     // 1. CONSTANTS & CONFIGURATION
     // =========================================================================
+    // =========================================================================
+    // 관리자 전용 실내 테스트 잠금 설정 (배포 전 원하는 값으로 변경하세요)
+    // - 비밀 주소 예: https://내사이트.com/?dev=funrun2026
+    // - 로고 5번 연속 터치 후 입력할 PIN 번호: '2026'
+    // =========================================================================
+    const DEV_SECRET_PARAM = 'funrun2026';
+    const DEV_PIN = '2026';
+
     const DISTANCES = [
       { id: 500, label: '500m', sub: '테스트' },
       { id: 1000, label: '1km', sub: '단거리' },
@@ -950,22 +1381,66 @@
     ];
 
     const SOLO_DISTANCES = [
-      { id: 0, label: '자유', sub: '목표없음' },
-      { id: 500, label: '500m', sub: '테스트' },
-      { id: 1000, label: '1km', sub: '워밍업' },
-      { id: 3000, label: '3km', sub: '가볍게' },
-      { id: 5000, label: '5km', sub: '표준' },
+      { id: 0, label: '자유', sub: '목표 없이 편하게' },
+      { id: 500, label: '500m', sub: '짧게 워밍업' },
+      { id: 1000, label: '1km', sub: '가볍게 달리기' },
+      { id: 1500, label: '1.5km', sub: '약 8~10분' },
+      { id: 2000, label: '2km', sub: '약 12분' },
+      { id: 3000, label: '3km', sub: '데일리 러닝' },
+      { id: 5000, label: '5km', sub: '표준 러닝' },
+      { id: 7000, label: '7km', sub: '중장거리' },
       { id: 10000, label: '10km', sub: '챌린지' },
     ];
 
     const WALK_DISTANCES = [
-      { id: 0, label: '자유', sub: '목표없음' },
-      { id: 500, label: '500m', sub: '테스트' },
-      { id: 1000, label: '1km', sub: '가볍게' },
-      { id: 2000, label: '2km', sub: '30분' },
-      { id: 3000, label: '3km', sub: '표준' },
+      { id: 0, label: '자유', sub: '목표 없이 산책' },
+      { id: 500, label: '500m', sub: '짧은 산책' },
+      { id: 1000, label: '1km', sub: '약 12~15분' },
+      { id: 1500, label: '1.5km', sub: '약 20분' },
+      { id: 2000, label: '2km', sub: '약 25~30분' },
+      { id: 3000, label: '3km', sub: '표준 산책' },
+      { id: 4000, label: '4km', sub: '약 50분' },
       { id: 5000, label: '5km', sub: '파워워킹' },
     ];
+
+    const TIME_GOALS = [
+      { id: 0, label: '자유', sub: '시간 제한 없음' },
+      { id: 600, label: '10분', sub: '가볍게 몸풀기' },
+      { id: 900, label: '15분', sub: '짧은 운동' },
+      { id: 1200, label: '20분', sub: '기분 전환' },
+      { id: 1800, label: '30분', sub: '권장 데일리' },
+      { id: 2700, label: '45분', sub: '충분한 유산소' },
+      { id: 3600, label: '60분', sub: '1시간 완주' },
+      { id: 5400, label: '90분', sub: '장시간 산책·런' },
+    ];
+
+    const MODE_META = {
+      solo: { icon: '🏃', title: '나홀로 런', desc: '내 페이스대로 편하게 달리기', badge: '개인 러닝', accent: 'lime' },
+      walk: { icon: '🚶', title: '산책 모드', desc: '가볍게 걸으며 걸음 수·칼로리 기록', badge: '걷기 운동', accent: 'emerald' },
+      ghost: { icon: '👻', title: '고스트 대결', desc: '페이스메이커·기록과 함께 달리기', badge: '기록 대결', accent: 'cyan' },
+    };
+
+    // 처음 방문한 사용자를 위한 1km 예시 산책 코스 (서울 올림픽공원 평화의광장 주변)
+    const SAMPLE_WALK_COURSE = {
+      type: 'walk',
+      id: 'sample_walk_1k',
+      name: '올림픽공원 산책 체험',
+      courseName: '올림픽공원 1km 예시',
+      distance: 1000,
+      paceSec: 0,
+      timeline: null,
+      route: [
+        { lat: 37.5209, lng: 127.1154 },
+        { lat: 37.5220, lng: 127.1165 },
+        { lat: 37.5228, lng: 127.1180 },
+        { lat: 37.5224, lng: 127.1197 },
+        { lat: 37.5212, lng: 127.1202 },
+        { lat: 37.5200, lng: 127.1192 },
+        { lat: 37.5197, lng: 127.1173 },
+        { lat: 37.5203, lng: 127.1159 },
+        { lat: 37.5209, lng: 127.1154 },
+      ]
+    };
 
     const PACEMAKERS = [
       { id: 'pm_270', name: "4'30\" 페이스메이커", paceSec: 270, tier: '엘리트', color: '#38bdf8' },
@@ -1108,13 +1583,18 @@
 
       // UI & Preferences
       activeTab: 'ghost', // 'ghost' | 'room' | 'ranking'
-      inputMode: 'sim',   // 'gps' | 'sim'
+      inputMode: 'gps',   // 'gps' | 'sim' (야외 GPS 기본)
+      restoreInputModeAfterDemo: null,
+      extraOptionsOpen: false,
+      devMode: false,
       itemsEnabled: true, // Fun-Run 아이템 모드
       voiceEnabled: true,
       oledMode: false,
 
       // Workout & Ghost Lobby State
-      selectedDistance: 0, // 자유(0) 또는 미터
+      goalType: 'dist',     // 'dist' | 'time'
+      selectedDistance: 0,  // 자유(0) 또는 미터
+      selectedTimeSec: 1800, // 시간 목표 초 (기본 30분)
       oppSubTab: 'pacemaker',
       runMode: 'solo',   // 'solo' | 'walk' | 'ghost'
       soloMode: true,    // 하위 호환용
@@ -1131,6 +1611,7 @@
         timeline: null
       },
       uploadedGpxGhost: null,
+      personalGpxCourse: null,
 
       // Cloud Data (Loaded via simple collection onSnapshot, filtered in memory)
       savedGhosts: [],
@@ -1149,7 +1630,10 @@
       race: {
         active: false,
         mode: 'ghost', // 'ghost' | 'room'
+        goalType: 'dist', // 'dist' | 'time'
         targetDist: 500,
+        targetTimeSec: 0,
+        lastVoiceTimeSec: 0,
         ghost: null,
         startTimeMs: 0,
         elapsedSec: 0,
@@ -1951,12 +2435,23 @@
             route: downsampleRoute(gpxRoute, 400)
           };
 
-          // Show preview
+          // Show preview in both Ghost tab and Personal (Solo/Walk) card
+          const kmhStr = ((totalDist / 1000) / Math.max(1, totalSec) * 3600).toFixed(1);
+          const metaStr = `${(totalDist / 1000).toFixed(2)}km · ${formatTimeMMSS(totalSec)} · ${formatPace(avgPaceSec)}/km (${kmhStr}km/h)`;
           document.getElementById('gpxPreviewCard').classList.remove('hidden');
           document.getElementById('gpxTitle').textContent = state.uploadedGpxGhost.name;
-          document.getElementById('gpxMeta').textContent =
-            `${(totalDist / 1000).toFixed(2)}km · ${formatTimeMMSS(totalSec)} · ${formatPace(avgPaceSec)}/km (${timeline.length}pt)`;
-          showToast('GPX 파일이 고스트 타임라인으로 변환되었습니다!', 'success');
+          document.getElementById('gpxMeta').textContent = `${metaStr} · ${timeline.length}pt`;
+
+          document.getElementById('personalGpxPreview').classList.remove('hidden');
+          document.getElementById('personalGpxTitle').textContent = gpxName;
+          document.getElementById('personalGpxMeta').textContent = metaStr;
+
+          showToast(
+            state.runMode === 'ghost'
+              ? 'GPX 파일이 고스트 타임라인으로 변환되었습니다!'
+              : 'GPX 파일 로드 완료! 코스 따라가기 또는 운동 일지 저장을 선택하세요.',
+            'success'
+          );
         } catch (err) {
           console.error('GPX parse error:', err);
           showToast('GPX 파일을 읽는 중 오류가 발생했습니다.', 'error');
@@ -2138,14 +2633,58 @@
       return r.mode === 'ghost' && !!r.ghost && (r.ghost.type === 'solo' || r.ghost.type === 'walk');
     }
 
+    function formatTimeGoalLabel(sec) {
+      if (!sec || sec <= 0) return '자유';
+      const mins = Math.round(sec / 60);
+      return `${mins}분`;
+    }
+
+    function isTimeGoal() {
+      return state.race.goalType === 'time' && state.race.targetTimeSec > 0;
+    }
+
     function isFreeGoal() {
-      return state.race.targetDist === 0;
+      if (state.race.goalType === 'time') return !state.race.targetTimeSec || state.race.targetTimeSec <= 0;
+      return !state.race.targetDist || state.race.targetDist <= 0;
     }
 
     function getActiveDistanceList() {
-      if (state.runMode === 'walk') return WALK_DISTANCES;
-      if (state.runMode === 'solo') return SOLO_DISTANCES;
-      return DISTANCES;
+      let base = state.runMode === 'walk' ? WALK_DISTANCES : state.runMode === 'solo' ? SOLO_DISTANCES : DISTANCES;
+      if (state.runMode !== 'ghost' && state.personalGpxCourse) {
+        const gDist = state.personalGpxCourse.distance;
+        if (gDist > 0 && !base.some((d) => d.id === gDist)) {
+          return [{ id: gDist, label: formatDistanceLabel(gDist), sub: `GPX · ${state.personalGpxCourse.runnerName}` }, ...base];
+        }
+      }
+      return base;
+    }
+
+    function getActiveGoalList() {
+      if (state.runMode !== 'ghost' && state.goalType === 'time') return TIME_GOALS;
+      return getActiveDistanceList();
+    }
+
+    function getCurrentGoalValue() {
+      return (state.runMode !== 'ghost' && state.goalType === 'time') ? state.selectedTimeSec : state.selectedDistance;
+    }
+
+    function getCurrentGoalLabel() {
+      return (state.runMode !== 'ghost' && state.goalType === 'time')
+        ? formatTimeGoalLabel(state.selectedTimeSec)
+        : formatDistanceLabel(state.selectedDistance);
+    }
+
+    function setGoalType(type) {
+      if (state.runMode === 'ghost') type = 'dist';
+      state.goalType = type;
+      const distBtn = document.getElementById('goalTypeDistBtn');
+      const timeBtn = document.getElementById('goalTypeTimeBtn');
+      const activeBg = state.runMode === 'walk' ? 'bg-emerald-400 text-slate-950' : state.runMode === 'ghost' ? 'bg-cyan-400 text-slate-950' : 'bg-lime-400 text-slate-950';
+      const offCls = 'px-3 py-1 rounded-lg text-[11px] font-black text-slate-400 hover:text-white transition';
+      distBtn.className = type === 'dist' ? `px-3 py-1 rounded-lg text-[11px] font-black ${activeBg} transition` : offCls;
+      timeBtn.className = type === 'time' ? `px-3 py-1 rounded-lg text-[11px] font-black ${activeBg} transition` : offCls;
+      renderDistanceSelectors();
+      updateSelectedGhostUI();
     }
 
     function setRunMode(mode) {
@@ -2154,62 +2693,158 @@
       state.runMode = mode;
       state.soloMode = (mode === 'solo' || mode === 'walk');
 
-      const soloBtn = document.getElementById('runModeSoloBtn');
-      const walkBtn = document.getElementById('runModeWalkBtn');
-      const ghostBtn = document.getElementById('runModeGhostBtn');
-      const offCls = 'py-2.5 rounded-xl text-xs sm:text-sm font-black text-slate-400 hover:text-white transition';
-      soloBtn.className = mode === 'solo' ? 'py-2.5 rounded-xl text-xs sm:text-sm font-black bg-lime-400 text-slate-950 shadow transition' : offCls;
-      walkBtn.className = mode === 'walk' ? 'py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-400 text-slate-950 shadow transition' : offCls;
-      ghostBtn.className = mode === 'ghost' ? 'py-2.5 rounded-xl text-xs sm:text-sm font-black bg-cyan-400 text-slate-950 shadow transition' : offCls;
+      // Update Custom Dropdown UI
+      const meta = MODE_META[mode] || MODE_META.solo;
+      document.getElementById('modeDropdownIcon').textContent = meta.icon;
+      document.getElementById('modeDropdownIcon').className = mode === 'walk'
+        ? 'w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/40 flex items-center justify-center text-xl shrink-0'
+        : mode === 'ghost'
+          ? 'w-10 h-10 rounded-xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-xl shrink-0'
+          : 'w-10 h-10 rounded-xl bg-lime-400/15 border border-lime-400/40 flex items-center justify-center text-xl shrink-0';
+      document.getElementById('modeDropdownTitle').textContent = meta.title;
+      document.getElementById('modeDropdownDesc').textContent = meta.desc;
+      const badge = document.getElementById('modeAccentBadge');
+      badge.textContent = meta.badge;
+      badge.className = mode === 'walk'
+        ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
+        : mode === 'ghost'
+          ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/15 text-cyan-300 border border-cyan-400/30'
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-lime-400/15 text-lime-300 border border-lime-400/30';
+
+      document.querySelectorAll('[data-modecheck]').forEach((el) => {
+        el.classList.toggle('hidden', el.dataset.modecheck !== mode);
+      });
+      document.getElementById('modeDropdownMenu').classList.add('hidden');
+      document.getElementById('modeDropdownChevron').style.transform = '';
+
+      // 고스트 대결은 거리 목표만 지원
+      document.getElementById('goalTypeSwitchWrap').classList.toggle('hidden', mode === 'ghost');
+      if (mode === 'ghost') state.goalType = 'dist';
 
       document.getElementById('opponentCard').classList.toggle('hidden', mode !== 'ghost');
       document.getElementById('soloInfoCard').classList.toggle('hidden', mode !== 'solo');
       document.getElementById('walkInfoCard').classList.toggle('hidden', mode !== 'walk');
+      document.getElementById('personalGpxCard').classList.toggle('hidden', mode === 'ghost');
+      document.getElementById('todayCompactCard').classList.toggle('hidden', mode === 'ghost');
+      const capEl = document.getElementById('todayModeCaption');
+      if (capEl) capEl.textContent = mode === 'walk' ? '🚶 오늘의 산책·운동 요약' : '🏃 오늘의 러닝·운동 요약';
+      const gpxStep = document.getElementById('personalGpxStepNum');
+      if (gpxStep) gpxStep.className = mode === 'walk' ? 'text-emerald-400' : 'text-lime-400';
 
       // 선택한 거리가 현재 모드 목록에 없으면 기본값으로 조정
       const list = getActiveDistanceList();
       if (!list.some((d) => d.id === state.selectedDistance)) {
         state.selectedDistance = mode === 'ghost' ? 500 : 0;
       }
+      updatePersonalGpxUI();
 
       const stepNum = document.getElementById('distStepNum');
       const titleEl = document.getElementById('distCardTitle');
       const voiceDesc = document.getElementById('lobbyVoiceDesc');
+      const band = document.getElementById('goalWheelBand');
       if (mode === 'walk') {
         stepNum.className = 'text-emerald-400';
-        titleEl.textContent = '산책 목표 선택';
+        titleEl.textContent = '산책 목표 (위아래로 굴려보세요)';
         voiceDesc.textContent = '구간 통과 시 걸은 거리·속도·칼로리 편안하게 안내';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-emerald-400/10 border border-emerald-400/45 z-0';
       } else if (mode === 'solo') {
         stepNum.className = 'text-lime-400';
-        titleEl.textContent = '러닝 목표 선택';
+        titleEl.textContent = '러닝 목표 (위아래로 굴려보세요)';
         voiceDesc.textContent = '구간 통과 시 페이스·남은 거리·칼로리 실시간 안내';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-lime-400/10 border border-lime-400/45 z-0';
       } else {
         stepNum.className = 'text-cyan-400';
-        titleEl.textContent = '목표 거리 선택';
+        titleEl.textContent = '대결 거리 선택';
         voiceDesc.textContent = '구간 통과 및 추월·역전 시 실시간 음성 안내';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-cyan-400/10 border border-cyan-400/45 z-0';
       }
 
-      renderDistanceSelectors();
+      setGoalType(state.goalType);
       renderTodaySummaryStrips();
       updateSelectedGhostUI();
     }
 
-    function startGhostRace(customGhost = null, customDist = null) {
+    function updatePersonalGpxUI() {
+      const course = state.personalGpxCourse;
+      const badge = document.getElementById('personalGpxActiveBadge');
+      const bar = document.getElementById('personalGpxActiveBar');
+      if (!badge || !bar) return;
+      const quickBar = document.getElementById('lobbyCourseQuickBar');
+      const quickText = document.getElementById('lobbyCourseQuickText');
+      if (course) {
+        const distLabel = formatDistanceLabel(course.distance);
+        badge.textContent = `🗺️ ${course.runnerName} (${distLabel})`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 truncate max-w-[180px]';
+        document.getElementById('personalGpxActiveName').textContent = `🗺️ 코스 적용됨: ${course.runnerName}`;
+        document.getElementById('personalGpxActiveMeta').textContent = `${(course.distance / 1000).toFixed(2)}km · 지도에 안내 경로가 표시됩니다`;
+        bar.classList.remove('hidden');
+        if (quickBar && quickText) {
+          quickText.textContent = `🗺️ 적용된 코스: ${course.runnerName} (${distLabel})`;
+          quickBar.classList.toggle('hidden', state.runMode === 'ghost');
+        }
+      } else {
+        badge.textContent = '선택 안 함';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 truncate max-w-[165px]';
+        bar.classList.add('hidden');
+        if (quickBar) quickBar.classList.add('hidden');
+      }
+      updateExtraOptionsSummary();
+    }
+
+    function updateExtraOptionsSummary() {
+      const el = document.getElementById('extraOptionsSummary');
+      if (!el) return;
+      const parts = [];
+      if (state.runMode !== 'ghost') {
+        parts.push(state.personalGpxCourse ? `GPX: ${state.personalGpxCourse.runnerName}` : 'GPX 코스');
+      }
+      parts.push(`음성 ${state.voiceEnabled ? 'ON' : 'OFF'}`);
+      parts.push(`아이템 ${state.itemsEnabled ? 'ON' : 'OFF'}`);
+      el.textContent = parts.join(' · ');
+    }
+
+    function startSampleWalkDemo() {
+      document.getElementById('helpModal').classList.add('hidden');
+      try { localStorage.setItem('funrun_seen_guide_v1', '1'); } catch (_) {}
+      if (state.inputMode !== 'sim') {
+        state.restoreInputModeAfterDemo = state.inputMode;
+        switchInputMode('sim', true);
+      }
+      showToast('✨ 실내 체험 모드로 1km 예시 산책 코스를 시작합니다!', 'success');
+      startGhostRace(SAMPLE_WALK_COURSE, 1000);
+    }
+
+    function startGhostRace(customGhost = null, customDist = null, customGoalType = null, customTimeSec = null) {
       let ghost = customGhost;
       if (!ghost) {
-        if (state.runMode === 'walk') ghost = WALK_GHOST;
-        else if (state.runMode === 'solo') ghost = SOLO_GHOST;
-        else ghost = state.selectedGhost;
+        const course = state.personalGpxCourse;
+        if (state.runMode === 'walk') {
+          ghost = course
+            ? { ...WALK_GHOST, route: course.route, courseName: course.runnerName, distance: course.distance }
+            : WALK_GHOST;
+        } else if (state.runMode === 'solo') {
+          ghost = course
+            ? { ...SOLO_GHOST, route: course.route, courseName: course.runnerName, distance: course.distance }
+            : SOLO_GHOST;
+        } else {
+          ghost = state.selectedGhost;
+        }
       }
-      const targetDist = customDist !== null && customDist !== undefined ? customDist : state.selectedDistance;
       const isWalk = ghost.type === 'walk';
       const isSolo = ghost.type === 'solo';
+      const isPersonal = isWalk || isSolo;
+      const goalType = customGoalType || (isPersonal ? state.goalType : 'dist');
+      const targetDist = goalType === 'time' ? 0 : (customDist !== null && customDist !== undefined ? customDist : state.selectedDistance);
+      const targetTimeSec = goalType === 'time' ? (customTimeSec !== null && customTimeSec !== undefined ? customTimeSec : state.selectedTimeSec) : 0;
+      const courseSuffix = ghost.courseName ? ` · ${ghost.courseName}` : '';
 
       prepareRaceSession({
         mode: 'ghost',
+        goalType,
         targetDist,
+        targetTimeSec,
         ghost,
-        opponentLabel: isWalk ? '🚶 산책 모드' : isSolo ? '🏃 나홀로 런' : `vs ${ghost.name}`
+        opponentLabel: isWalk ? `🚶 산책${courseSuffix}` : isSolo ? `🏃 나홀로${courseSuffix}` : `vs ${ghost.name}`
       });
 
       runCountdown(Date.now() + 3200, () => beginActiveRaceLoop());
@@ -2314,13 +2949,15 @@
       });
     }
 
-    function prepareRaceSession({ mode, targetDist, ghost, opponentLabel }) {
+    function prepareRaceSession({ mode, goalType = 'dist', targetDist = 0, targetTimeSec = 0, ghost, opponentLabel }) {
       const r = state.race;
       cleanupRaceRuntime();
 
       r.active = true;
       r.mode = mode;
+      r.goalType = goalType;
       r.targetDist = targetDist;
+      r.targetTimeSec = targetTimeSec;
       r.ghost = ghost;
       r.elapsedSec = 0;
       r.playerDist = 0;
@@ -2328,6 +2965,7 @@
       r.timeline = [{ t: 0, d: 0 }];
       r.lastSampleSec = 0;
       r.lastVoiceDist = 0;
+      r.lastVoiceTimeSec = 0;
       r.wasAheadOfGhost = null;
       r.paused = false;
       r.pausedAtMs = 0;
@@ -2380,10 +3018,11 @@
       document.getElementById('hudPauseBtn').className = 'px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300';
       document.getElementById('hudWorkoutMetrics').classList.toggle('hidden', !isPersonal);
 
+      const isTime = goalType === 'time' && targetTimeSec > 0;
       if (isWalk) {
         modeBadge.textContent = 'WALK';
         modeBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 text-[11px] font-extrabold shrink-0';
-        document.getElementById('hudGapLabel').textContent = targetDist === 0 ? '산책 걸음 수' : '목표까지 남은 거리';
+        document.getElementById('hudGapLabel').textContent = isTime ? '목표까지 남은 시간' : (targetDist === 0 ? '산책 걸음 수' : '목표까지 남은 거리');
         document.getElementById('hudRankLabel').textContent = '예상 칼로리';
         document.getElementById('hudPaceLabel').textContent = '현재 속도';
         document.getElementById('hudPaceUnit').textContent = 'km/h';
@@ -2391,8 +3030,8 @@
       } else if (isSolo) {
         modeBadge.textContent = 'SOLO';
         modeBadge.className = 'px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/40 text-[11px] font-extrabold shrink-0';
-        document.getElementById('hudGapLabel').textContent = targetDist === 0 ? '자유 러닝 걸음 수' : '목표까지 남은 거리';
-        document.getElementById('hudRankLabel').textContent = targetDist === 0 ? '예상 칼로리' : '예상 완주';
+        document.getElementById('hudGapLabel').textContent = isTime ? '목표까지 남은 시간' : (targetDist === 0 ? '자유 러닝 걸음 수' : '목표까지 남은 거리');
+        document.getElementById('hudRankLabel').textContent = (isTime || targetDist === 0) ? '예상 칼로리' : '예상 완주';
         document.getElementById('hudPaceLabel').textContent = '현재 페이스';
         document.getElementById('hudPaceUnit').textContent = '/km';
         document.getElementById('hudSubSpeedLabel').textContent = '⚡ 현재 속도';
@@ -2400,9 +3039,11 @@
         document.getElementById('hudPaceLabel').textContent = '현재 페이스';
         document.getElementById('hudPaceUnit').textContent = '/km';
       }
-      document.getElementById('hudTargetDist').textContent = targetDist === 0
-        ? (isWalk ? '자유 산책' : '자유 러닝')
-        : `/ ${(targetDist / 1000).toFixed(2)} km`;
+      document.getElementById('hudTargetDist').textContent = isTime
+        ? `목표 ${formatTimeGoalLabel(targetTimeSec)}`
+        : targetDist === 0
+          ? (isWalk ? '자유 산책' : '자유 러닝')
+          : `/ ${(targetDist / 1000).toFixed(2)} km`;
       configureSimDeckForMode(isWalk);
       updateVoiceButtonsUI();
       updateSimDeckVisibility();
@@ -2452,11 +3093,12 @@
           numEl.classList.remove('countdown-pop');
           void numEl.offsetWidth; // trigger reflow
           numEl.classList.add('countdown-pop');
+          const goalTxt = isTimeGoal() ? formatTimeGoalLabel(state.race.targetTimeSec) : formatDistanceLabel(state.race.targetDist);
           subEl.textContent = isWalkRace()
-            ? `${formatDistanceLabel(state.race.targetDist)} 산책 출발 준비`
+            ? `${goalTxt} 산책 출발 준비`
             : isSoloRace()
-              ? `${formatDistanceLabel(state.race.targetDist)} 러닝 출발 준비`
-              : `${formatDistanceLabel(state.race.targetDist)} 레이스 출발 준비`;
+              ? `${goalTxt} 러닝 출발 준비`
+              : `${goalTxt} 레이스 출발 준비`;
           playBeep(660, 0.12);
           if (secLeft <= 3) speakKo(String(secLeft), true);
         }
@@ -2505,7 +3147,7 @@
       // 2. Sample Player Timeline every 2 seconds for Ghost Saving & Post-Race Chart
       if (r.elapsedSec - r.lastSampleSec >= 2.0) {
         r.lastSampleSec = r.elapsedSec;
-        const sampledD = isFreeGoal() ? r.playerDist : Math.min(r.targetDist, r.playerDist);
+        const sampledD = (isFreeGoal() || isTimeGoal()) ? r.playerDist : Math.min(r.targetDist, r.playerDist);
         r.timeline.push({
           t: Number(r.elapsedSec.toFixed(1)),
           d: Number(sampledD.toFixed(1))
@@ -2609,8 +3251,20 @@
         updateMapStatsBar();
       }
 
+      // Time-goal voice coaching every 5 minutes
+      if (isTimeGoal() && r.elapsedSec >= r.lastVoiceTimeSec + 300 && r.elapsedSec < r.targetTimeSec - 30) {
+        r.lastVoiceTimeSec += 300;
+        const minsDone = Math.round(r.lastVoiceTimeSec / 60);
+        const minsLeft = Math.max(1, Math.round((r.targetTimeSec - r.elapsedSec) / 60));
+        speakKo(`${minsDone}분 경과했습니다. 지금까지 ${(r.playerDist / 1000).toFixed(2)}킬로미터 이동했고, 남은 시간은 약 ${minsLeft}분입니다.`);
+      }
+
       // 6. Check Finish Condition (자유 모드는 완료 버튼으로 종료)
-      if (!isFreeGoal() && r.playerDist >= r.targetDist) {
+      if (isTimeGoal() && r.elapsedSec >= r.targetTimeSec) {
+        finishRace(0);
+        return;
+      }
+      if (!isFreeGoal() && !isTimeGoal() && r.playerDist >= r.targetDist) {
         finishRace(gapMeters);
         return;
       }
@@ -2642,9 +3296,13 @@
       const curPaceSec = speedMsToPaceSec(r.currentSpeedMs);
       const paceStr = formatPace(curPaceSec);
       const speedKmhStr = (r.currentSpeedMs * 3.6).toFixed(1);
-      const shownDist = isFreeGoal() ? r.playerDist : Math.min(r.targetDist, r.playerDist);
+      const shownDist = (isFreeGoal() || isTimeGoal()) ? r.playerDist : Math.min(r.targetDist, r.playerDist);
       const distKmStr = (shownDist / 1000).toFixed(2);
-      const pct = isFreeGoal() ? 0 : Math.min(100, (r.playerDist / Math.max(1, r.targetDist)) * 100);
+      const pct = isTimeGoal()
+        ? Math.min(100, (r.elapsedSec / Math.max(1, r.targetTimeSec)) * 100)
+        : isFreeGoal()
+          ? 0
+          : Math.min(100, (r.playerDist / Math.max(1, r.targetDist)) * 100);
 
       const hudPaceEl = document.getElementById('hudPace');
       hudPaceEl.textContent = isWalk ? speedKmhStr : paceStr;
@@ -2691,9 +3349,13 @@
       if (isWalkRace()) {
         const kcal = estimateCalories(r.playerDist, true);
         const steps = estimateSteps(r.playerDist, true);
-        banner.className = 'rounded-2xl px-4 py-3 bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors';
-        gapVal.className = 'text-xl sm:text-2xl font-black font-mono text-emerald-400 tabular-nums mt-0.5';
-        if (isFreeGoal()) {
+        banner.className = 'rounded-2xl px-4 py-2.5 bg-emerald-400/10 border border-emerald-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors';
+        gapVal.className = 'text-lg sm:text-xl font-black font-mono text-emerald-400 tabular-nums mt-0.5';
+        if (isTimeGoal()) {
+          const remSec = Math.max(0, r.targetTimeSec - r.elapsedSec);
+          gapVal.textContent = `⏱️ ${formatTimeMMSS(remSec)} 남음`;
+          lockGapShort = `${formatTimeMMSS(remSec)} 남음`;
+        } else if (isFreeGoal()) {
           gapVal.textContent = `👟 ${steps.toLocaleString()}보`;
           lockGapShort = `${steps.toLocaleString()}보`;
         } else {
@@ -2705,9 +3367,14 @@
       } else if (isSoloRace()) {
         const kcal = estimateCalories(r.playerDist, false);
         const steps = estimateSteps(r.playerDist, false);
-        banner.className = 'rounded-2xl px-4 py-3 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors';
-        gapVal.className = 'text-xl sm:text-2xl font-black font-mono text-lime-400 tabular-nums mt-0.5';
-        if (isFreeGoal()) {
+        banner.className = 'rounded-2xl px-4 py-2.5 bg-lime-400/10 border border-lime-400/35 flex items-center justify-between gap-2 shrink-0 transition-colors';
+        gapVal.className = 'text-lg sm:text-xl font-black font-mono text-lime-400 tabular-nums mt-0.5';
+        if (isTimeGoal()) {
+          const remSec = Math.max(0, r.targetTimeSec - r.elapsedSec);
+          gapVal.textContent = `⏱️ ${formatTimeMMSS(remSec)} 남음`;
+          lockGapShort = `${formatTimeMMSS(remSec)} 남음`;
+          timeGapEl.textContent = `🔥 ${kcal} kcal`;
+        } else if (isFreeGoal()) {
           gapVal.textContent = `👟 ${steps.toLocaleString()}보`;
           lockGapShort = `${steps.toLocaleString()}보`;
           timeGapEl.textContent = `🔥 ${kcal} kcal`;
@@ -2741,7 +3408,7 @@
       const r = state.race;
       const isWalk = isWalkRace();
       const isPersonal = isSoloRace();
-      const actualDist = isFreeGoal()
+      const actualDist = (isFreeGoal() || isTimeGoal())
         ? Math.max(1, r.playerDist)
         : (isPersonal && r.playerDist < r.targetDist ? Math.max(1, r.playerDist) : r.targetDist);
 
@@ -2785,7 +3452,9 @@
       state.lastRaceResult = {
         mode: r.mode,
         workoutType: isWalk ? 'walk' : isPersonal ? 'solo' : (r.mode === 'room' ? 'room' : 'ghost'),
+        goalType: r.goalType,
         targetDist: r.targetDist,
+        targetTimeSec: r.targetTimeSec,
         actualDist: Math.round(actualDist),
         finishTimeSec: r.finishTimeSec,
         avgPaceSec,
@@ -2796,6 +3465,8 @@
         won,
         ghost: isPersonal ? null : r.ghost,
         ghostFinishSec: isPersonal ? null : ghostFinishSec,
+        courseRoute: (isPersonal && r.ghost && isValidRoute(r.ghost.route)) ? r.ghost.route : null,
+        courseName: (isPersonal && r.ghost && r.ghost.courseName) ? r.ghost.courseName : null,
         solo: isPersonal && !isWalk,
         walk: isWalk,
         timeline: [...r.timeline],
@@ -2851,6 +3522,11 @@
       cleanupRaceRuntime();
       destroyResultMap();
       state.race.active = false;
+      if (state.restoreInputModeAfterDemo) {
+        const prev = state.restoreInputModeAfterDemo;
+        state.restoreInputModeAfterDemo = null;
+        switchInputMode(prev, true);
+      }
       document.getElementById('raceHudView').classList.add('hidden');
       document.getElementById('resultsModal').classList.add('hidden');
       document.getElementById('mainHeader').classList.remove('hidden');
@@ -2885,13 +3561,17 @@
       const padX = 24;
       const trackW = w - padX * 2;
       const free = isFreeGoal();
+      const timeGoal = isTimeGoal();
       const walk = isWalkRace();
-      const target = free
-        ? Math.max(500, Math.ceil((r.playerDist + 80) / 500) * 500)
-        : Math.max(1, r.targetDist);
+      const target = timeGoal
+        ? Math.max(1, r.targetTimeSec)
+        : free
+          ? Math.max(500, Math.ceil((r.playerDist + 80) / 500) * 500)
+          : Math.max(1, r.targetDist);
 
+      const isLight = !state.oledMode;
       // Background subtle grid
-      trackCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      trackCtx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(148, 163, 184, 0.08)';
       trackCtx.lineWidth = 1;
       const ticks = 4;
       for (let i = 0; i <= ticks; i++) {
@@ -2901,14 +3581,16 @@
         trackCtx.lineTo(x, h - 22);
         trackCtx.stroke();
 
-        // Distance label
+        // Axis label (Time or Distance)
         trackCtx.fillStyle = i === ticks ? (walk ? '#34d399' : '#a3e635') : '#64748b';
         trackCtx.font = 'bold 10px "JetBrains Mono", monospace';
         trackCtx.textAlign = i === 0 ? 'left' : i === ticks ? 'right' : 'center';
-        const distMark = (target * i) / ticks;
-        const label = (i === ticks && !free)
-          ? 'FINISH'
-          : (distMark >= 1000 ? `${(distMark / 1000).toFixed(1)}k` : `${Math.round(distMark)}m`);
+        const markVal = (target * i) / ticks;
+        const label = timeGoal
+          ? (i === ticks ? 'GOAL' : formatTimeMMSS(markVal))
+          : (i === ticks && !free)
+            ? 'FINISH'
+            : (markVal >= 1000 ? `${(markVal / 1000).toFixed(1)}k` : `${Math.round(markVal)}m`);
         trackCtx.fillText(label, x, h - 6);
       }
 
@@ -2927,10 +3609,10 @@
       const lanes = [];
       if (r.mode === 'ghost') {
         lanes.push({
-          label: walk ? '🚶 나 (산책)' : '나 (YOU)',
+          label: walk ? '나 (산책)' : '나',
           dist: r.playerDist,
-          color: walk ? '#34d399' : '#a3e635',
-          glow: walk ? 'rgba(52, 211, 153, 0.5)' : 'rgba(163, 230, 53, 0.5)',
+          color: walk ? '#059669' : (isLight ? '#111827' : '#a3e635'),
+          glow: walk ? 'rgba(5, 150, 105, 0.25)' : (isLight ? 'rgba(17, 24, 39, 0.2)' : 'rgba(163, 230, 53, 0.5)'),
           isPlayer: true
         });
         if (!isSoloRace()) lanes.push({
@@ -2967,11 +3649,13 @@
 
       lanes.forEach((lane, idx) => {
         const y = lanes.length === 1 ? topPad + availH / 2 : topPad + idx * Math.min(46, laneStep);
-        const pct = Math.max(0, Math.min(1, lane.dist / target));
+        const pct = timeGoal && lane.isPlayer
+          ? Math.max(0, Math.min(1, r.elapsedSec / target))
+          : Math.max(0, Math.min(1, lane.dist / target));
         const x = padX + trackW * pct;
 
         // Track rail background
-        trackCtx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+        trackCtx.strokeStyle = isLight ? '#e2e8f0' : 'rgba(30, 41, 59, 0.9)';
         trackCtx.lineWidth = lane.isPlayer ? 8 : 6;
         trackCtx.lineCap = 'round';
         trackCtx.beginPath();
@@ -3001,7 +3685,7 @@
         trackCtx.restore();
 
         // Name & meters tag above dot
-        trackCtx.fillStyle = lane.isPlayer ? '#ecfccb' : '#cbd5e1';
+        trackCtx.fillStyle = isLight ? (lane.isPlayer ? '#111827' : '#475569') : (lane.isPlayer ? '#ecfccb' : '#cbd5e1');
         trackCtx.font = lane.isPlayer ? 'bold 11px "Noto Sans KR", sans-serif' : '10px "Noto Sans KR", sans-serif';
         trackCtx.textAlign = pct > 0.72 ? 'right' : 'left';
         const textX = pct > 0.72 ? x - 10 : x + 10;
@@ -3225,7 +3909,11 @@
       const bar = document.getElementById('itemHudBar');
       if (!state.itemsEnabled) { r.itemsTotal = 0; bar.classList.add('hidden'); return; }
 
-      const itemSpanDist = isFreeGoal() ? (isWalkRace() ? 2000 : 3000) : r.targetDist;
+      const itemSpanDist = isTimeGoal()
+        ? Math.max(800, Math.min(5000, Math.round(r.targetTimeSec * (isWalkRace() ? 1.35 : 2.8))))
+        : isFreeGoal()
+          ? (isWalkRace() ? 2000 : 3000)
+          : r.targetDist;
       // 약 200m마다 1개 (최소 3개, 최대 25개)
       r.itemsTotal = Math.max(3, Math.min(25, Math.round(itemSpanDist / 200)));
       bar.classList.remove('hidden');
@@ -3863,9 +4551,11 @@
       const r = state.race;
       if (!r.simRoute || !r.simCum) return null;
       const len = r.simCum[r.simCum.length - 1];
-      const fallbackDist = isFreeGoal() ? (isWalkRace() ? 2000 : 3000) : r.targetDist;
+      const fallbackDist = isTimeGoal()
+        ? Math.max(800, Math.min(5000, Math.round(r.targetTimeSec * (isWalkRace() ? 1.35 : 2.8))))
+        : isFreeGoal() ? (isWalkRace() ? 2000 : 3000) : r.targetDist;
       const total = r.simUsesGhostRoute ? ((r.ghost && r.ghost.distance) || fallbackDist) : fallbackDist;
-      const wrappedD = isFreeGoal() ? (d % Math.max(1, total)) : d;
+      const wrappedD = (isFreeGoal() || isTimeGoal()) ? (d % Math.max(1, total)) : d;
       const frac = Math.max(0, Math.min(1, wrappedD / Math.max(1, total)));
       return pointAlongRoute(r.simRoute, r.simCum, frac * len);
     }
@@ -3885,7 +4575,9 @@
       } else {
         const start = (await getSimStartPoint()) || SIM_DEFAULT_START;
         if (token !== r.simToken) return; // 그 사이 다른 레이스 시작됨
-        const simCourseDist = isFreeGoal() ? (isWalkRace() ? 2000 : 3000) : r.targetDist;
+        const simCourseDist = isTimeGoal()
+          ? Math.max(800, Math.min(5000, Math.round(r.targetTimeSec * (isWalkRace() ? 1.35 : 2.8))))
+          : isFreeGoal() ? (isWalkRace() ? 2000 : 3000) : r.targetDist;
         setLiveMapStatus('🚶 주변 보행로로 코스를 만드는 중...');
         route = await osrmLoopCourse(start, simCourseDist);
         if (token !== r.simToken) return;
@@ -4016,10 +4708,14 @@
       const ghostRoute = ghost && isValidRoute(ghost.route)
         ? ghost.route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng))
         : null;
+      const personalGuideRoute = isSoloRace() && r.ghost && isValidRoute(r.ghost.route)
+        ? r.ghost.route.filter((p) => p && isFinite(p.lat) && isFinite(p.lng))
+        : null;
 
       const startPos = liveMap.lastFix
         || (r.route.length ? r.route[r.route.length - 1] : null)
         || (ghostRoute ? ghostRoute[0] : null)
+        || (personalGuideRoute ? personalGuideRoute[0] : null)
         || { lat: 37.5665, lng: 126.9780 };
 
       const map = new naver.maps.Map('liveMapContainer', {
@@ -4065,8 +4761,16 @@
         document.getElementById('liveMapGhostLegend').classList.add('hidden');
       }
 
-      // 실내 모드: 앞으로 달릴 가상 코스를 옅은 선으로 미리 표시
-      if (isSim && !r.simUsesGhostRoute) {
+      // 개인 운동(나홀로/산책) GPX 가이드 코스 표시 (고스트 없이 코스 선만 표시)
+      if (personalGuideRoute) {
+        liveMap.courseLine = new naver.maps.Polyline({
+          map, path: personalGuideRoute.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
+          strokeColor: isWalkRace() ? '#34d399' : '#38bdf8', strokeWeight: 5, strokeOpacity: 0.78,
+          strokeStyle: 'shortdash', strokeLineCap: 'round', strokeLineJoin: 'round'
+        });
+        document.getElementById('liveMapModeTag').textContent = '· GPX 코스 가이드';
+      } else if (isSim && !r.simUsesGhostRoute) {
+        // 실내 모드: 앞으로 달릴 가상 코스를 옅은 선으로 미리 표시
         liveMap.courseLine = new naver.maps.Polyline({
           map, path: r.simRoute.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
           strokeColor: '#e2e8f0', strokeWeight: 4, strokeOpacity: 0.35,
@@ -4218,7 +4922,9 @@
     async function renderResultMap() {
       const res = state.lastRaceResult;
       const playerRoute = res && isValidRoute(res.route) ? res.route : null;
-      const ghostRoute = res && res.ghost && isValidRoute(res.ghost.route) ? res.ghost.route : null;
+      const ghostRoute = (res && res.ghost && isValidRoute(res.ghost.route))
+        ? res.ghost.route
+        : (res && isValidRoute(res.courseRoute) ? res.courseRoute : null);
 
       destroyResultMap();
 
@@ -4505,9 +5211,7 @@
         </div>
       `;
       const sEl = document.getElementById('soloTodaySummary');
-      const wEl = document.getElementById('walkTodaySummary');
       if (sEl) sEl.innerHTML = html;
-      if (wEl) wEl.innerHTML = html;
     }
 
     function switchRankingSubTab(sub) {
@@ -4566,7 +5270,12 @@
       document.getElementById('workoutLogCountBadge').textContent = `${filtered.length}건`;
       const listEl = document.getElementById('workoutLogList');
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-500">해당 조건의 운동 기록이 아직 없습니다. 나홀로 런이나 산책 모드로 운동을 시작해보세요!</div>';
+        listEl.innerHTML = `<div class="text-center py-7 space-y-3">
+          <div class="text-xs text-slate-400">해당 조건의 운동 기록이 아직 없습니다.</div>
+          <button id="emptyLogSampleBtn" class="px-4 py-2 rounded-xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition">✨ 예시 산책 코스 체험하기 (1km)</button>
+        </div>`;
+        const b = document.getElementById('emptyLogSampleBtn');
+        if (b) b.addEventListener('click', startSampleWalkDemo);
         return;
       }
 
@@ -4607,42 +5316,76 @@
       });
     }
 
-    function renderDistanceSelectors() {
-      const ghostGrid = document.getElementById('ghostDistanceGrid');
-      const list = getActiveDistanceList();
-      ghostGrid.className = list.length === 6 ? 'grid grid-cols-3 sm:grid-cols-6 gap-2' : 'grid grid-cols-5 gap-2';
-      const activeCls = state.runMode === 'walk'
-        ? 'bg-emerald-400/15 border-emerald-400 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.2)]'
-        : state.runMode === 'ghost'
-          ? 'bg-cyan-400/15 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.2)]'
-          : 'bg-lime-400/15 border-lime-400 text-lime-300 shadow-[0_0_12px_rgba(163,230,53,0.2)]';
-      ghostGrid.innerHTML = list.map((d) => {
-        const active = state.selectedDistance === d.id;
-        return `
-          <button data-gdist="${d.id}" class="py-2.5 px-1 rounded-xl border text-center transition ${
-            active
-              ? activeCls
-              : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
-          }">
-            <div class="text-xs sm:text-sm font-black font-mono">${d.label}</div>
-            <div class="text-[10px] opacity-80">${d.sub}</div>
-          </button>
-        `;
-      }).join('');
+    let wheelScrollTimer = null;
+    let wheelProgrammatic = false;
 
-      ghostGrid.querySelectorAll('[data-gdist]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.selectedDistance = Number(btn.dataset.gdist);
-          // If current ghost is a saved ghost of another distance, reset to default pacemaker
-          if (state.selectedGhost.type === 'saved' && state.selectedGhost.distance !== state.selectedDistance) {
-            selectPacemaker(PACEMAKERS[1]);
-          }
-          renderDistanceSelectors();
-          renderPacemakerCards();
-          renderSavedGhostsPanel();
-          updateSelectedGhostUI();
-        });
+    function applyGoalSelectionByIndex(idx, smoothScroll = true) {
+      const list = getActiveGoalList();
+      const clamped = Math.max(0, Math.min(list.length - 1, idx));
+      const item = list[clamped];
+      if (!item) return;
+
+      if (state.runMode !== 'ghost' && state.goalType === 'time') {
+        state.selectedTimeSec = item.id;
+      } else {
+        state.selectedDistance = item.id;
+        if (state.selectedGhost.type === 'saved' && state.selectedGhost.distance !== state.selectedDistance) {
+          selectPacemaker(PACEMAKERS[1]);
+        }
+        renderPacemakerCards();
+        renderSavedGhostsPanel();
+      }
+
+      updateWheelVisualHighlight(clamped);
+      updateSelectedGhostUI();
+
+      const wheel = document.getElementById('goalWheelList');
+      if (wheel) {
+        wheelProgrammatic = true;
+        wheel.scrollTo({ top: clamped * 48, behavior: smoothScroll ? 'smooth' : 'auto' });
+        setTimeout(() => { wheelProgrammatic = false; }, smoothScroll ? 280 : 40);
+      }
+    }
+
+    function updateWheelVisualHighlight(activeIdx) {
+      const accentText = state.runMode === 'walk' ? 'text-emerald-300' : state.runMode === 'ghost' ? 'text-cyan-300' : 'text-white';
+      document.querySelectorAll('#goalWheelList .wheel-item').forEach((el) => {
+        const i = Number(el.dataset.widx);
+        const isCur = i === activeIdx;
+        el.className = isCur
+          ? `wheel-item w-full flex items-center justify-center gap-2.5 cursor-pointer transition-all ${accentText} font-black text-xl tracking-tight`
+          : 'wheel-item w-full flex items-center justify-center gap-2.5 cursor-pointer transition-all text-slate-500 font-medium text-sm opacity-60 hover:opacity-90';
       });
+    }
+
+    function renderDistanceSelectors() {
+      const wheel = document.getElementById('goalWheelList');
+      const list = getActiveGoalList();
+      const curVal = getCurrentGoalValue();
+      let activeIdx = list.findIndex((d) => d.id === curVal);
+      if (activeIdx < 0) {
+        activeIdx = 0;
+        if (state.runMode !== 'ghost' && state.goalType === 'time') state.selectedTimeSec = list[0].id;
+        else state.selectedDistance = list[0].id;
+      }
+
+      const itemsHtml = list.map((d, idx) => `
+        <button type="button" data-widx="${idx}" class="wheel-item w-full flex items-center justify-center gap-2.5 cursor-pointer transition-all">
+          <span class="font-mono">${d.label}</span>
+          <span class="text-[11px] font-sans font-medium opacity-75">${d.sub}</span>
+        </button>
+      `).join('');
+
+      wheel.innerHTML = `<div class="h-12 shrink-0"></div>${itemsHtml}<div class="h-12 shrink-0"></div>`;
+      updateWheelVisualHighlight(activeIdx);
+
+      wheel.querySelectorAll('.wheel-item').forEach((btn) => {
+        btn.addEventListener('click', () => applyGoalSelectionByIndex(Number(btn.dataset.widx), true));
+      });
+
+      wheelProgrammatic = true;
+      wheel.scrollTop = activeIdx * 48;
+      setTimeout(() => { wheelProgrammatic = false; }, 60);
 
       const roomGrid = document.getElementById('roomDistanceGrid');
       roomGrid.innerHTML = DISTANCES.map((d) => {
@@ -4773,19 +5516,19 @@
       const ctaBtn = document.getElementById('startGhostRaceBtn');
       const iconEl = document.getElementById('startGhostBtnIcon');
       const labelEl = document.getElementById('startGhostBtnLabel');
-      const distText = formatDistanceLabel(state.selectedDistance);
+      const goalText = getCurrentGoalLabel();
       if (state.runMode === 'walk') {
-        ctaBtn.className = 'w-full py-4 rounded-2xl btn-emerald font-black text-base tracking-tight flex items-center justify-center gap-2';
-        iconEl.textContent = '🚶';
-        labelEl.textContent = `산책 시작 (${distText})`;
+        ctaBtn.className = 'w-full py-4 rounded-2xl btn-emerald font-bold text-base tracking-tight flex items-center justify-center gap-2';
+        iconEl.textContent = '';
+        labelEl.textContent = `산책 시작 · ${goalText}`;
       } else if (state.runMode === 'solo') {
-        ctaBtn.className = 'w-full py-4 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2';
-        iconEl.textContent = '🏃';
-        labelEl.textContent = `나홀로 런 시작 (${distText})`;
+        ctaBtn.className = 'w-full py-4 rounded-2xl btn-lime font-bold text-base tracking-tight flex items-center justify-center gap-2';
+        iconEl.textContent = '';
+        labelEl.textContent = `나홀로 런 시작 · ${goalText}`;
       } else {
-        ctaBtn.className = 'w-full py-4 rounded-2xl btn-cyan font-black text-base tracking-tight flex items-center justify-center gap-2';
-        iconEl.textContent = '🏁';
-        labelEl.textContent = `고스트 레이스 시작 (${distText})`;
+        ctaBtn.className = 'w-full py-4 rounded-2xl btn-cyan font-bold text-base tracking-tight flex items-center justify-center gap-2';
+        iconEl.textContent = '';
+        labelEl.textContent = `고스트 대결 시작 · ${goalText}`;
       }
     }
 
@@ -4986,17 +5729,20 @@
       const gpsBtn = document.getElementById('inputModeGpsBtn');
       const simBtn = document.getElementById('inputModeSimBtn');
       const preview = document.getElementById('gpsPreviewText');
+      const pill = document.getElementById('simModeNoticePill');
 
       if (mode === 'gps') {
-        gpsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-400 text-slate-950 shadow';
-        simBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
+        gpsBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-400 text-slate-950 shadow';
+        simBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
         preview.textContent = '야외 GPS 모드 활성 (정확도 ≤25m)';
+        if (pill) pill.classList.add('hidden');
         if (!silent) showToast('실제 GPS 모드로 전환했습니다. 야외에서 시작하세요!', 'info');
       } else {
-        simBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-lime-400 text-slate-950 shadow';
-        gpsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
-        preview.textContent = '실내 시뮬레이터 준비됨';
-        if (!silent) showToast('실내 테스트 모드: 슬라이더와 스퍼트로 바로 테스트하세요!', 'info');
+        simBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-lime-400 text-slate-950 shadow';
+        gpsBtn.className = 'px-3 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400';
+        preview.textContent = '실내 테스트 시뮬레이터 활성';
+        if (pill) pill.classList.remove('hidden');
+        if (!silent) showToast('실내 테스트 모드: 슬라이더로 속도를 조절해 테스트하세요!', 'info');
       }
       updateSimDeckVisibility();
     }
@@ -5020,6 +5766,7 @@
         hudBtn.textContent = '🔇';
         hudBtn.className = 'p-2 rounded-lg bg-slate-900 text-slate-500 text-xs font-bold';
       }
+      updateExtraOptionsSummary();
     }
 
     function switchMainTab(tab) {
@@ -5052,6 +5799,7 @@
         b.className = state.itemsEnabled
           ? 'shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-amber-400/15 border-amber-400/50 text-amber-300'
           : 'shrink-0 px-3 py-2 rounded-xl text-xs font-bold border bg-slate-900 border-slate-800 text-slate-500';
+        updateExtraOptionsSummary();
         showToast(state.itemsEnabled ? '펀런 아이템 모드 ON! 코스 곳곳의 아이템을 노려보세요 🎁' : '아이템 없이 순수 기록으로 달립니다.', 'info');
       });
 
@@ -5060,6 +5808,109 @@
         state.oledMode = !state.oledMode;
         document.body.classList.toggle('oled-mode', state.oledMode);
         showToast(state.oledMode ? 'OLED 리얼 블랙 모드 적용' : '다크 텔레메트리 모드 적용', 'info');
+      });
+
+      // Dev / Admin Mode Helpers (실내 테스트 나만 열기)
+      function applyDevModeUI() {
+        const block = document.getElementById('devTestSettingsBlock');
+        if (block) block.classList.toggle('hidden', !state.devMode);
+        const pill = document.getElementById('simModeNoticePill');
+        if (pill && !state.devMode) pill.classList.add('hidden');
+      }
+
+      function unlockDevMode(openSettingsAfter = false) {
+        state.devMode = true;
+        try { sessionStorage.setItem('funrun_dev_mode', '1'); } catch (_) {}
+        applyDevModeUI();
+        showToast('🔐 관리자 테스트 모드가 열렸습니다.', 'success');
+        if (openSettingsAfter) document.getElementById('settingsModal').classList.remove('hidden');
+      }
+
+      function lockDevMode() {
+        state.devMode = false;
+        try { sessionStorage.removeItem('funrun_dev_mode'); } catch (_) {}
+        if (state.inputMode !== 'gps') switchInputMode('gps', true);
+        applyDevModeUI();
+        showToast('🔒 실내 테스트 설정을 다시 숨겼습니다.', 'info');
+      }
+
+      // 비밀 URL (?dev=funrun2026) 또는 세션 상태 확인
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('dev') === DEV_SECRET_PARAM || sessionStorage.getItem('funrun_dev_mode') === '1') {
+          state.devMode = true;
+          sessionStorage.setItem('funrun_dev_mode', '1');
+        }
+      } catch (_) {}
+      applyDevModeUI();
+
+      // 로고 5번 연속 터치 → PIN 입력 모달
+      let logoTapCount = 0;
+      let logoTapTimer = null;
+      document.getElementById('brandLogoArea').addEventListener('click', () => {
+        logoTapCount++;
+        clearTimeout(logoTapTimer);
+        logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2200);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          if (state.devMode) {
+            document.getElementById('settingsModal').classList.remove('hidden');
+          } else {
+            const pinInput = document.getElementById('devPinInput');
+            pinInput.value = '';
+            document.getElementById('devPinModal').classList.remove('hidden');
+            setTimeout(() => pinInput.focus(), 60);
+          }
+        }
+      });
+
+      const closeDevPin = () => document.getElementById('devPinModal').classList.add('hidden');
+      const submitDevPin = () => {
+        const val = document.getElementById('devPinInput').value.trim();
+        if (val === DEV_PIN) {
+          closeDevPin();
+          unlockDevMode(true);
+        } else {
+          showToast('PIN 번호가 일치하지 않습니다.', 'error');
+          document.getElementById('devPinInput').value = '';
+        }
+      };
+      document.getElementById('closeDevPinBtn').addEventListener('click', closeDevPin);
+      document.getElementById('submitDevPinBtn').addEventListener('click', submitDevPin);
+      document.getElementById('devPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitDevPin();
+      });
+      document.getElementById('lockDevModeBtn').addEventListener('click', lockDevMode);
+
+      // Settings Modal
+      const openSettings = () => document.getElementById('settingsModal').classList.remove('hidden');
+      const closeSettings = () => document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+      document.getElementById('simModeNoticePill').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+      document.getElementById('doneSettingsBtn').addEventListener('click', closeSettings);
+
+      // Help / Onboarding Modal
+      const closeHelp = () => {
+        document.getElementById('helpModal').classList.add('hidden');
+        try { localStorage.setItem('funrun_seen_guide_v1', '1'); } catch (_) {}
+      };
+      document.getElementById('openHelpBtn').addEventListener('click', () => {
+        document.getElementById('helpModal').classList.remove('hidden');
+      });
+      document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
+      document.getElementById('helpStartBtn').addEventListener('click', closeHelp);
+      document.getElementById('helpTrySampleBtn').addEventListener('click', startSampleWalkDemo);
+
+      // Sample Walk Demo & Extra Options Accordion
+      document.getElementById('trySampleWalkBtn').addEventListener('click', startSampleWalkDemo);
+      document.getElementById('extraOptionsToggleBtn').addEventListener('click', () => {
+        state.extraOptionsOpen = !state.extraOptionsOpen;
+        document.getElementById('extraOptionsPanel').classList.toggle('hidden', !state.extraOptionsOpen);
+        document.getElementById('extraOptionsChevron').style.transform = state.extraOptionsOpen ? 'rotate(180deg)' : '';
+      });
+      document.getElementById('lobbyCourseQuickClearBtn').addEventListener('click', () => {
+        document.getElementById('clearPersonalGpxCourseBtn').click();
       });
 
       // Profile Modal
@@ -5078,10 +5929,49 @@
         document.getElementById('profileModal').classList.add('hidden');
       });
 
-      // Run Mode (나홀로 런 / 산책 모드 / 고스트 대결)
-      document.getElementById('runModeSoloBtn').addEventListener('click', () => setRunMode('solo'));
-      document.getElementById('runModeWalkBtn').addEventListener('click', () => setRunMode('walk'));
-      document.getElementById('runModeGhostBtn').addEventListener('click', () => setRunMode('ghost'));
+      // Run Mode Custom Dropdown (나홀로 런 / 산책 모드 / 고스트 대결)
+      const ddBtn = document.getElementById('modeDropdownBtn');
+      const ddMenu = document.getElementById('modeDropdownMenu');
+      const ddChev = document.getElementById('modeDropdownChevron');
+      ddBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = ddMenu.classList.contains('hidden');
+        ddMenu.classList.toggle('hidden', !willOpen);
+        ddChev.style.transform = willOpen ? 'rotate(180deg)' : '';
+      });
+      document.querySelectorAll('.mode-option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setRunMode(btn.dataset.runmode));
+      });
+      document.addEventListener('click', (e) => {
+        if (!ddMenu.classList.contains('hidden') && !ddMenu.contains(e.target) && !ddBtn.contains(e.target)) {
+          ddMenu.classList.add('hidden');
+          ddChev.style.transform = '';
+        }
+      });
+
+      // Goal Type Switch (거리 / 시간) & Wheel Picker Scroll/Buttons
+      document.getElementById('goalTypeDistBtn').addEventListener('click', () => setGoalType('dist'));
+      document.getElementById('goalTypeTimeBtn').addEventListener('click', () => setGoalType('time'));
+
+      const wheelEl = document.getElementById('goalWheelList');
+      wheelEl.addEventListener('scroll', () => {
+        if (wheelProgrammatic) return;
+        const idx = Math.round(wheelEl.scrollTop / 48);
+        updateWheelVisualHighlight(idx);
+        clearTimeout(wheelScrollTimer);
+        wheelScrollTimer = setTimeout(() => applyGoalSelectionByIndex(idx, true), 110);
+      }, { passive: true });
+
+      document.getElementById('goalWheelPrevBtn').addEventListener('click', () => {
+        const list = getActiveGoalList();
+        const curIdx = Math.max(0, list.findIndex((d) => d.id === getCurrentGoalValue()));
+        applyGoalSelectionByIndex(curIdx - 1, true);
+      });
+      document.getElementById('goalWheelNextBtn').addEventListener('click', () => {
+        const list = getActiveGoalList();
+        const curIdx = Math.max(0, list.findIndex((d) => d.id === getCurrentGoalValue()));
+        applyGoalSelectionByIndex(curIdx + 1, true);
+      });
 
       // Tab 3 Sub-Tabs (내 운동 기록 / 고스트 랭킹)
       document.getElementById('rankTabMyLogBtn').addEventListener('click', () => switchRankingSubTab('mylog'));
@@ -5108,9 +5998,48 @@
         });
       });
 
-      // GPX File Upload
+      // GPX File Upload (고스트 대결 + 나홀로 런 / 산책 모드 공용)
       document.getElementById('gpxFileInput').addEventListener('change', (e) => {
         handleGpxFileSelect(e.target.files[0]);
+      });
+      document.getElementById('personalGpxInput').addEventListener('change', (e) => {
+        handleGpxFileSelect(e.target.files[0]);
+      });
+      document.getElementById('usePersonalGpxCourseBtn').addEventListener('click', () => {
+        if (!state.uploadedGpxGhost) return;
+        state.personalGpxCourse = { ...state.uploadedGpxGhost };
+        state.selectedDistance = state.personalGpxCourse.distance;
+        setGoalType('dist');
+        updatePersonalGpxUI();
+        showToast(`GPX 코스 [${state.personalGpxCourse.runnerName}] 적용! 지도에 안내선이 표시됩니다.`, 'success');
+      });
+      document.getElementById('clearPersonalGpxCourseBtn').addEventListener('click', () => {
+        state.personalGpxCourse = null;
+        const list = getActiveDistanceList();
+        if (!list.some((d) => d.id === state.selectedDistance)) state.selectedDistance = 0;
+        updatePersonalGpxUI();
+        renderDistanceSelectors();
+        updateSelectedGhostUI();
+        showToast('GPX 코스 선택을 해제했습니다.', 'info');
+      });
+      document.getElementById('importGpxToLogBtn').addEventListener('click', () => {
+        if (!state.uploadedGpxGhost) return;
+        const g = state.uploadedGpxGhost;
+        const isWalk = state.runMode === 'walk';
+        const avgSpeedKmh = (g.distance / 1000) / Math.max(1, g.finishTimeSec) * 3600;
+        recordWorkoutLog({
+          workoutType: isWalk ? 'walk' : 'solo',
+          distance: g.distance,
+          finishTimeSec: g.finishTimeSec,
+          avgPaceSec: g.avgPaceSec,
+          avgSpeedKmh: Number(avgSpeedKmh.toFixed(1)),
+          kcal: estimateCalories(g.distance, isWalk),
+          steps: estimateSteps(g.distance, isWalk),
+          source: 'GPX',
+          coins: 0,
+          opponentName: g.runnerName
+        });
+        showToast(`"${g.runnerName}" 기록을 내 운동 일지에 저장했습니다!`, 'success');
       });
       document.getElementById('useGpxGhostBtn').addEventListener('click', () => {
         if (!state.uploadedGpxGhost) return;
@@ -5280,8 +6209,11 @@
         const res = state.lastRaceResult;
         document.getElementById('resultsModal').classList.add('hidden');
         if (res && res.mode === 'ghost') {
-          const nextGhost = res.walk ? WALK_GHOST : res.solo ? SOLO_GHOST : res.ghost;
-          startGhostRace(nextGhost, res.targetDist);
+          const basePersonal = res.walk ? WALK_GHOST : SOLO_GHOST;
+          const nextGhost = (res.walk || res.solo)
+            ? (res.courseRoute ? { ...basePersonal, route: res.courseRoute, courseName: res.courseName, distance: res.actualDist } : basePersonal)
+            : res.ghost;
+          startGhostRace(nextGhost, res.targetDist, res.goalType || 'dist', res.targetTimeSec || 0);
         } else {
           exitRaceToLobby();
           switchMainTab('room');
@@ -5309,8 +6241,14 @@
       loadLocalWorkoutData();
       updateNicknameUI();
       bindEvents();
+      switchInputMode(state.inputMode, true);
       setRunMode('solo');
       renderAllLobbyViews();
+      try {
+        if (!localStorage.getItem('funrun_seen_guide_v1')) {
+          document.getElementById('helpModal').classList.remove('hidden');
+        }
+      } catch (_) {}
       await initFirebase();
     };
   </script>
