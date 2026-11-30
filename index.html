@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#eef1ec" />
-  <title>펀-런 (Fun-Run) - 러닝 & 산책 운동</title>
+  <title>펀-런 (Fun-Run) - 러닝 &amp; 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
@@ -332,6 +332,16 @@
     body:not(.oled-mode) .border-rose-500\/40 { border-color: rgba(232, 69, 47, 0.32) !important; }
 
     body:not(.oled-mode) #countdownLabel { color: var(--ink) !important; }
+
+    /* 지도 위 아이템 안내 배지: 밝은 지도 위에서도 잘 보이게 잉크색 바탕 */
+    body:not(.oled-mode) #itemGuideBadge {
+      background-color: var(--ink) !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 20px -8px rgba(20, 35, 29, 0.6) !important;
+    }
+    body:not(.oled-mode) #itemGuideBadge #itemGuideLabel { color: #f6d365 !important; }
+    body:not(.oled-mode) #itemGuideBadge #itemGuideArrow { color: var(--volt) !important; }
+    body:not(.oled-mode) #itemGuideBadge #itemGuideDist { color: #ffffff !important; }
 
     /* ---------- Toasts: 잉크색 알약 + 종류별 왼쪽 색 띠 ---------- */
     body:not(.oled-mode) #toastContainer > div {
@@ -3374,6 +3384,7 @@
       if (!r.lastGuideMs || now - r.lastGuideMs > 300) {
         r.lastGuideMs = now;
         updateItemGuide();
+        updatePlayerHeadingArrow();
         updateMapStatsBar();
       }
 
@@ -4106,46 +4117,104 @@
       if (now - r.lastItemSpawnMs < 3500) return;
 
       const avoid = r.items.filter((it) => !it.collected && !it.expired && it.lat != null);
-
-      // ① 보행로 지도 데이터(Overpass)가 있으면 진행 방향 정면 길 위 지점에서 선택
-      if (walkNet.graph) {
-        const pt = pickWalkablePointAhead(walkNet.graph, lat, lng, r.lastHeading, avoid);
-        if (pt) {
-          placeGpsItem(pt, now);
-          return;
-        }
-      }
-
-      // ② 없으면 진행 방향 정면(±28°) 앞쪽 지점을 정한 뒤 OSRM으로 가장 가까운 보행로에 스냅
       if (r.spawnPending) return;
       r.spawnPending = true;
       r.lastItemSpawnMs = now;
       const raceToken = r.simToken;
       const heading = r.lastHeading;
-      const raw = offsetLatLng(lat, lng, heading + (Math.random() * 56 - 28), 60 + Math.random() * 70);
-      snapToWalkway(raw).then((snapped) => {
+
+      // ① 진행 방향으로 '실제 걸어갈 수 있는 경로'를 받아 그 경로 위(큰길 우선)에 배치
+      routeAheadPlacement(lat, lng, heading, avoid).then((res) => {
         r.spawnPending = false;
         if (raceToken !== r.simToken || !r.active || r.finished) return;
-        let pt = snapped;
-        if (pt) {
-          const me = liveMap.lastFix || { lat, lng };
-          const d = haversineMeters(me.lat, me.lng, pt.lat, pt.lng);
-          const offAngle = angleDiff(heading, bearingBetween(me, pt));
-          const tooClose = avoid.some((a) => haversineMeters(a.lat, a.lng, pt.lat, pt.lng) < 35);
-          if (d < 35 || d > 180 || tooClose) return;
-          if (offAngle > 55) pt = raw;
-        } else if (walkSnap.ok === false && walkNet.status === 'failed') {
-          pt = raw;
-        } else {
+        if (res && res.pt) {
+          placeGpsItem(res.pt, performance.now(), res.path);
           return;
         }
-        placeGpsItem(pt, performance.now());
+        // ② 경로 서버 실패 시: Overpass 보행로 데이터가 있으면 그 위에서 선택
+        if (walkNet.graph) {
+          const me = liveMap.lastFix || { lat, lng };
+          const pt = pickWalkablePointAhead(walkNet.graph, me.lat, me.lng, heading, avoid);
+          if (pt) placeGpsItem(pt, performance.now());
+          return;
+        }
+        // ③ 두 데이터 모두 못 받을 때만 예전 방식(직선 앞쪽)
+        if (res && res.failed && walkNet.status === 'failed') {
+          placeGpsItem(offsetLatLng(lat, lng, heading + (Math.random() * 40 - 20), 60 + Math.random() * 60), performance.now());
+        }
       });
     }
 
-    function placeGpsItem(pt, nowMs) {
+    // 진행 방향 앞쪽 목적지까지 OSRM 도보 경로를 받아, 경로상 70~170m 지점에 아이템 위치 결정
+    // - 이름 있는 길(큰길·도로명)이 지나가는 구간을 4배 우선
+    // - 경로가 크게 돌아가는(직선 대비 2.2배 이상) 지점은 제외
+    async function routeAheadPlacement(lat, lng, heading, avoid) {
+      const dest = offsetLatLng(lat, lng, heading + (Math.random() * 70 - 35), 230 + Math.random() * 70);
+      const json = await osrmFetch(`/route/v1/foot/${lng.toFixed(6)},${lat.toFixed(6)};${dest.lng.toFixed(6)},${dest.lat.toFixed(6)}?overview=false&steps=true&geometries=geojson`);
+      walkSnap.ok = !!json;
+      updateWalkDataTag();
+      if (!json) return { failed: true };
+      const leg = json.routes && json.routes[0] && json.routes[0].legs && json.routes[0].legs[0];
+      if (!leg || !Array.isArray(leg.steps)) return null;
+
+      // 구간(segment) 목록: 길 이름 유무 포함
+      const segs = [];
+      const pathPts = [];
+      let cum = 0;
+      leg.steps.forEach((st) => {
+        const coords = st.geometry && st.geometry.coordinates;
+        if (!Array.isArray(coords)) return;
+        const named = !!(st.name && st.name.trim());
+        for (let i = 0; i < coords.length; i++) {
+          const p = { lat: coords[i][1], lng: coords[i][0] };
+          const last = pathPts[pathPts.length - 1];
+          if (last && last.lat === p.lat && last.lng === p.lng) continue;
+          if (last) {
+            const len = haversineMeters(last.lat, last.lng, p.lat, p.lng);
+            segs.push({ a: last, b: p, start: cum, len, named, idx: pathPts.length });
+            cum += len;
+          }
+          pathPts.push(p);
+        }
+      });
+      if (!segs.length || cum < 70) return null;
+
+      // 내 위치 → 경로 시작점(가장 가까운 길)까지 거리도 포함
+      const offset = haversineMeters(lat, lng, pathPts[0].lat, pathPts[0].lng);
+      const winA = Math.max(0, 70 - offset), winB = Math.min(cum, 170 - offset);
+      if (winB - winA < 10) return null;
+
+      const cands = segs
+        .map((sg) => {
+          const a = Math.max(winA, sg.start), b = Math.min(winB, sg.start + sg.len);
+          return b > a ? { sg, a, b, w: (b - a) * (sg.named ? 4 : 1) } : null;
+        })
+        .filter(Boolean);
+      if (!cands.length) return null;
+
+      for (let tries = 0; tries < 6; tries++) {
+        const total = cands.reduce((t, c) => t + c.w, 0);
+        let roll = Math.random() * total, pick = cands[cands.length - 1];
+        for (const c of cands) { roll -= c.w; if (roll <= 0) { pick = c; break; } }
+        const along = pick.a + Math.random() * (pick.b - pick.a);
+        const f = (along - pick.sg.start) / (pick.sg.len || 1);
+        const pt = {
+          lat: Number((pick.sg.a.lat + (pick.sg.b.lat - pick.sg.a.lat) * f).toFixed(6)),
+          lng: Number((pick.sg.a.lng + (pick.sg.b.lng - pick.sg.a.lng) * f).toFixed(6)),
+        };
+        const straight = haversineMeters(lat, lng, pt.lat, pt.lng);
+        const walkDist = offset + along;
+        if (straight < 35 || walkDist / Math.max(1, straight) > 2.2) continue;
+        if (avoid.some((x) => haversineMeters(x.lat, x.lng, pt.lat, pt.lng) < 35)) continue;
+        const path = [{ lat, lng }, ...pathPts.slice(0, pick.sg.idx), pt];
+        return { pt, path };
+      }
+      return null;
+    }
+
+    function placeGpsItem(pt, nowMs, path = null) {
       const r = state.race;
-      r.items.push({ id: 'it' + Date.now() + Math.random().toString(36).slice(2, 5), type: pickItemType(r.mode), lat: pt.lat, lng: pt.lng, collected: false, marker: null });
+      r.items.push({ id: 'it' + Date.now() + Math.random().toString(36).slice(2, 5), type: pickItemType(r.mode), lat: pt.lat, lng: pt.lng, path, collected: false, marker: null });
       r.itemsSpawned++;
       r.lastItemSpawnMs = nowMs;
       renderLiveMapItems();
@@ -4163,13 +4232,15 @@
     // GPS 위치 업데이트마다 호출: 진행 방향 계산 + 근처 아이템 획득
     function checkGpsItemPickup(lat, lng, prev, gpsHeading = null) {
       const r = state.race;
-      if (!state.itemsEnabled || !r.active || r.finished) return;
+      if (!r.active || r.finished) return;
       if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 4) {
         const moveBrg = bearingBetween({ lat: prev.lat, lng: prev.lon }, { lat, lng });
         r.lastHeading = smoothHeading(r.lastHeading, moveBrg);
       } else if (r.lastHeading == null && typeof gpsHeading === 'number' && isFinite(gpsHeading) && gpsHeading >= 0) {
         r.lastHeading = gpsHeading;
       }
+      updatePlayerHeadingArrow();
+      if (!state.itemsEnabled) return;
       r.items.forEach((it) => {
         if (it.collected || it.expired || it.lat == null) return;
         const radiusM = (walkNet.graph || walkSnap.ok) ? ITEM_PICKUP_RADIUS_M : 30;
@@ -4618,26 +4689,53 @@
         return;
       }
       const info = ITEM_TYPES[near.it.type];
-      const brg = bearingBetween(liveMap.lastFix, near.it);
+      const me = liveMap.lastFix;
+      const guide = buildGuidePath(me, near.it);
       badge.classList.remove('hidden');
-      document.getElementById('itemGuideArrow').style.transform = `rotate(${Math.round(brg)}deg)`;
+      document.getElementById('itemGuideArrow').style.transform = `rotate(${Math.round(guide.bearing)}deg)`;
       document.getElementById('itemGuideLabel').textContent = `${info.emoji} ${info.name}`;
-      document.getElementById('itemGuideDist').textContent = `${Math.round(near.dist)}m`;
+      document.getElementById('itemGuideDist').textContent = guide.onPath ? `걸어서 ${Math.round(guide.dist)}m` : `${Math.round(guide.dist)}m`;
 
       if (liveMap.map && window.naver) {
-        const path = [
-          new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng),
-          new naver.maps.LatLng(near.it.lat, near.it.lng),
-        ];
+        const path = guide.points.map((p) => new naver.maps.LatLng(p.lat, p.lng));
         if (!liveMap.guideLine) {
           liveMap.guideLine = new naver.maps.Polyline({
-            map: liveMap.map, path, strokeColor: '#fbbf24', strokeWeight: 3,
-            strokeOpacity: 0.85, strokeStyle: 'shortdash', zIndex: 5
+            map: liveMap.map, path, strokeColor: '#f2a900', strokeWeight: 5,
+            strokeOpacity: 0.9, strokeStyle: 'shortdash', strokeLineCap: 'round', strokeLineJoin: 'round', zIndex: 5
           });
         } else {
           liveMap.guideLine.setPath(path);
         }
       }
+    }
+
+    // 아이템까지 안내선: 저장된 도보 경로가 있으면 그 길을 따라, 없으면 직선
+    function buildGuidePath(me, it) {
+      const straight = () => ({
+        points: [me, { lat: it.lat, lng: it.lng }],
+        dist: haversineMeters(me.lat, me.lng, it.lat, it.lng),
+        bearing: bearingBetween(me, it),
+        onPath: false,
+      });
+      if (!Array.isArray(it.path) || it.path.length < 2) return straight();
+      // 경로에서 지금 내 위치와 가장 가까운 지점 찾기
+      let bi = 0, bd = Infinity;
+      for (let i = 0; i < it.path.length; i++) {
+        const d = haversineMeters(me.lat, me.lng, it.path[i].lat, it.path[i].lng);
+        if (d < bd) { bd = d; bi = i; }
+      }
+      if (bd > 70) return straight(); // 경로에서 많이 벗어남
+      const rest = it.path.slice(bi);
+      let dist = bd;
+      for (let i = 1; i < rest.length; i++) dist += haversineMeters(rest[i - 1].lat, rest[i - 1].lng, rest[i].lat, rest[i].lng);
+      // 화살표는 경로상 약 25m 앞 지점을 가리킴 (길 따라 방향)
+      let target = rest[rest.length - 1], acc = 0;
+      for (let i = 1; i < rest.length; i++) {
+        acc += haversineMeters(rest[i - 1].lat, rest[i - 1].lng, rest[i].lat, rest[i].lng);
+        if (acc >= 25) { target = rest[i]; break; }
+      }
+      if (haversineMeters(me.lat, me.lng, target.lat, target.lng) < 3) target = { lat: it.lat, lng: it.lng };
+      return { points: [me, ...rest], dist, bearing: bearingBetween(me, target), onPath: true };
     }
 
     // GPS 모드: 현재 아이템이 못 가는 곳에 있으면 다시 배치
@@ -4807,6 +4905,51 @@
           <div style="position:relative;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:3px solid #0f172a;box-shadow:0 0 0 2px ${color}88;"></div></div>`,
         anchor: new naver.maps.Point(0, 0)
       };
+    }
+
+    // 내 위치 마커: 가운데 점 + 진행 방향 부채꼴·화살표 (방향을 모르면 점만 표시)
+    function playerArrowIcon() {
+      return {
+        content: `<div style="position:relative;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;">
+          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#d4f53c;opacity:.3;animation:livePulse 1.6s ease-out infinite;"></div>
+          <div id="playerHeadingRot" style="position:absolute;inset:0;opacity:0;transition:transform .45s ease-out, opacity .3s;">
+            <svg width="64" height="64" viewBox="0 0 64 64" style="position:absolute;inset:0;overflow:visible;">
+              <path d="M32 32 L13 -2 A38 38 0 0 1 51 -2 Z" fill="#d4f53c" fill-opacity="0.55" stroke="#5f9300" stroke-opacity="0.55" stroke-width="1.2"/>
+              <path d="M32 1 L43 17.5 L32 13 L21 17.5 Z" fill="#14231d" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#d4f53c;border:3px solid #14231d;box-shadow:0 0 0 2px rgba(212,245,60,.6);"></div>
+        </div>`,
+        anchor: new naver.maps.Point(0, 0)
+      };
+    }
+
+    // 실내 모드: 가상 코스에서 현재 지점의 진행 방향
+    function simHeadingAt(d) {
+      const a = simPosAt(Math.max(0, d - 6));
+      const b = simPosAt(d + 6);
+      if (!a || !b || haversineMeters(a.lat, a.lng, b.lat, b.lng) < 1) return null;
+      return bearingBetween(a, b);
+    }
+
+    // 화살표 회전 (359°→1°처럼 넘어갈 때 한 바퀴 돌지 않도록 누적 각도로 처리)
+    function updatePlayerHeadingArrow() {
+      const el = document.getElementById('playerHeadingRot');
+      if (!el) return;
+      const r = state.race;
+      const hd = state.inputMode === 'sim' ? simHeadingAt(r.playerDist) : r.lastHeading;
+      if (hd == null || !isFinite(hd)) { el.style.opacity = '0'; return; }
+      if (liveMap.headingDeg == null) {
+        liveMap.headingDeg = hd;
+      } else {
+        const cur = ((liveMap.headingDeg % 360) + 360) % 360;
+        let diff = hd - cur;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        liveMap.headingDeg += diff;
+      }
+      el.style.transform = `rotate(${liveMap.headingDeg.toFixed(1)}deg)`;
+      el.style.opacity = '1';
     }
 
     function buildCumulative(route) {
@@ -4993,8 +5136,9 @@
 
       if (!liveMap.playerMarker) {
         liveMap.playerMarker = new naver.maps.Marker({
-          map: liveMap.map, position: pos, icon: liveDotIcon('#a3e635', 18, true), zIndex: 30
+          map: liveMap.map, position: pos, icon: playerArrowIcon(), zIndex: 30
         });
+        liveMap.headingDeg = null;
         liveMap.map.setCenter(pos);
       } else {
         liveMap.playerMarker.setPosition(pos);
@@ -5003,6 +5147,7 @@
       if (addedRoutePoint && liveMap.playerLine) {
         liveMap.playerLine.getPath().push(pos);
       }
+      updatePlayerHeadingArrow();
       if (liveMap.follow) {
         if (instant) liveMap.map.setCenter(pos);
         else liveMap.map.panTo(pos, { duration: 400 });
@@ -5042,7 +5187,7 @@
       if (liveMap.map) { try { liveMap.map.destroy(); } catch (_) {} }
       Object.assign(liveMap, {
         map: null, playerMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
-        lastSimPush: null, lastSimUpdateMs: 0,
+        lastSimPush: null, lastSimUpdateMs: 0, headingDeg: null,
         ghostCum: null, ghostRoutePts: null, follow: true, lastGhostUpdateMs: 0
       });
       const c = document.getElementById('liveMapContainer');
