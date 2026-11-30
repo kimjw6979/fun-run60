@@ -605,6 +605,15 @@
         </div>
       </div>
 
+      <!-- 내 코스 빠른 선택 (나홀로 런·산책) -->
+      <div id="myCourseQuickWrap" class="hidden space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold text-slate-400">내 코스</span>
+          <button id="myCourseManageBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-white">관리</button>
+        </div>
+        <div id="myCourseChips" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" style="scrollbar-width:none;"></div>
+      </div>
+
       <!-- Opponent Source Selector -->
       <div id="opponentCard" class="card-surface rounded-2xl p-4 space-y-4">
         <div class="flex items-center justify-between">
@@ -741,6 +750,14 @@
               </button>
             </div>
 
+            <!-- 내 코스 목록 -->
+            <div id="myCourseLibrary" class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-300">📚 내 코스 <span id="myCourseCount" class="text-slate-500">0/20</span></span>
+              </div>
+              <div id="myCourseList" class="space-y-1.5"></div>
+            </div>
+
             <label for="personalGpxInput" class="block border-2 border-dashed border-slate-700 hover:border-emerald-400/70 rounded-xl p-3.5 text-center cursor-pointer transition bg-slate-950/50">
               <div class="text-xs font-bold text-slate-200">📂 GPX 코스·워치 파일 올리기 (.gpx)</div>
               <p class="text-[11px] text-slate-400 mt-0.5">둘레길·러닝 코스 안내선을 지도에 띄우거나 기록을 가져와요</p>
@@ -757,7 +774,7 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="usePersonalGpxCourseBtn" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">
-                  🗺️ 이 코스 따라가기
+                  🗺️ 저장하고 따라가기
                 </button>
                 <button id="importGpxToLogBtn" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
                   📋 운동 일지에 저장
@@ -1297,6 +1314,9 @@
 
       <!-- Result Actions -->
       <div class="space-y-2.5">
+        <button id="saveRunAsCourseBtn" class="hidden w-full py-3 rounded-2xl bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 font-black text-sm flex items-center justify-center gap-2">
+          <span>📍</span> 오늘 달린 길을 내 코스로 저장
+        </button>
         <button id="saveGhostRecordBtn" class="w-full py-3.5 rounded-2xl btn-cyan font-black text-sm flex items-center justify-center gap-2">
           <span>💾</span> 내 기록 고스트로 저장 (랭킹 등록)
         </button>
@@ -1741,6 +1761,8 @@
       },
       uploadedGpxGhost: null,
       personalGpxCourse: null,
+      myCourses: [],
+      pendingCourseDeleteId: null,
 
       // Cloud Data (Loaded via simple collection onSnapshot, filtered in memory)
       savedGhosts: [],
@@ -2898,7 +2920,171 @@
       updateSelectedGhostUI();
     }
 
+    // =========================================================================
+    // 내 코스 보관함 (이 기기에 최대 20개 저장)
+    // =========================================================================
+    const MY_COURSES_KEY = 'funrun_my_courses_v1';
+    const MY_COURSES_MAX = 20;
+
+    function loadMyCourses() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(MY_COURSES_KEY) || '[]');
+        state.myCourses = Array.isArray(arr) ? arr.filter((c) => c && Array.isArray(c.route) && c.route.length >= 2) : [];
+      } catch (_) {
+        state.myCourses = [];
+      }
+    }
+
+    function persistMyCourses() {
+      try {
+        localStorage.setItem(MY_COURSES_KEY, JSON.stringify(state.myCourses));
+        return true;
+      } catch (e) {
+        showToast('저장 공간이 부족해 코스를 저장하지 못했어요. 안 쓰는 코스를 지워 주세요.', 'error');
+        return false;
+      }
+    }
+
+    // 같은 이름·거리(±30m) 코스가 있으면 새로 만들지 않고 그 코스를 돌려줌
+    function addMyCourse({ name, distance, route, source }) {
+      if (!Array.isArray(route) || route.length < 2) return null;
+      const dup = state.myCourses.find((c) => c.name === name && Math.abs(c.distance - distance) < 30);
+      if (dup) return dup;
+      if (state.myCourses.length >= MY_COURSES_MAX) {
+        showToast(`내 코스는 최대 ${MY_COURSES_MAX}개까지 저장할 수 있어요. 하나를 지운 뒤 다시 시도해 주세요.`, 'warn');
+        return null;
+      }
+      const course = {
+        id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        name: (name || '내 코스').slice(0, 30),
+        distance: Math.round(distance),
+        route: downsampleRoute(route, 400).map((p) => ({ lat: Number(Number(p.lat).toFixed(6)), lng: Number(Number(p.lng).toFixed(6)) })),
+        source: source || 'GPX',
+        createdAt: Date.now(),
+        lastUsedAt: 0,
+      };
+      state.myCourses.unshift(course);
+      if (!persistMyCourses()) { state.myCourses.shift(); return null; }
+      return course;
+    }
+
+    function applyMyCourse(id) {
+      const c = state.myCourses.find((x) => x.id === id);
+      if (!c) return;
+      if (state.personalGpxCourse && state.personalGpxCourse.courseId === id) {
+        clearPersonalCourse();
+        return;
+      }
+      if (state.runMode === 'ghost') setRunMode('solo');
+      state.personalGpxCourse = { courseId: c.id, runnerName: c.name, distance: c.distance, route: c.route };
+      state.selectedDistance = c.distance;
+      c.lastUsedAt = Date.now();
+      persistMyCourses();
+      setGoalType('dist');
+      updatePersonalGpxUI();
+      showToast(`🗺️ [${c.name}] 코스를 적용했어요. 지도에 안내선이 표시돼요.`, 'success');
+    }
+
+    function clearPersonalCourse() {
+      state.personalGpxCourse = null;
+      const list = getActiveDistanceList();
+      if (!list.some((d) => d.id === state.selectedDistance)) state.selectedDistance = 0;
+      updatePersonalGpxUI();
+      renderDistanceSelectors();
+      updateSelectedGhostUI();
+      showToast('코스 선택을 해제했어요.', 'info');
+    }
+
+    function deleteMyCourse(id) {
+      const c = state.myCourses.find((x) => x.id === id);
+      if (!c) return;
+      if (state.pendingCourseDeleteId !== id) {
+        state.pendingCourseDeleteId = id;
+        renderMyCourses();
+        setTimeout(() => { if (state.pendingCourseDeleteId === id) { state.pendingCourseDeleteId = null; renderMyCourses(); } }, 3500);
+        return;
+      }
+      state.pendingCourseDeleteId = null;
+      state.myCourses = state.myCourses.filter((x) => x.id !== id);
+      persistMyCourses();
+      if (state.personalGpxCourse && state.personalGpxCourse.courseId === id) {
+        state.personalGpxCourse = null;
+      }
+      updatePersonalGpxUI();
+      showToast(`[${c.name}] 코스를 지웠어요.`, 'info');
+    }
+
+    function renameMyCourse(id, newName) {
+      const c = state.myCourses.find((x) => x.id === id);
+      const name = (newName || '').trim().slice(0, 30);
+      if (!c || !name) { renderMyCourses(); return; }
+      c.name = name;
+      persistMyCourses();
+      if (state.personalGpxCourse && state.personalGpxCourse.courseId === id) state.personalGpxCourse.runnerName = name;
+      updatePersonalGpxUI();
+    }
+
+    function escapeHtmlText(t) {
+      return String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderMyCourses() {
+      const activeId = state.personalGpxCourse && state.personalGpxCourse.courseId;
+      const courses = [...state.myCourses].sort((a, b) => (b.lastUsedAt || b.createdAt) - (a.lastUsedAt || a.createdAt));
+
+      // 관리 목록
+      const list = document.getElementById('myCourseList');
+      const cnt = document.getElementById('myCourseCount');
+      if (cnt) cnt.textContent = `${state.myCourses.length}/${MY_COURSES_MAX}`;
+      if (list) {
+        list.innerHTML = courses.length ? courses.map((c) => {
+          const active = c.id === activeId;
+          const delArmed = state.pendingCourseDeleteId === c.id;
+          return `
+            <div class="rounded-xl px-3 py-2 flex items-center gap-2 border ${active ? 'bg-emerald-400/10 border-emerald-400/40' : 'bg-slate-900 border-slate-800'}">
+              <div class="min-w-0 flex-1">
+                <input data-course-name="${c.id}" value="${escapeHtmlText(c.name)}" maxlength="30" aria-label="코스 이름"
+                  class="w-full bg-transparent text-xs font-bold ${active ? 'text-emerald-300' : 'text-slate-200'} outline-none border-b border-transparent focus:border-slate-500 truncate" />
+                <div class="text-[11px] text-slate-400 mt-0.5"><span class="font-mono">${(c.distance / 1000).toFixed(2)}km</span> · ${c.source === 'GPS' ? '직접 달린 길' : 'GPX'}${active ? ' · 사용 중' : ''}</div>
+              </div>
+              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-emerald-400 text-slate-950'}">${active ? '해제' : '따라가기'}</button>
+              <button data-course-del="${c.id}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${delArmed ? 'bg-rose-500/15 text-rose-300 border border-rose-500/40' : 'text-slate-400'}">${delArmed ? '삭제 확인' : '✕'}</button>
+            </div>`;
+        }).join('') : `<div class="text-[11px] text-slate-400 px-1">아직 저장한 코스가 없어요. 아래에서 GPX 파일을 올리거나, GPS로 달린 뒤 결과 화면에서 "내 코스로 저장"을 눌러 보세요.</div>`;
+
+        list.querySelectorAll('[data-course-use]').forEach((b) => b.addEventListener('click', () => applyMyCourse(b.dataset.courseUse)));
+        list.querySelectorAll('[data-course-del]').forEach((b) => b.addEventListener('click', () => deleteMyCourse(b.dataset.courseDel)));
+        list.querySelectorAll('[data-course-name]').forEach((inp) => {
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
+          inp.addEventListener('blur', () => renameMyCourse(inp.dataset.courseName, inp.value));
+        });
+      }
+
+      // 로비 빠른 선택 칩
+      const wrap = document.getElementById('myCourseQuickWrap');
+      const chips = document.getElementById('myCourseChips');
+      if (wrap && chips) {
+        wrap.classList.toggle('hidden', !courses.length || state.runMode === 'ghost');
+        const chipCls = (on) => `shrink-0 max-w-[180px] px-3 py-2 rounded-2xl border text-left transition ${on ? 'bg-emerald-400/15 border-emerald-400/50' : 'bg-slate-900 border-slate-800'}`;
+        chips.innerHTML = `
+          <button data-chip-course="" class="${chipCls(!activeId)}">
+            <div class="text-xs font-black ${!activeId ? 'text-emerald-300' : 'text-slate-300'}">코스 없이</div>
+            <div class="text-[10px] text-slate-400">자유롭게</div>
+          </button>` + courses.map((c) => `
+          <button data-chip-course="${c.id}" class="${chipCls(c.id === activeId)}">
+            <div class="text-xs font-black truncate ${c.id === activeId ? 'text-emerald-300' : 'text-slate-200'}">${escapeHtmlText(c.name)}</div>
+            <div class="text-[10px] text-slate-400 font-mono">${(c.distance / 1000).toFixed(2)}km</div>
+          </button>`).join('');
+        chips.querySelectorAll('[data-chip-course]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.chipCourse;
+          if (!id) { if (state.personalGpxCourse) clearPersonalCourse(); return; }
+          applyMyCourse(id);
+        }));
+      }
+    }
+
     function updatePersonalGpxUI() {
+      renderMyCourses();
       const course = state.personalGpxCourse;
       const badge = document.getElementById('personalGpxActiveBadge');
       const bar = document.getElementById('personalGpxActiveBar');
@@ -2914,7 +3100,8 @@
         bar.classList.remove('hidden');
         if (quickBar && quickText) {
           quickText.textContent = `🗺️ 적용된 코스: ${course.runnerName} (${distLabel})`;
-          quickBar.classList.toggle('hidden', state.runMode === 'ghost');
+          // 내 코스 칩에 이미 표시되는 코스면 중복 안내 바는 숨김
+          quickBar.classList.toggle('hidden', state.runMode === 'ghost' || !!course.courseId);
         }
       } else {
         badge.textContent = '선택 안 함';
@@ -3856,12 +4043,22 @@
     // =========================================================================
     // 11. POST-RACE RESULTS & INTERACTIVE COMPARISON CHART
     // =========================================================================
+    function updateSaveRunAsCourseBtn(res) {
+      const btn = document.getElementById('saveRunAsCourseBtn');
+      if (!btn) return;
+      const ok = res && res.source === 'GPS' && Array.isArray(res.route) && res.route.length >= 10 && (res.actualDist || res.targetDist) >= 200;
+      btn.classList.toggle('hidden', !ok);
+      btn.disabled = false;
+      btn.innerHTML = '<span>📍</span> 오늘 달린 길을 내 코스로 저장';
+    }
+
     function openResultsModal() {
       const res = state.lastRaceResult;
       if (!res) return;
 
       const modal = document.getElementById('resultsModal');
       modal.classList.remove('hidden');
+      updateSaveRunAsCourseBtn(res);
 
       const badge = document.getElementById('resultBadge');
       const headline = document.getElementById('resultHeadline');
@@ -4146,8 +4343,23 @@
     }
 
     // 진행 방향 앞쪽 목적지까지 OSRM 도보 경로를 받아, 경로상 70~170m 지점에 아이템 위치 결정
-    // - 이름 있는 길(큰길·도로명)이 지나가는 구간을 4배 우선
+    // - 이름 없는 길(보행자 전용 길·산책로일 가능성 높음)을 1.5배 우선
+    // - 도로명이 있는 차도 위라면, 도로 중앙선 대신 내가 있는 쪽 인도(약 10m 옆)로 옮김
     // - 경로가 크게 돌아가는(직선 대비 2.2배 이상) 지점은 제외
+    const SIDEWALK_OFFSET_M = 10;
+
+    // 도로 구간 a→b 위의 점 pt를, 사용자(me)가 있는 쪽으로 도로와 수직 방향 offsetM만큼 이동
+    function shiftToSidewalk(a, b, pt, me, offsetM) {
+      const kx = Math.cos(a.lat * Math.PI / 180);
+      const dx = (b.lng - a.lng) * kx, dy = b.lat - a.lat;          // 도로 방향
+      const ux = (me.lng - a.lng) * kx, uy = me.lat - a.lat;        // 도로 시작점 → 나
+      const cross = dx * uy - dy * ux;                              // >0 이면 나는 도로 왼쪽
+      const roadBrg = bearingBetween(a, b);
+      const sideBrg = cross >= 0 ? roadBrg - 90 : roadBrg + 90;
+      const moved = offsetLatLng(pt.lat, pt.lng, sideBrg, offsetM);
+      return { lat: moved.lat, lng: moved.lng };
+    }
+
     async function routeAheadPlacement(lat, lng, heading, avoid) {
       const dest = offsetLatLng(lat, lng, heading + (Math.random() * 70 - 35), 230 + Math.random() * 70);
       const json = await osrmFetch(`/route/v1/foot/${lng.toFixed(6)},${lat.toFixed(6)};${dest.lng.toFixed(6)},${dest.lat.toFixed(6)}?overview=false&steps=true&geometries=geojson`);
@@ -4164,7 +4376,7 @@
       leg.steps.forEach((st) => {
         const coords = st.geometry && st.geometry.coordinates;
         if (!Array.isArray(coords)) return;
-        const named = !!(st.name && st.name.trim());
+        const named = !!((st.name && st.name.trim()) || (st.ref && String(st.ref).trim()));
         for (let i = 0; i < coords.length; i++) {
           const p = { lat: coords[i][1], lng: coords[i][0] };
           const last = pathPts[pathPts.length - 1];
@@ -4187,7 +4399,7 @@
       const cands = segs
         .map((sg) => {
           const a = Math.max(winA, sg.start), b = Math.min(winB, sg.start + sg.len);
-          return b > a ? { sg, a, b, w: (b - a) * (sg.named ? 4 : 1) } : null;
+          return b > a ? { sg, a, b, w: (b - a) * (sg.named ? 1 : 1.5) } : null;
         })
         .filter(Boolean);
       if (!cands.length) return null;
@@ -4198,16 +4410,18 @@
         for (const c of cands) { roll -= c.w; if (roll <= 0) { pick = c; break; } }
         const along = pick.a + Math.random() * (pick.b - pick.a);
         const f = (along - pick.sg.start) / (pick.sg.len || 1);
-        const pt = {
+        let pt = {
           lat: Number((pick.sg.a.lat + (pick.sg.b.lat - pick.sg.a.lat) * f).toFixed(6)),
           lng: Number((pick.sg.a.lng + (pick.sg.b.lng - pick.sg.a.lng) * f).toFixed(6)),
         };
+        const onRoad = pick.sg.named;
+        if (onRoad) pt = shiftToSidewalk(pick.sg.a, pick.sg.b, pt, { lat, lng }, SIDEWALK_OFFSET_M);
         const straight = haversineMeters(lat, lng, pt.lat, pt.lng);
         const walkDist = offset + along;
         if (straight < 35 || walkDist / Math.max(1, straight) > 2.2) continue;
         if (avoid.some((x) => haversineMeters(x.lat, x.lng, pt.lat, pt.lng) < 35)) continue;
         const path = [{ lat, lng }, ...pathPts.slice(0, pick.sg.idx), pt];
-        return { pt, path };
+        return { pt, path, sidewalk: onRoad };
       }
       return null;
     }
@@ -6342,21 +6556,39 @@
         handleGpxFileSelect(e.target.files[0]);
       });
       document.getElementById('usePersonalGpxCourseBtn').addEventListener('click', () => {
-        if (!state.uploadedGpxGhost) return;
-        state.personalGpxCourse = { ...state.uploadedGpxGhost };
-        state.selectedDistance = state.personalGpxCourse.distance;
-        setGoalType('dist');
-        updatePersonalGpxUI();
-        showToast(`GPX 코스 [${state.personalGpxCourse.runnerName}] 적용! 지도에 안내선이 표시됩니다.`, 'success');
+        const g = state.uploadedGpxGhost;
+        if (!g) return;
+        const saved = addMyCourse({ name: g.runnerName, distance: g.distance, route: g.route, source: 'GPX' });
+        if (saved) {
+          state.personalGpxCourse = null; // applyMyCourse가 토글로 해제하지 않도록
+          applyMyCourse(saved.id);
+        } else if (Array.isArray(g.route) && g.route.length >= 2) {
+          // 보관함이 가득 찼어도 이번 한 번은 적용
+          state.personalGpxCourse = { ...g };
+          state.selectedDistance = g.distance;
+          setGoalType('dist');
+          updatePersonalGpxUI();
+        }
       });
-      document.getElementById('clearPersonalGpxCourseBtn').addEventListener('click', () => {
-        state.personalGpxCourse = null;
-        const list = getActiveDistanceList();
-        if (!list.some((d) => d.id === state.selectedDistance)) state.selectedDistance = 0;
-        updatePersonalGpxUI();
-        renderDistanceSelectors();
-        updateSelectedGhostUI();
-        showToast('GPX 코스 선택을 해제했습니다.', 'info');
+      document.getElementById('clearPersonalGpxCourseBtn').addEventListener('click', () => clearPersonalCourse());
+      document.getElementById('myCourseManageBtn').addEventListener('click', () => {
+        const panel = document.getElementById('extraOptionsPanel');
+        if (panel && panel.classList.contains('hidden')) document.getElementById('extraOptionsToggleBtn').click();
+        setTimeout(() => document.getElementById('myCourseLibrary').scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      });
+      document.getElementById('saveRunAsCourseBtn').addEventListener('click', () => {
+        const res = state.lastRaceResult;
+        if (!res || !Array.isArray(res.route) || res.route.length < 2) return;
+        const d = new Date();
+        const dist = res.actualDist || res.targetDist;
+        const name = `${d.getMonth() + 1}/${d.getDate()} 달린 길 ${(dist / 1000).toFixed(1)}km`;
+        const saved = addMyCourse({ name, distance: dist, route: res.route, source: 'GPS' });
+        if (saved) {
+          const btn = document.getElementById('saveRunAsCourseBtn');
+          btn.disabled = true;
+          btn.innerHTML = '✅ 내 코스에 저장됐어요 (이름은 세부 옵션에서 바꿀 수 있어요)';
+          updatePersonalGpxUI();
+        }
       });
       document.getElementById('importGpxToLogBtn').addEventListener('click', () => {
         if (!state.uploadedGpxGhost) return;
@@ -6570,6 +6802,7 @@
     window.onload = async function () {
       loadLocalWorkoutData();
       updateNicknameUI();
+      loadMyCourses();
       bindEvents();
       switchInputMode(state.inputMode, true);
       setRunMode('solo');
