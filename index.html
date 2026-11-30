@@ -2,14 +2,16 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>펀-런 (Fun-Run) - 러닝 &amp; 산책 운동</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef1ec" />
+  <title>펀-런 (Fun-Run) - 러닝 & 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fonts: Pretendard / Noto Sans KR & JetBrains Mono for Telemetry -->
+  <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
   <script>
     if (typeof tailwind !== "undefined") tailwind.config = {
@@ -17,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Pretendard Variable"', 'Pretendard', '"Noto Sans KR"', 'sans-serif'],
+            mono: ['"Barlow Condensed"', '"Pretendard Variable"', 'sans-serif'],
           },
           colors: {
             telemetry: {
@@ -37,216 +39,323 @@
 
   <style>
     /* =====================================================================
-       TOSS / NIKE RUN CLUB INSPIRED CLEAN LIGHT THEME (+ OLED DARK MODE)
+       FUN-RUN "RACE-DAY BIB" THEME (light) + OLED 나이트런 모드
+       - 바탕: 연한 세이지 그레이 / 글자: 딥 파인 잉크
+       - 포인트: 볼트(형광 연두) = 배번호·트랙화 색, 고스트는 레인 블루
+       - 숫자: Barlow Condensed (경기장 전광판 느낌), 한글: Pretendard
        ===================================================================== */
     :root {
-      --bg-main: #f3f5f8;
-      --bg-card: #ffffff;
-      --bg-subtle: #f6f8fa;
-      --text-primary: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #9ca3af;
-      --border-soft: rgba(15, 23, 42, 0.07);
-      --brand-accent: #111827;
-      --brand-blue: #2563eb;
-      --brand-green: #059669;
+      --paper: #eef1ec;
+      --surface: #ffffff;
+      --surface-2: #f4f6f1;
+      --surface-3: #e8ece4;
+      --ink: #14231d;
+      --ink-2: #44544c;
+      --ink-3: #87948d;
+      --line: rgba(20, 35, 29, 0.09);
+      --volt: #d4f53c;
+      --volt-tint: rgba(212, 245, 60, 0.32);
+      --volt-ink: #3f6a00;
+      --lane: #2d5bff;
+      --lane-tint: rgba(45, 91, 255, 0.09);
+      --walk: #0e9f6e;
+      --walk-tint: rgba(14, 159, 110, 0.10);
+      --gold: #b77900;
+      --gold-tint: rgba(242, 169, 0, 0.13);
+      --coral: #e8452f;
+      --coral-tint: rgba(255, 91, 69, 0.10);
+      --radius-card: 22px;
+      --font-num: 'Barlow Condensed', 'Pretendard Variable', Pretendard, sans-serif;
+      --font-ko: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+
+      /* 기존 코드 호환용 변수 */
+      --bg-main: var(--paper);
+      --bg-card: var(--surface);
+      --bg-subtle: var(--surface-2);
+      --text-primary: var(--ink);
+      --text-secondary: var(--ink-2);
+      --text-muted: var(--ink-3);
+      --border-soft: var(--line);
     }
 
     body {
       background-color: var(--bg-main);
       color: var(--text-primary);
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-ko);
+      letter-spacing: -0.01em;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
     }
+    ::selection { background: var(--volt); color: var(--ink); }
+
+    /* 숫자는 전광판 서체로 (font-mono 클래스를 쓰는 모든 기록 숫자에 적용) */
+    .font-mono {
+      font-family: var(--font-num) !important;
+      letter-spacing: 0.005em;
+    }
+    #hudDistance, #hudElapsed, #hudPace, #countdownNumber,
+    #mapStatDist, #mapStatPace, #resFinalTime {
+      font-style: italic;
+      font-weight: 800 !important;
+      letter-spacing: -0.01em;
+    }
+    #hudDistance, #hudElapsed, #hudPace { font-size: 2.6rem !important; }
+    body:not(.oled-mode) #hudDistance, body:not(.oled-mode) #hudElapsed { color: var(--ink) !important; }
+    #startGhostRaceBtn { font-size: 1.08rem; padding-top: 1.15rem; padding-bottom: 1.15rem; }
 
     .card-surface {
       background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+      border: 1px solid transparent;
+      border-radius: var(--radius-card) !important;
+      box-shadow: 0 1px 0 rgba(20, 35, 29, 0.04), 0 10px 28px -18px rgba(20, 35, 29, 0.35);
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Clean Modern Flat Buttons (No Cheesy Neon Glow) */
+    /* ---------- Buttons ---------- */
+    /* 메인 시작 버튼 = 볼트 배번호 */
     .btn-lime {
-      background: #111827;
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
-      transition: transform 0.14s ease, background-color 0.18s ease;
+      position: relative;
+      background: var(--volt);
+      color: var(--ink);
+      border-radius: 20px !important;
+      box-shadow: inset 0 -3px 0 rgba(20, 35, 29, 0.14), 0 12px 26px -12px rgba(120, 160, 0, 0.75);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .btn-lime:hover { background: #1f2937; }
-    .btn-lime:active { transform: scale(0.98); }
+    .btn-lime::before,
+    .btn-lime::after {
+      /* 배번호 안전핀 구멍 */
+      content: '';
+      position: absolute;
+      top: 10px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(20, 35, 29, 0.22);
+    }
+    .btn-lime::before { left: 12px; }
+    .btn-lime::after { right: 12px; }
+    .btn-lime:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(20, 35, 29, 0.14), 0 6px 14px -10px rgba(120, 160, 0, 0.75); }
 
     .btn-emerald {
-      background: #059669;
+      background: var(--walk);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.2);
-      transition: transform 0.14s ease, background-color 0.18s ease;
+      box-shadow: 0 10px 22px -12px rgba(14, 159, 110, 0.8);
+      transition: transform 0.12s ease;
     }
-    .btn-emerald:hover { background: #047857; }
-    .btn-emerald:active { transform: scale(0.98); }
+    .btn-emerald:active { transform: translateY(2px); }
 
     .btn-cyan {
-      background: #2563eb;
+      background: var(--lane);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2);
-      transition: transform 0.14s ease, background-color 0.18s ease;
+      box-shadow: 0 10px 22px -12px rgba(45, 91, 255, 0.8);
+      transition: transform 0.12s ease;
     }
-    .btn-cyan:hover { background: #1d4ed8; }
-    .btn-cyan:active { transform: scale(0.98); }
+    .btn-cyan:active { transform: translateY(2px); }
 
     .btn-coral {
-      background: #e11d48;
+      background: var(--coral);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.2);
-      transition: transform 0.14s ease, background-color 0.18s ease;
+      box-shadow: 0 10px 22px -12px rgba(232, 69, 47, 0.8);
+      transition: transform 0.12s ease;
     }
-    .btn-coral:hover { background: #be123c; }
-    .btn-coral:active { transform: scale(0.98); }
+    .btn-coral:active { transform: translateY(2px); }
 
-    /* Clean Light-Mode Surface & Text Normalization (applies across all tabs & modals when not OLED) */
+    button:focus-visible, label:focus-visible, input:focus-visible {
+      outline: 3px solid var(--lane);
+      outline-offset: 2px;
+    }
+
+    /* ---------- App chrome (light) ---------- */
     body:not(.oled-mode) #mainHeader {
-      background-color: rgba(255, 255, 255, 0.92) !important;
-      border-bottom-color: rgba(15, 23, 42, 0.06) !important;
+      background-color: rgba(238, 241, 236, 0.88) !important;
+      border-bottom-color: transparent !important;
     }
-    body:not(.oled-mode) #bottomNav {
-      background-color: rgba(255, 255, 255, 0.96) !important;
-      border-top-color: rgba(15, 23, 42, 0.07) !important;
+    body:not(.oled-mode) #brandLogoArea > div:first-child {
+      background: var(--ink) !important;
+      border-color: var(--ink) !important;
+      color: var(--volt) !important;
+      transform: skewX(-8deg);
     }
-    body:not(.oled-mode) #raceHudView {
-      background-color: #f3f5f8 !important;
+    #brandLogoArea h1 { font-size: 1.15rem; letter-spacing: -0.03em; }
+    #brandLogoArea h1 span {
+      font-style: italic;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
     }
+
+    /* 하단 탭: 떠 있는 잉크색 도크 */
+    #bottomNav {
+      left: 12px !important;
+      right: 12px !important;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      max-width: 520px;
+      margin: 0 auto;
+      border-radius: 24px;
+      border: none !important;
+      box-shadow: 0 16px 36px -14px rgba(20, 35, 29, 0.55);
+    }
+    body:not(.oled-mode) #bottomNav { background-color: var(--ink) !important; }
+    #bottomNav .nav-tab-btn { border-radius: 18px !important; }
+    body:not(.oled-mode) #bottomNav .text-slate-400 { color: rgba(255, 255, 255, 0.55) !important; }
+    body:not(.oled-mode) #bottomNav .hover\:text-white:hover { color: #ffffff !important; }
+    body:not(.oled-mode) #bottomNav .text-lime-400 { color: var(--volt) !important; }
+    body:not(.oled-mode) #bottomNav .bg-lime-400\/10 { background-color: rgba(212, 245, 60, 0.13) !important; }
+    #lobbyContainer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
+
+    body:not(.oled-mode) #raceHudView { background-color: var(--paper) !important; }
     body:not(.oled-mode) #raceHudView > div:first-child {
-      background-color: rgba(255, 255, 255, 0.96) !important;
-      border-bottom-color: rgba(15, 23, 42, 0.07) !important;
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      border-bottom-color: var(--line) !important;
     }
-    body:not(.oled-mode) #resultsModal {
-      background-color: rgba(15, 23, 42, 0.45) !important;
+    body:not(.oled-mode) #resultsModal { background-color: rgba(20, 35, 29, 0.5) !important; }
+    body:not(.oled-mode) #countdownOverlay { background-color: var(--volt) !important; }
+    body:not(.oled-mode) #countdownOverlay #countdownNumber {
+      color: var(--ink) !important;
+      filter: none !important;
+      font-size: 9rem !important;
     }
-    body:not(.oled-mode) #countdownOverlay {
-      background-color: rgba(255, 255, 255, 0.96) !important;
-    }
+    body:not(.oled-mode) #countdownOverlay .text-slate-400,
+    body:not(.oled-mode) #countdownOverlay .text-slate-300 { color: var(--ink-2) !important; }
     body:not(.oled-mode) #modeDropdownMenu {
-      background-color: #ffffff !important;
-      border-color: rgba(15, 23, 42, 0.1) !important;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12) !important;
+      background-color: var(--surface) !important;
+      border-color: var(--line) !important;
+      box-shadow: 0 18px 40px -16px rgba(20, 35, 29, 0.4) !important;
     }
+
+    /* ---------- Surfaces ---------- */
     body:not(.oled-mode) .bg-slate-950,
     body:not(.oled-mode) .bg-slate-950\/90,
     body:not(.oled-mode) .bg-slate-950\/85,
     body:not(.oled-mode) .bg-slate-950\/80,
     body:not(.oled-mode) .bg-slate-950\/70,
     body:not(.oled-mode) .bg-slate-950\/60,
-    body:not(.oled-mode) .bg-slate-950\/50 {
-      background-color: #f4f6f9 !important;
-    }
+    body:not(.oled-mode) .bg-slate-950\/50 { background-color: var(--surface-2) !important; }
     body:not(.oled-mode) .bg-slate-900,
     body:not(.oled-mode) .bg-slate-900\/95,
-    body:not(.oled-mode) .bg-slate-900\/90 {
-      background-color: #f1f5f9 !important;
-    }
+    body:not(.oled-mode) .bg-slate-900\/90 { background-color: var(--surface-2) !important; }
     body:not(.oled-mode) .bg-slate-800,
     body:not(.oled-mode) .bg-slate-800\/90,
-    body:not(.oled-mode) .bg-slate-800\/80 {
-      background-color: #eef2f6 !important;
-    }
+    body:not(.oled-mode) .bg-slate-800\/80 { background-color: var(--surface-3) !important; }
     body:not(.oled-mode) .hover\:bg-slate-800:hover,
     body:not(.oled-mode) .hover\:bg-slate-800\/80:hover,
     body:not(.oled-mode) .hover\:bg-slate-800\/40:hover,
-    body:not(.oled-mode) .hover\:bg-slate-700:hover {
-      background-color: #e2e8f0 !important;
-    }
+    body:not(.oled-mode) .hover\:bg-slate-700:hover,
+    body:not(.oled-mode) .hover\:bg-slate-900:hover { background-color: #dfe4da !important; }
     body:not(.oled-mode) .border-slate-800,
     body:not(.oled-mode) .border-slate-800\/80,
     body:not(.oled-mode) .border-slate-800\/90,
     body:not(.oled-mode) .border-slate-700,
     body:not(.oled-mode) .border-slate-700\/80,
-    body:not(.oled-mode) .border-slate-700\/90 {
-      border-color: rgba(15, 23, 42, 0.09) !important;
-    }
-    body:not(.oled-mode) .text-white {
-      color: #111827 !important;
-    }
-    body:not(.oled-mode) .btn-lime,
-    body:not(.oled-mode) .btn-lime *,
-    body:not(.oled-mode) .btn-emerald,
-    body:not(.oled-mode) .btn-emerald *,
-    body:not(.oled-mode) .btn-cyan,
-    body:not(.oled-mode) .btn-cyan *,
-    body:not(.oled-mode) .btn-coral,
-    body:not(.oled-mode) .btn-coral *,
+    body:not(.oled-mode) .border-slate-700\/90 { border-color: var(--line) !important; }
+    body:not(.oled-mode) .bg-slate-700 { background-color: var(--ink) !important; color: #ffffff !important; }
+
+    /* ---------- Text ---------- */
+    body:not(.oled-mode) .text-white { color: var(--ink) !important; }
+    body:not(.oled-mode) .btn-emerald, body:not(.oled-mode) .btn-emerald *,
+    body:not(.oled-mode) .btn-cyan, body:not(.oled-mode) .btn-cyan *,
+    body:not(.oled-mode) .btn-coral, body:not(.oled-mode) .btn-coral *,
+    body:not(.oled-mode) .bg-slate-700, body:not(.oled-mode) .bg-slate-700 *,
     body:not(.oled-mode) #oledLockOverlay,
     body:not(.oled-mode) #oledLockOverlay .text-white,
     body:not(.oled-mode) #itemPickupPop .text-white,
-    body:not(.oled-mode) #itemGuideBadge .text-white {
-      color: #ffffff !important;
-    }
-    body:not(.oled-mode) .text-slate-200 { color: #1f2937 !important; }
-    body:not(.oled-mode) .text-slate-300 { color: #374151 !important; }
-    body:not(.oled-mode) .text-slate-400 { color: #6b7280 !important; }
-    body:not(.oled-mode) .text-slate-500 { color: #9ca3af !important; }
-    body:not(.oled-mode) .hover\:text-white:hover { color: #111827 !important; }
+    body:not(.oled-mode) #itemGuideBadge .text-white { color: #ffffff !important; }
+    body:not(.oled-mode) .btn-lime, body:not(.oled-mode) .btn-lime * { color: var(--ink) !important; }
+    body:not(.oled-mode) .text-slate-200 { color: var(--ink) !important; }
+    body:not(.oled-mode) .text-slate-300 { color: var(--ink-2) !important; }
+    body:not(.oled-mode) .text-slate-400 { color: var(--ink-3) !important; }
+    body:not(.oled-mode) .text-slate-500 { color: #a3aea7 !important; }
+    body:not(.oled-mode) .hover\:text-white:hover { color: var(--ink) !important; }
 
-    /* Refine Bright Neon Text Colors to Crisp Daylight Ink */
+    /* 볼트(나·기본 강조) */
     body:not(.oled-mode) .text-lime-400,
-    body:not(.oled-mode) .text-lime-300 { color: #2563eb !important; }
-    body:not(.oled-mode) .text-emerald-400,
-    body:not(.oled-mode) .text-emerald-300,
-    body:not(.oled-mode) .text-emerald-200 { color: #059669 !important; }
-    body:not(.oled-mode) .text-cyan-400,
-    body:not(.oled-mode) .text-cyan-300 { color: #0284c7 !important; }
-    body:not(.oled-mode) .text-amber-300,
-    body:not(.oled-mode) .text-amber-200 { color: #d97706 !important; }
-    body:not(.oled-mode) .text-rose-400,
-    body:not(.oled-mode) .text-rose-300 { color: #e11d48 !important; }
-
-    body:not(.oled-mode) .bg-lime-400 { background-color: #111827 !important; color: #ffffff !important; }
+    body:not(.oled-mode) .text-lime-300 { color: var(--volt-ink) !important; }
+    body:not(.oled-mode) .bg-lime-400 { background-color: var(--volt) !important; color: var(--ink) !important; }
     body:not(.oled-mode) .bg-lime-400\/10,
+    body:not(.oled-mode) .bg-lime-400\/12,
     body:not(.oled-mode) .bg-lime-400\/15,
-    body:not(.oled-mode) .bg-lime-400\/20 { background-color: rgba(37, 99, 235, 0.08) !important; }
+    body:not(.oled-mode) .bg-lime-400\/20 { background-color: var(--volt-tint) !important; }
+    body:not(.oled-mode) .border-lime-400\/25,
     body:not(.oled-mode) .border-lime-400\/30,
     body:not(.oled-mode) .border-lime-400\/35,
     body:not(.oled-mode) .border-lime-400\/40,
     body:not(.oled-mode) .border-lime-400\/45,
-    body:not(.oled-mode) .border-lime-400\/50 { border-color: rgba(37, 99, 235, 0.22) !important; }
+    body:not(.oled-mode) .border-lime-400\/50 { border-color: rgba(120, 160, 0, 0.35) !important; }
 
-    body:not(.oled-mode) .bg-emerald-400 { background-color: #059669 !important; color: #ffffff !important; }
+    /* 산책(초록) */
+    body:not(.oled-mode) .text-emerald-400,
+    body:not(.oled-mode) .text-emerald-300,
+    body:not(.oled-mode) .text-emerald-200 { color: var(--walk) !important; }
+    body:not(.oled-mode) .bg-emerald-400 { background-color: var(--walk) !important; color: #ffffff !important; }
     body:not(.oled-mode) .bg-emerald-400\/10,
     body:not(.oled-mode) .bg-emerald-400\/15,
-    body:not(.oled-mode) .bg-emerald-400\/20 { background-color: rgba(5, 150, 105, 0.08) !important; }
+    body:not(.oled-mode) .bg-emerald-400\/20 { background-color: var(--walk-tint) !important; }
+    body:not(.oled-mode) .border-emerald-400\/25,
     body:not(.oled-mode) .border-emerald-400\/30,
     body:not(.oled-mode) .border-emerald-400\/35,
     body:not(.oled-mode) .border-emerald-400\/40,
     body:not(.oled-mode) .border-emerald-400\/45,
-    body:not(.oled-mode) .border-emerald-400\/50 { border-color: rgba(5, 150, 105, 0.25) !important; }
+    body:not(.oled-mode) .border-emerald-400\/50 { border-color: rgba(14, 159, 110, 0.3) !important; }
 
-    body:not(.oled-mode) .bg-cyan-400 { background-color: #2563eb !important; color: #ffffff !important; }
+    /* 고스트·상대(레인 블루) */
+    body:not(.oled-mode) .text-cyan-400,
+    body:not(.oled-mode) .text-cyan-300 { color: var(--lane) !important; }
+    body:not(.oled-mode) .bg-cyan-400 { background-color: var(--lane) !important; color: #ffffff !important; }
     body:not(.oled-mode) .bg-cyan-400\/10,
     body:not(.oled-mode) .bg-cyan-400\/15,
-    body:not(.oled-mode) .bg-cyan-400\/20 { background-color: rgba(37, 99, 235, 0.08) !important; }
+    body:not(.oled-mode) .bg-cyan-400\/20,
+    body:not(.oled-mode) .bg-cyan-950\/30,
+    body:not(.oled-mode) .bg-cyan-500\/20 { background-color: var(--lane-tint) !important; }
     body:not(.oled-mode) .border-cyan-400\/30,
-    body:not(.oled-mode) .border-cyan-400\/40 { border-color: rgba(37, 99, 235, 0.22) !important; }
+    body:not(.oled-mode) .border-cyan-400\/40,
+    body:not(.oled-mode) .border-cyan-500\/30 { border-color: rgba(45, 91, 255, 0.25) !important; }
 
+    /* 아이템·코인(골드) */
+    body:not(.oled-mode) .text-amber-300,
+    body:not(.oled-mode) .text-amber-200,
+    body:not(.oled-mode) .text-amber-400 { color: var(--gold) !important; }
     body:not(.oled-mode) .bg-amber-400\/10,
     body:not(.oled-mode) .bg-amber-400\/15,
-    body:not(.oled-mode) .bg-amber-400\/5 { background-color: rgba(217, 119, 6, 0.08) !important; }
-    body:not(.oled-mode) .bg-rose-950\/80 { background-color: rgba(225, 29, 72, 0.08) !important; }
-    body:not(.oled-mode) .bg-slate-700 { background-color: #111827 !important; color: #ffffff !important; }
+    body:not(.oled-mode) .bg-amber-400\/5 { background-color: var(--gold-tint) !important; }
+    body:not(.oled-mode) .border-amber-400\/30,
+    body:not(.oled-mode) .border-amber-400\/40,
+    body:not(.oled-mode) .border-amber-400\/50 { border-color: rgba(242, 169, 0, 0.35) !important; }
 
-    /* Wheel Picker Light Fade Masks */
+    /* 뒤처짐·위험(코랄) */
+    body:not(.oled-mode) .text-rose-400,
+    body:not(.oled-mode) .text-rose-300 { color: var(--coral) !important; }
+    body:not(.oled-mode) .bg-rose-950\/80,
+    body:not(.oled-mode) .bg-rose-500\/12,
+    body:not(.oled-mode) .bg-rose-500\/15 { background-color: var(--coral-tint) !important; }
+    body:not(.oled-mode) .border-rose-500\/45,
+    body:not(.oled-mode) .border-rose-500\/40 { border-color: rgba(232, 69, 47, 0.32) !important; }
+
+    body:not(.oled-mode) #countdownLabel { color: var(--ink) !important; }
+
+    /* ---------- Toasts: 잉크색 알약 + 종류별 왼쪽 색 띠 ---------- */
+    body:not(.oled-mode) #toastContainer > div {
+      background-color: var(--ink) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      border-radius: 18px !important;
+      box-shadow: inset 5px 0 0 var(--lane), 0 14px 30px -14px rgba(20, 35, 29, 0.6) !important;
+    }
+    body:not(.oled-mode) #toastContainer > .border-lime-400\/60 { box-shadow: inset 5px 0 0 var(--volt), 0 14px 30px -14px rgba(20, 35, 29, 0.6) !important; }
+    body:not(.oled-mode) #toastContainer > .border-amber-400\/60 { box-shadow: inset 5px 0 0 #f2a900, 0 14px 30px -14px rgba(20, 35, 29, 0.6) !important; }
+    body:not(.oled-mode) #toastContainer > .border-rose-500\/60 { box-shadow: inset 5px 0 0 #ff5b45, 0 14px 30px -14px rgba(20, 35, 29, 0.6) !important; }
+
+    /* ---------- Wheel picker ---------- */
     body:not(.oled-mode) .wheel-fade-top {
-      background: linear-gradient(to bottom, #f4f6f9 12%, rgba(244, 246, 249, 0) 100%) !important;
+      background: linear-gradient(to bottom, var(--surface-2) 12%, rgba(244, 246, 241, 0) 100%) !important;
     }
     body:not(.oled-mode) .wheel-fade-bottom {
-      background: linear-gradient(to top, #f4f6f9 12%, rgba(244, 246, 249, 0) 100%) !important;
+      background: linear-gradient(to top, var(--surface-2) 12%, rgba(244, 246, 241, 0) 100%) !important;
     }
     body:not(.oled-mode) #goalWheelBand {
-      background-color: #ffffff !important;
-      border-color: rgba(15, 23, 42, 0.08) !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      background-color: var(--surface) !important;
+      border: 2px solid var(--ink) !important;
+      box-shadow: inset 7px 0 0 var(--volt);
     }
 
     /* OLED Dark Mode (Night Run Optional) */
@@ -305,7 +414,7 @@
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(20, 35, 29, 0.25); border-radius: 999px; }
 
     canvas {
       display: block;
@@ -849,27 +958,35 @@
        ACTIVE RACE HUD (Full-Screen High-Contrast Telemetry)
        ===================================================================== -->
   <section id="raceHudView" class="hidden fixed inset-0 z-50 bg-[#090d16] flex flex-col overflow-y-auto">
-    <!-- Top HUD Status Bar -->
-    <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="hudModeBadge" class="px-2.5 py-1 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold shrink-0">GHOST</span>
-        <span id="hudOpponentName" class="text-xs sm:text-sm font-bold text-white truncate">vs 5'00" 페이스메이커</span>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span id="hudGpsBadge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400">SIM</span>
-        <button id="hudVoiceBtn" title="음성 코칭 토글" class="p-2 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold">🔊</button>
-        <button id="hudPauseBtn" title="일시정지 / 재개" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300">
-          ⏸ 정지
-        </button>
-        <button id="hudFinishBtn" title="운동 완료 및 기록 저장" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-bold text-emerald-300">
-          ✅ 완료
-        </button>
-        <button id="hudOledLockBtn" title="오터치 방지 절전 잠금" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
-          🔒 절전잠금
-        </button>
-        <button id="hudAbortBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300">
-          종료
-        </button>
+    <!-- Top HUD Status Bar (2-Row Balanced Layout) -->
+    <div class="px-4 pt-2.5 pb-2.5 bg-slate-950/90 border-b border-slate-800 shrink-0">
+      <div class="max-w-3xl mx-auto space-y-2">
+        <!-- Row 1: Mode, Title, GPS & Voice -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="hudModeBadge" class="px-2.5 py-0.5 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold shrink-0">GHOST</span>
+            <span id="hudOpponentName" class="text-xs sm:text-sm font-bold text-white truncate">vs 5'00" 페이스메이커</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="hudGpsBadge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400">SIM</span>
+            <button id="hudVoiceBtn" title="음성 코칭 토글" class="w-8 h-8 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold flex items-center justify-center">🔊</button>
+          </div>
+        </div>
+        <!-- Row 2: Equal-Width Proportional Action Buttons -->
+        <div id="hudActionGrid" class="grid grid-cols-4 gap-1.5">
+          <button id="hudPauseBtn" title="일시정지 / 재개" class="hidden w-full py-2 px-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300 text-center whitespace-nowrap transition">
+            ⏸ 정지
+          </button>
+          <button id="hudFinishBtn" title="운동 완료 및 기록 저장" class="hidden w-full py-2 px-1 rounded-xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 text-center whitespace-nowrap transition">
+            ✓ 완료
+          </button>
+          <button id="hudOledLockBtn" title="오터치 방지 절전 잠금" class="w-full py-2 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 text-center whitespace-nowrap transition">
+            🔒 잠금
+          </button>
+          <button id="hudAbortBtn" class="w-full py-2 px-1 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300 text-center whitespace-nowrap transition">
+            종료
+          </button>
+        </div>
       </div>
     </div>
 
@@ -898,6 +1015,53 @@
           <div id="hudPaceLabel" class="text-[11px] font-bold text-slate-400">현재 페이스</div>
           <div id="hudPace" class="text-3xl sm:text-4xl font-black font-mono text-lime-400 tabular-nums mt-1 leading-none">0'00"</div>
           <div id="hudPaceUnit" class="text-[11px] font-mono text-slate-500 mt-1.5">/km</div>
+        </div>
+      </div>
+
+      <!-- Live Naver Map (시작 즉시 바로 보이는 실시간 지도) -->
+      <div id="liveMapCard" class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+          <span class="truncate">🗺️ 실시간 지도 <span id="liveMapModeTag" class="text-amber-300"></span></span>
+          <span class="flex items-center gap-2.5 shrink-0">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
+            <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
+            <button id="liveMapExpandBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-white">⛶ 크게</button>
+          </span>
+        </div>
+
+        <!-- 큰 지도 모드 상단 요약 -->
+        <div id="liveMapStatsBar" class="hidden grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">거리</div>
+            <div id="mapStatDist" class="text-base font-black font-mono text-cyan-400 tabular-nums">0.00</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">속도/페이스</div>
+            <div id="mapStatPace" class="text-base font-black font-mono text-lime-400 tabular-nums">0'00"</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
+            <div class="text-[10px] text-slate-400 font-bold">상태</div>
+            <div id="mapStatGap" class="text-base font-black font-mono text-white tabular-nums truncate px-1">-</div>
+          </div>
+        </div>
+
+        <div id="liveMapFrame" class="w-full h-[225px] sm:h-[260px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90">
+          <div id="liveMapContainer" class="w-full h-full"></div>
+
+          <!-- 가장 가까운 아이템 방향 안내 (지도는 북쪽이 위) -->
+          <div id="itemGuideBadge" class="hidden absolute top-2 left-2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/60 shadow-lg">
+            <div id="itemGuideArrow" class="w-6 h-6 flex items-center justify-center text-amber-300 text-lg font-black" style="transition:transform .3s;">↑</div>
+            <div class="leading-tight">
+              <div id="itemGuideLabel" class="text-[11px] font-bold text-amber-200">🪙 코인</div>
+              <div id="itemGuideDist" class="text-sm font-black font-mono text-white tabular-nums">0m</div>
+            </div>
+          </div>
+
+          <button id="itemRerollBtn" type="button" class="hidden absolute bottom-2 left-2 z-20 px-3 py-1.5 rounded-xl bg-slate-900/95 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow-lg" style="margin-bottom:22px;">🔄 아이템 다시 놓기</button>
+          <button id="liveMapRecenterBtn" type="button" class="absolute bottom-2 right-2 z-20 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-300 text-[11px] font-bold text-slate-900 shadow-lg flex items-center gap-1 transition">
+            <span>📍</span> 내 위치로
+          </button>
+          <div id="liveMapStatus" class="absolute inset-0 z-10 flex items-center justify-center p-4 text-center text-xs text-slate-400 bg-slate-950/90">GPS 위치를 찾는 중...</div>
         </div>
       </div>
 
@@ -944,51 +1108,6 @@
         <div id="itemPickupEmoji" class="text-5xl">🚀</div>
         <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
         <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
-      </div>
-
-      <!-- Live Naver Map -->
-      <div id="liveMapCard" class="hidden card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
-        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-          <span class="truncate">🗺️ 실시간 지도 <span id="liveMapModeTag" class="text-amber-300"></span></span>
-          <span class="flex items-center gap-2.5 shrink-0">
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
-            <span id="liveMapGhostLegend" class="hidden flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>고스트</span>
-            <button id="liveMapExpandBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-white">⛶ 크게</button>
-          </span>
-        </div>
-
-        <!-- 큰 지도 모드 상단 요약 -->
-        <div id="liveMapStatsBar" class="hidden grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
-            <div class="text-[10px] text-slate-400 font-bold">거리</div>
-            <div id="mapStatDist" class="text-base font-black font-mono text-cyan-400 tabular-nums">0.00</div>
-          </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
-            <div class="text-[10px] text-slate-400 font-bold">속도/페이스</div>
-            <div id="mapStatPace" class="text-base font-black font-mono text-lime-400 tabular-nums">0'00"</div>
-          </div>
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 py-1.5">
-            <div class="text-[10px] text-slate-400 font-bold">상태</div>
-            <div id="mapStatGap" class="text-base font-black font-mono text-white tabular-nums truncate px-1">-</div>
-          </div>
-        </div>
-
-        <div id="liveMapFrame" class="w-full h-[210px] sm:h-[240px] relative rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950/90">
-          <div id="liveMapContainer" class="w-full h-full"></div>
-
-          <!-- 가장 가까운 아이템 방향 안내 (지도는 북쪽이 위) -->
-          <div id="itemGuideBadge" class="hidden absolute top-2 left-2 z-10 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-400/60 shadow-lg">
-            <div id="itemGuideArrow" class="w-6 h-6 flex items-center justify-center text-amber-300 text-lg font-black" style="transition:transform .3s;">↑</div>
-            <div class="leading-tight">
-              <div id="itemGuideLabel" class="text-[11px] font-bold text-amber-200">🪙 코인</div>
-              <div id="itemGuideDist" class="text-sm font-black font-mono text-white tabular-nums">0m</div>
-            </div>
-          </div>
-
-          <button id="itemRerollBtn" class="hidden absolute bottom-2 left-2 z-10 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-amber-400/50 text-[11px] font-bold text-amber-300 shadow-lg" style="margin-bottom:22px;">🔄 아이템 다시 놓기</button>
-          <button id="liveMapRecenterBtn" class="hidden absolute bottom-2 right-2 z-10 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-lime-400/50 text-[11px] font-bold text-lime-300 shadow-lg">📍 내 위치로</button>
-          <div id="liveMapStatus" class="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-slate-400 bg-slate-950/90">GPS 위치를 찾는 중...</div>
-        </div>
       </div>
 
       <!-- Live Race Track Canvas -->
@@ -1059,7 +1178,7 @@
 
     <!-- 3-2-1 Synchronized Countdown Overlay -->
     <div id="countdownOverlay" class="hidden fixed inset-0 z-[70] bg-[#090d16]/95 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
-      <div class="text-sm font-bold text-cyan-400 tracking-widest uppercase">GET READY</div>
+      <div id="countdownLabel" class="text-base font-black text-cyan-400">제자리에, 준비…</div>
       <div id="countdownNumber" class="text-8xl font-black font-mono text-lime-400 drop-shadow-[0_0_30px_rgba(163,230,53,0.6)]">3</div>
       <div id="countdownSub" class="text-sm text-slate-300">레이스 출발 준비!</div>
     </div>
@@ -1695,6 +1814,11 @@
     // =========================================================================
     // 3. UTILITY FUNCTIONS (Formatting, Audio, Toast, Haversine)
     // =========================================================================
+    // 밝은 화면에서는 진한 올리브, 나이트런(OLED)에서는 볼트로 '나'의 선 색상 표시
+    function playerInk() {
+      return document.body.classList.contains('oled-mode') ? '#a3e635' : '#5f9300';
+    }
+
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
@@ -2534,7 +2658,7 @@
             }
           }
           updateLiveMapPlayer(latitude, longitude, addedRoutePoint);
-          checkGpsItemPickup(latitude, longitude, r.gpsPrevPos);
+          checkGpsItemPickup(latitude, longitude, r.gpsPrevPos, pos.coords.heading);
 
           if (!r.gpsPrevPos) {
             r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
@@ -2902,7 +3026,7 @@
         r.pausedAtMs = performance.now();
         if (r.rafId) { cancelAnimationFrame(r.rafId); r.rafId = null; }
         pauseBtn.textContent = '▶ 재개';
-        pauseBtn.className = 'px-2.5 py-1.5 rounded-lg bg-lime-400 text-slate-950 text-xs font-black';
+        pauseBtn.className = 'w-full py-2 px-1 rounded-xl bg-lime-400 text-slate-950 text-xs font-black text-center whitespace-nowrap transition';
         banner.classList.remove('hidden');
         speakKo('일시정지했습니다.');
       } else {
@@ -2911,7 +3035,7 @@
         r.lastFrameMs = performance.now();
         r.gpsPrevPos = null; // 정지 중 이동 점프 방지
         pauseBtn.textContent = '⏸ 정지';
-        pauseBtn.className = 'px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300';
+        pauseBtn.className = 'w-full py-2 px-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300 text-center whitespace-nowrap transition';
         banner.classList.add('hidden');
         speakKo('운동을 재개합니다.');
         r.rafId = requestAnimationFrame(raceFrameLoop);
@@ -3011,11 +3135,13 @@
       const isSolo = mode === 'ghost' && ghost && ghost.type === 'solo';
       const isPersonal = isWalk || isSolo;
 
+      const actionGrid = document.getElementById('hudActionGrid');
+      if (actionGrid) actionGrid.className = isPersonal ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-2 gap-1.5';
       document.getElementById('hudPauseBtn').classList.toggle('hidden', !isPersonal);
       document.getElementById('hudFinishBtn').classList.toggle('hidden', !isPersonal);
       document.getElementById('hudPausedBanner').classList.add('hidden');
       document.getElementById('hudPauseBtn').textContent = '⏸ 정지';
-      document.getElementById('hudPauseBtn').className = 'px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300';
+      document.getElementById('hudPauseBtn').className = 'w-full py-2 px-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300 text-center whitespace-nowrap transition';
       document.getElementById('hudWorkoutMetrics').classList.toggle('hidden', !isPersonal);
 
       const isTime = goalType === 'time' && targetTimeSec > 0;
@@ -3583,7 +3709,7 @@
 
         // Axis label (Time or Distance)
         trackCtx.fillStyle = i === ticks ? (walk ? '#34d399' : '#a3e635') : '#64748b';
-        trackCtx.font = 'bold 10px "JetBrains Mono", monospace';
+        trackCtx.font = 'bold 10px "Barlow Condensed", sans-serif';
         trackCtx.textAlign = i === 0 ? 'left' : i === ticks ? 'right' : 'center';
         const markVal = (target * i) / ticks;
         const label = timeGoal
@@ -3710,7 +3836,7 @@
       // 부스터 중 내 레인 강조
       if (performance.now() < r.boostUntilMs) {
         trackCtx.fillStyle = '#fb923c';
-        trackCtx.font = 'bold 10px "JetBrains Mono", monospace';
+        trackCtx.font = 'bold 10px "Barlow Condensed", sans-serif';
         trackCtx.textAlign = 'left';
         trackCtx.fillText('🚀 BOOST', padX, 12);
       }
@@ -3947,49 +4073,56 @@
       updateItemHud(performance.now());
     }
 
-    // GPS 자유 주행: 진행 방향 앞쪽 60~140m, ±50° 범위에 아이템을 2개까지 유지
+    // GPS 자유 주행: 내가 실제로 이동 중인 진행 방향 정면(±32°) 앞쪽 55~135m에만 아이템 배치
     function spawnGpsItemsAround(lat, lng) {
       const r = state.race;
       if (!state.itemsEnabled || state.inputMode !== 'gps') return;
       const now = performance.now();
 
-      // 너무 멀어진(250m+) 아이템은 회수 후 재배치
+      // 보행로 데이터는 미리 확보해 둠
+      if (!walkNet.graph || !walkNet.center ||
+          haversineMeters(lat, lng, walkNet.center.lat, walkNet.center.lng) > walkNet.radius * 0.6) {
+        ensureWalkNetwork({ lat, lng }, 600);
+      }
+
+      // 너무 멀어졌거나(220m+) 내가 이미 지나쳐 뒤쪽(115° 이상, 40m+)으로 간 아이템은 회수 후 앞쪽에 재배치
       r.items.forEach((it) => {
-        if (!it.collected && !it.expired && it.lat != null && haversineMeters(lat, lng, it.lat, it.lng) > 250) {
+        if (it.collected || it.expired || it.lat == null) return;
+        const dist = haversineMeters(lat, lng, it.lat, it.lng);
+        const behindMe = r.lastHeading != null && dist > 40 && angleDiff(r.lastHeading, bearingBetween({ lat, lng }, it)) > 115;
+        if (dist > 220 || behindMe) {
           it.expired = true;
           if (it.marker) { try { it.marker.setMap(null); } catch (_) {} it.marker = null; }
-          r.itemsSpawned--;
+          r.itemsSpawned = Math.max(0, r.itemsSpawned - 1);
         }
       });
 
+      // 진행 방향이 아직 파악되지 않았으면(출발 직후 정지 상태) 임의 방향 생성 대신 잠깐 대기
+      if (r.lastHeading == null) return;
+
       const active = r.items.filter((it) => !it.collected && !it.expired).length;
       const remainingBudget = r.itemsTotal - r.itemsSpawned;
-      // 목표 거리 기준 남은 구간이 짧으면 생성 중단 (자유 모드는 계속 생성)
-      if (active >= 2 || remainingBudget <= 0 || (!isFreeGoal() && r.playerDist > r.targetDist * 0.92)) return;
-      if (now - r.lastItemSpawnMs < 4000) return; // 생성 간격
-
-      // 보행로 데이터 확보 (처음, 또는 기존 범위 밖으로 많이 벗어났을 때 다시 받기)
-      if (!walkNet.graph || !walkNet.center ||
-          haversineMeters(lat, lng, walkNet.center.lat, walkNet.center.lng) > walkNet.radius * 0.6) {
-        ensureWalkNetwork({ lat, lng }, 600); // 비동기, 기다리지 않음
-      }
+      if (active >= 2 || remainingBudget <= 0 || (!isFreeGoal() && !isTimeGoal() && r.playerDist > r.targetDist * 0.92)) return;
+      if (now - r.lastItemSpawnMs < 3500) return;
 
       const avoid = r.items.filter((it) => !it.collected && !it.expired && it.lat != null);
 
-      // ① 보행로 지도 데이터(Overpass)가 있으면 그 길 위 지점에서 바로 선택
+      // ① 보행로 지도 데이터(Overpass)가 있으면 진행 방향 정면 길 위 지점에서 선택
       if (walkNet.graph) {
         const pt = pickWalkablePointAhead(walkNet.graph, lat, lng, r.lastHeading, avoid);
-        if (pt) placeGpsItem(pt, now);
-        return;
+        if (pt) {
+          placeGpsItem(pt, now);
+          return;
+        }
       }
 
-      // ② 없으면 진행 방향 앞쪽 지점을 정한 뒤 OSRM으로 가장 가까운 보행로에 스냅
+      // ② 없으면 진행 방향 정면(±28°) 앞쪽 지점을 정한 뒤 OSRM으로 가장 가까운 보행로에 스냅
       if (r.spawnPending) return;
       r.spawnPending = true;
-      r.lastItemSpawnMs = now; // 실패해도 4초 뒤 재시도
+      r.lastItemSpawnMs = now;
       const raceToken = r.simToken;
-      const heading = r.lastHeading != null ? r.lastHeading : Math.random() * 360;
-      const raw = offsetLatLng(lat, lng, heading + (Math.random() * 100 - 50), 70 + Math.random() * 70);
+      const heading = r.lastHeading;
+      const raw = offsetLatLng(lat, lng, heading + (Math.random() * 56 - 28), 60 + Math.random() * 70);
       snapToWalkway(raw).then((snapped) => {
         r.spawnPending = false;
         if (raceToken !== r.simToken || !r.active || r.finished) return;
@@ -3997,10 +4130,11 @@
         if (pt) {
           const me = liveMap.lastFix || { lat, lng };
           const d = haversineMeters(me.lat, me.lng, pt.lat, pt.lng);
-          const tooClose = avoid.some((a) => haversineMeters(a.lat, a.lng, pt.lat, pt.lng) < 40);
-          if (d < 35 || d > 190 || tooClose) return; // 조건 안 맞으면 다음 기회에
+          const offAngle = angleDiff(heading, bearingBetween(me, pt));
+          const tooClose = avoid.some((a) => haversineMeters(a.lat, a.lng, pt.lat, pt.lng) < 35);
+          if (d < 35 || d > 180 || tooClose) return;
+          if (offAngle > 55) pt = raw;
         } else if (walkSnap.ok === false && walkNet.status === 'failed') {
-          // 두 데이터 소스 모두 실패했을 때만 예전 방식으로 배치
           pt = raw;
         } else {
           return;
@@ -4017,16 +4151,28 @@
       renderLiveMapItems();
     }
 
+    // 진행 방향 부드럽게 보정 (원형 평균으로 GPS 흔들림 방지)
+    function smoothHeading(prevDeg, nextDeg) {
+      if (prevDeg == null) return nextDeg;
+      const rad = (d) => d * Math.PI / 180;
+      const x = Math.cos(rad(prevDeg)) * 0.45 + Math.cos(rad(nextDeg)) * 0.55;
+      const y = Math.sin(rad(prevDeg)) * 0.45 + Math.sin(rad(nextDeg)) * 0.55;
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
     // GPS 위치 업데이트마다 호출: 진행 방향 계산 + 근처 아이템 획득
-    function checkGpsItemPickup(lat, lng, prev) {
+    function checkGpsItemPickup(lat, lng, prev, gpsHeading = null) {
       const r = state.race;
       if (!state.itemsEnabled || !r.active || r.finished) return;
-      if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 3) {
-        r.lastHeading = bearingBetween({ lat: prev.lat, lng: prev.lon }, { lat, lng });
+      if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 4) {
+        const moveBrg = bearingBetween({ lat: prev.lat, lng: prev.lon }, { lat, lng });
+        r.lastHeading = smoothHeading(r.lastHeading, moveBrg);
+      } else if (r.lastHeading == null && typeof gpsHeading === 'number' && isFinite(gpsHeading) && gpsHeading >= 0) {
+        r.lastHeading = gpsHeading;
       }
       r.items.forEach((it) => {
         if (it.collected || it.expired || it.lat == null) return;
-        const radiusM = (walkNet.graph || walkSnap.ok) ? ITEM_PICKUP_RADIUS_M : 30; // 보행로 데이터 없으면 넉넉하게
+        const radiusM = (walkNet.graph || walkSnap.ok) ? ITEM_PICKUP_RADIUS_M : 30;
         if (haversineMeters(lat, lng, it.lat, it.lng) <= radiusM) collectItem(it);
       });
       spawnGpsItemsAround(lat, lng);
@@ -4107,7 +4253,7 @@
             .filter((it) => !it.collected && !it.expired && it.lat != null)
             .map((it) => ({ it, dist: haversineMeters(liveMap.lastFix.lat, liveMap.lastFix.lng, it.lat, it.lng) }))
             .sort((a, b) => a.dist - b.dist)[0];
-          parts.push(near ? `가장 가까운 ${ITEM_TYPES[near.it.type].emoji}까지 ${Math.round(near.dist)}m` : '지도에 아이템이 나타나길 기다리는 중...');
+          parts.push(near ? `가장 가까운 ${ITEM_TYPES[near.it.type].emoji}까지 ${Math.round(near.dist)}m` : (r.lastHeading == null ? '조금 걸으면 진행 방향 앞쪽에 아이템이 놓여요' : '진행 방향 앞쪽에 아이템을 놓는 중...'));
         } else {
           parts.push('GPS 위치를 찾으면 지도에 아이템이 나타나요');
         }
@@ -4302,20 +4448,21 @@
       return len >= lengthM * 0.6 ? pts : null;
     }
 
-    // GPS 자유 주행용: 내 위치 기준 진행 방향 앞쪽의 보행로 위 지점 고르기
+    // GPS 자유 주행용: 내 진행 방향 정면(±32° 우선, 최대 ±55°) 보행로 위 지점만 선택
     function pickWalkablePointAhead(graph, lat, lng, heading, avoid) {
+      if (heading == null) return null;
       const pool = [];
       for (const n of graph.list) {
         const d = haversineMeters(lat, lng, n.lat, n.lng);
-        if (d < 60 || d > 150) continue;
-        if (avoid.some((a) => haversineMeters(a.lat, a.lng, n.lat, n.lng) < 40)) continue;
-        const diff = heading == null ? 0 : angleDiff(heading, bearingBetween({ lat, lng }, n));
-        pool.push({ n, diff });
+        if (d < 55 || d > 140) continue;
+        if (avoid.some((a) => haversineMeters(a.lat, a.lng, n.lat, n.lng) < 35)) continue;
+        const diff = angleDiff(heading, bearingBetween({ lat, lng }, n));
+        if (diff <= 55) pool.push({ n, diff });
       }
       if (!pool.length) return null;
-      const ahead = pool.filter((o) => o.diff <= 60);
-      const src = ahead.length ? ahead : pool.filter((o) => o.diff <= 110);
-      const choice = (src.length ? src : pool)[Math.floor(Math.random() * (src.length ? src.length : pool.length))];
+      const narrow = pool.filter((o) => o.diff <= 32);
+      const src = narrow.length ? narrow : pool;
+      const choice = src[Math.floor(Math.random() * src.length)];
       return { lat: Number(choice.n.lat.toFixed(6)), lng: Number(choice.n.lng.toFixed(6)) };
     }
 
@@ -4683,6 +4830,50 @@
       };
     }
 
+    function updateRecenterBtnStyle() {
+      const btn = document.getElementById('liveMapRecenterBtn');
+      if (!btn) return;
+      btn.classList.remove('hidden');
+      btn.className = liveMap.follow
+        ? 'absolute bottom-2 right-2 z-20 px-3 py-1.5 rounded-xl bg-white/95 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-md flex items-center gap-1 transition'
+        : 'absolute bottom-2 right-2 z-20 px-3 py-1.5 rounded-xl bg-blue-600 border border-blue-700 text-[11px] font-extrabold text-white shadow-lg flex items-center gap-1 transition';
+    }
+
+    function recenterLiveMapToMe(e) {
+      if (e) e.stopPropagation();
+      liveMap.follow = true;
+      updateRecenterBtnStyle();
+      if (!liveMap.map || !(window.naver && window.naver.maps)) return;
+
+      const r = state.race;
+      const targetPt = (state.inputMode === 'sim' && r.simRoute)
+        ? (simPosAt(r.playerDist) || liveMap.lastFix)
+        : (liveMap.lastFix || (r.route.length ? r.route[r.route.length - 1] : null));
+
+      if (targetPt && isFinite(targetPt.lat) && isFinite(targetPt.lng)) {
+        const pos = new naver.maps.LatLng(targetPt.lat, targetPt.lng);
+        liveMap.map.setCenter(pos);
+        if (liveMap.map.getZoom() < 16) liveMap.map.setZoom(17);
+        if (liveMap.playerMarker) liveMap.playerMarker.setPosition(pos);
+        return;
+      }
+
+      if (state.inputMode === 'gps' && 'geolocation' in navigator) {
+        showToast('현재 GPS 위치를 찾는 중...', 'info');
+        navigator.geolocation.getCurrentPosition(
+          (p) => {
+            updateLiveMapPlayer(p.coords.latitude, p.coords.longitude, false, true);
+            if (liveMap.map) {
+              liveMap.map.setCenter(new naver.maps.LatLng(p.coords.latitude, p.coords.longitude));
+              if (liveMap.map.getZoom() < 16) liveMap.map.setZoom(17);
+            }
+          },
+          () => showToast('GPS 위치를 가져오지 못했습니다. 야외에서 위치 권한을 확인해 주세요.', 'warn'),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 3000 }
+        );
+      }
+    }
+
     async function initLiveMap() {
       destroyLiveMap();
       const card = document.getElementById('liveMapCard');
@@ -4692,7 +4883,7 @@
       const tagEl = document.getElementById('liveMapModeTag');
       if (!isSim) updateWalkDataTag();
       else if (!tagEl.textContent) tagEl.textContent = '· 가상 코스';
-      document.getElementById('liveMapRecenterBtn').classList.add('hidden');
+      updateRecenterBtnStyle();
       setLiveMapStatus('🗺️ 네이버 지도를 불러오는 중...');
 
       const mySession = ++liveMap.session;
@@ -4733,7 +4924,7 @@
       // 사용자가 지도를 직접 움직이면 자동 따라가기 해제
       naver.maps.Event.addListener(map, 'dragstart', () => {
         liveMap.follow = false;
-        document.getElementById('liveMapRecenterBtn').classList.remove('hidden');
+        updateRecenterBtnStyle();
       });
 
       if (ghostRoute) {
@@ -4780,7 +4971,7 @@
 
       liveMap.playerLine = new naver.maps.Polyline({
         map, path: r.route.map((p) => new naver.maps.LatLng(p.lat, p.lng)),
-        strokeColor: '#a3e635', strokeWeight: 6, strokeOpacity: 0.95,
+        strokeColor: playerInk(), strokeWeight: 6, strokeOpacity: 0.95,
         strokeLineCap: 'round', strokeLineJoin: 'round'
       });
 
@@ -4971,7 +5162,7 @@
       }
       if (playerPath.length >= 2) {
         state.resultMapOverlays.push(new naver.maps.Polyline({
-          map, path: playerPath, strokeColor: '#a3e635', strokeWeight: 6, strokeOpacity: 0.95,
+          map, path: playerPath, strokeColor: playerInk(), strokeWeight: 6, strokeOpacity: 0.95,
           strokeLineCap: 'round', strokeLineJoin: 'round'
         }));
         state.resultMapOverlays.push(new naver.maps.Marker({
@@ -5034,7 +5225,7 @@
 
         // Y-axis labels (Distance)
         resultCtx.fillStyle = '#64748b';
-        resultCtx.font = '10px "JetBrains Mono", monospace';
+        resultCtx.font = '10px "Barlow Condensed", sans-serif';
         resultCtx.textAlign = 'right';
         for (let i = 0; i <= 4; i++) {
           const val = maxD * (1 - i / 4);
@@ -5068,7 +5259,7 @@
         }
 
         // Draw Player curve (Neon Lime)
-        resultCtx.strokeStyle = '#a3e635';
+        resultCtx.strokeStyle = playerInk();
         resultCtx.lineWidth = 3;
         resultCtx.beginPath();
         res.timeline.forEach((pt, idx) => {
@@ -5116,7 +5307,7 @@
         const maxPace = res.walk ? 1200 : 480;
 
         resultCtx.fillStyle = '#64748b';
-        resultCtx.font = '10px "JetBrains Mono", monospace';
+        resultCtx.font = '10px "Barlow Condensed", sans-serif';
         resultCtx.textAlign = 'right';
         for (let i = 0; i <= 4; i++) {
           const pVal = minPace + ((maxPace - minPace) * i) / 4;
@@ -5140,7 +5331,7 @@
 
         // Player pace line
         if (pacePts.length >= 2) {
-          resultCtx.strokeStyle = '#a3e635';
+          resultCtx.strokeStyle = playerInk();
           resultCtx.lineWidth = 2.5;
           resultCtx.beginPath();
           pacePts.forEach((pt, idx) => {
@@ -6164,13 +6355,7 @@
       document.getElementById('liveMapExpandBtn').addEventListener('click', () => setLiveMapExpanded(!liveMapExpanded));
       document.getElementById('itemRerollBtn').addEventListener('click', () => rerollGpsItems());
 
-      document.getElementById('liveMapRecenterBtn').addEventListener('click', () => {
-        liveMap.follow = true;
-        document.getElementById('liveMapRecenterBtn').classList.add('hidden');
-        if (liveMap.map && liveMap.lastFix) {
-          liveMap.map.panTo(new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng), { duration: 300 });
-        }
-      });
+      document.getElementById('liveMapRecenterBtn').addEventListener('click', recenterLiveMapToMe);
 
       document.getElementById('chartModeDistBtn').addEventListener('click', () => setResultViewMode('dist'));
       document.getElementById('chartModePaceBtn').addEventListener('click', () => setResultViewMode('pace'));
