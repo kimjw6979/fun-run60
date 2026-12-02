@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#eef1ec" />
-  <title>펀-런 (Fun-Run) - 뛸래?! 말래?!</title>
+  <meta name="theme-color" content="#eff4fb" />
+  <title>펀-런 · 뛸래? 말래?!!!! - 러닝 &amp; 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
@@ -45,25 +45,26 @@
        - 숫자: Barlow Condensed (경기장 전광판 느낌), 한글: Pretendard
        ===================================================================== */
     :root {
-      --paper: #eef1ec;
+      --paper: #eff4fb;
       --surface: #ffffff;
-      --surface-2: #f4f6f1;
-      --surface-3: #e8ece4;
-      --ink: #14231d;
-      --ink-2: #44544c;
-      --ink-3: #87948d;
-      --line: rgba(20, 35, 29, 0.09);
-      --volt: #d4f53c;
-      --volt-tint: rgba(212, 245, 60, 0.32);
-      --volt-ink: #3f6a00;
-      --lane: #2d5bff;
-      --lane-tint: rgba(45, 91, 255, 0.09);
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --ink-3: #64748b;
+      --line: rgba(15, 23, 42, 0.12);
+      --volt: #2563eb;
+      --sky: #38bdf8;
+      --volt-tint: rgba(37, 99, 235, 0.11);
+      --volt-ink: #2563eb;
+      --lane: #0284c7;
+      --lane-tint: rgba(56, 189, 248, 0.14);
       --walk: #0e9f6e;
-      --walk-tint: rgba(14, 159, 110, 0.10);
+      --walk-tint: rgba(14, 159, 110, 0.11);
       --gold: #b77900;
       --gold-tint: rgba(242, 169, 0, 0.13);
-      --coral: #e8452f;
-      --coral-tint: rgba(255, 91, 69, 0.10);
+      --coral: #e11d48;
+      --coral-tint: rgba(225, 29, 72, 0.10);
       --radius-card: 22px;
       --font-num: 'Barlow Condensed', 'Pretendard Variable', Pretendard, sans-serif;
       --font-ko: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
@@ -105,37 +106,36 @@
 
     .card-surface {
       background-color: var(--bg-card);
-      border: 1px solid transparent;
+      border: 1px solid rgba(15, 23, 42, 0.09);
       border-radius: var(--radius-card) !important;
-      box-shadow: 0 1px 0 rgba(20, 35, 29, 0.04), 0 10px 28px -18px rgba(20, 35, 29, 0.35);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05), 0 10px 26px -18px rgba(15, 23, 42, 0.28);
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
     /* ---------- Buttons ---------- */
-    /* 메인 시작 버튼 = 볼트 배번호 */
+    /* 메인 시작 버튼 = 로열 블루 배번호 */
     .btn-lime {
       position: relative;
-      background: var(--volt);
-      color: var(--ink);
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
       border-radius: 20px !important;
-      box-shadow: inset 0 -3px 0 rgba(20, 35, 29, 0.14), 0 12px 26px -12px rgba(120, 160, 0, 0.75);
+      box-shadow: inset 0 -3px 0 rgba(15, 23, 42, 0.18), 0 12px 26px -10px rgba(37, 99, 235, 0.58);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     .btn-lime::before,
     .btn-lime::after {
-      /* 배번호 안전핀 구멍 */
       content: '';
       position: absolute;
       top: 10px;
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: rgba(20, 35, 29, 0.22);
+      background: rgba(255, 255, 255, 0.38);
     }
     .btn-lime::before { left: 12px; }
     .btn-lime::after { right: 12px; }
-    .btn-lime:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(20, 35, 29, 0.14), 0 6px 14px -10px rgba(120, 160, 0, 0.75); }
+    .btn-lime:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.18), 0 6px 14px -8px rgba(37, 99, 235, 0.55); }
 
     .btn-emerald {
       background: var(--walk);
@@ -168,13 +168,13 @@
 
     /* ---------- App chrome (light) ---------- */
     body:not(.oled-mode) #mainHeader {
-      background-color: rgba(238, 241, 236, 0.88) !important;
-      border-bottom-color: transparent !important;
+      background-color: rgba(239, 244, 251, 0.92) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.08) !important;
     }
     body:not(.oled-mode) #brandLogoArea > div:first-child {
-      background: var(--ink) !important;
-      border-color: var(--ink) !important;
-      color: var(--volt) !important;
+      background: #0f172a !important;
+      border-color: #0f172a !important;
+      color: #38bdf8 !important;
       transform: skewX(-8deg);
     }
     #brandLogoArea h1 { font-size: 1.15rem; letter-spacing: -0.03em; }
@@ -196,12 +196,12 @@
       border: none !important;
       box-shadow: 0 16px 36px -14px rgba(20, 35, 29, 0.55);
     }
-    body:not(.oled-mode) #bottomNav { background-color: var(--ink) !important; }
+    body:not(.oled-mode) #bottomNav { background-color: #0f172a !important; }
     #bottomNav .nav-tab-btn { border-radius: 18px !important; }
-    body:not(.oled-mode) #bottomNav .text-slate-400 { color: rgba(255, 255, 255, 0.55) !important; }
+    body:not(.oled-mode) #bottomNav .text-slate-400 { color: rgba(255, 255, 255, 0.58) !important; }
     body:not(.oled-mode) #bottomNav .hover\:text-white:hover { color: #ffffff !important; }
-    body:not(.oled-mode) #bottomNav .text-lime-400 { color: var(--volt) !important; }
-    body:not(.oled-mode) #bottomNav .bg-lime-400\/10 { background-color: rgba(212, 245, 60, 0.13) !important; }
+    body:not(.oled-mode) #bottomNav .text-lime-400 { color: #38bdf8 !important; }
+    body:not(.oled-mode) #bottomNav .bg-lime-400\/10 { background-color: rgba(56, 189, 248, 0.16) !important; }
     #lobbyContainer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
 
     body:not(.oled-mode) #raceHudView { background-color: var(--paper) !important; }
@@ -210,14 +210,15 @@
       border-bottom-color: var(--line) !important;
     }
     body:not(.oled-mode) #resultsModal { background-color: rgba(20, 35, 29, 0.5) !important; }
-    body:not(.oled-mode) #countdownOverlay { background-color: var(--volt) !important; }
+    body:not(.oled-mode) #countdownOverlay { background-color: #2563eb !important; }
     body:not(.oled-mode) #countdownOverlay #countdownNumber {
-      color: var(--ink) !important;
+      color: #ffffff !important;
       filter: none !important;
       font-size: 9rem !important;
     }
     body:not(.oled-mode) #countdownOverlay .text-slate-400,
-    body:not(.oled-mode) #countdownOverlay .text-slate-300 { color: var(--ink-2) !important; }
+    body:not(.oled-mode) #countdownOverlay .text-slate-300,
+    body:not(.oled-mode) #countdownOverlay #countdownLabel { color: rgba(255, 255, 255, 0.9) !important; }
     body:not(.oled-mode) #modeDropdownMenu {
       background-color: var(--surface) !important;
       border-color: var(--line) !important;
@@ -261,27 +262,27 @@
     body:not(.oled-mode) #oledLockOverlay .text-white,
     body:not(.oled-mode) #itemPickupPop .text-white,
     body:not(.oled-mode) #itemGuideBadge .text-white { color: #ffffff !important; }
-    body:not(.oled-mode) .btn-lime, body:not(.oled-mode) .btn-lime * { color: var(--ink) !important; }
+    body:not(.oled-mode) .btn-lime, body:not(.oled-mode) .btn-lime * { color: #ffffff !important; }
     body:not(.oled-mode) .text-slate-200 { color: var(--ink) !important; }
     body:not(.oled-mode) .text-slate-300 { color: var(--ink-2) !important; }
     body:not(.oled-mode) .text-slate-400 { color: var(--ink-3) !important; }
     body:not(.oled-mode) .text-slate-500 { color: #a3aea7 !important; }
     body:not(.oled-mode) .hover\:text-white:hover { color: var(--ink) !important; }
 
-    /* 볼트(나·기본 강조) */
+    /* 로열 블루(기본 강조) */
     body:not(.oled-mode) .text-lime-400,
-    body:not(.oled-mode) .text-lime-300 { color: var(--volt-ink) !important; }
-    body:not(.oled-mode) .bg-lime-400 { background-color: var(--volt) !important; color: var(--ink) !important; }
+    body:not(.oled-mode) .text-lime-300 { color: #2563eb !important; }
+    body:not(.oled-mode) .bg-lime-400 { background-color: #2563eb !important; color: #ffffff !important; }
     body:not(.oled-mode) .bg-lime-400\/10,
     body:not(.oled-mode) .bg-lime-400\/12,
     body:not(.oled-mode) .bg-lime-400\/15,
-    body:not(.oled-mode) .bg-lime-400\/20 { background-color: var(--volt-tint) !important; }
+    body:not(.oled-mode) .bg-lime-400\/20 { background-color: rgba(37, 99, 235, 0.11) !important; }
     body:not(.oled-mode) .border-lime-400\/25,
     body:not(.oled-mode) .border-lime-400\/30,
     body:not(.oled-mode) .border-lime-400\/35,
     body:not(.oled-mode) .border-lime-400\/40,
     body:not(.oled-mode) .border-lime-400\/45,
-    body:not(.oled-mode) .border-lime-400\/50 { border-color: rgba(120, 160, 0, 0.35) !important; }
+    body:not(.oled-mode) .border-lime-400\/50 { border-color: rgba(37, 99, 235, 0.35) !important; }
 
     /* 산책(초록) */
     body:not(.oled-mode) .text-emerald-400,
@@ -357,15 +358,15 @@
 
     /* ---------- Wheel picker ---------- */
     body:not(.oled-mode) .wheel-fade-top {
-      background: linear-gradient(to bottom, var(--surface-2) 12%, rgba(244, 246, 241, 0) 100%) !important;
+      background: linear-gradient(to bottom, #f1f5f9 12%, rgba(241, 245, 249, 0) 100%) !important;
     }
     body:not(.oled-mode) .wheel-fade-bottom {
-      background: linear-gradient(to top, var(--surface-2) 12%, rgba(244, 246, 241, 0) 100%) !important;
+      background: linear-gradient(to top, #f1f5f9 12%, rgba(241, 245, 249, 0) 100%) !important;
     }
     body:not(.oled-mode) #goalWheelBand {
-      background-color: var(--surface) !important;
-      border: 2px solid var(--ink) !important;
-      box-shadow: inset 7px 0 0 var(--volt);
+      background-color: #ffffff !important;
+      border: 2px solid #0f172a !important;
+      box-shadow: inset 7px 0 0 #2563eb;
     }
 
     /* OLED Dark Mode (Night Run Optional) */
@@ -446,25 +447,25 @@
       height: 38px;
     }
 
-    /* Race-Day Hero Ink Card (always crisp deep pine ink even in light mode) */
+    /* Deep Navy Hero Card (#0F172A) with Sky Blue (#38BDF8) Highlights */
     .hero-bib-card {
-      background: linear-gradient(145deg, #14231d 0%, #1c3128 100%) !important;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%) !important;
       color: #ffffff !important;
       border-radius: 24px !important;
-      box-shadow: 0 16px 34px -18px rgba(20, 35, 29, 0.72);
+      box-shadow: 0 16px 34px -16px rgba(15, 23, 42, 0.65);
     }
-    .hero-bib-card .hero-volt { color: #d4f53c !important; }
+    .hero-bib-card .hero-volt { color: #38bdf8 !important; }
     .hero-bib-card .hero-white { color: #ffffff !important; }
-    .hero-bib-card .hero-muted { color: rgba(255, 255, 255, 0.62) !important; }
+    .hero-bib-card .hero-muted { color: rgba(226, 232, 240, 0.72) !important; }
     .hero-bib-card .hero-pill {
-      background: rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.11) !important;
       color: #ffffff !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
     }
     .hero-bib-card .hero-pill-volt {
-      background: rgba(212, 245, 60, 0.16) !important;
-      color: #d4f53c !important;
-      border: 1px solid rgba(212, 245, 60, 0.35) !important;
+      background: rgba(56, 189, 248, 0.18) !important;
+      color: #38bdf8 !important;
+      border: 1px solid rgba(56, 189, 248, 0.42) !important;
     }
 
     /* Calendar Day Cell */
@@ -508,7 +509,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-mono uppercase">Fun-Run</span></h1>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-extrabold tracking-tight">뛸래? 말래?!!!!</span></h1>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -551,7 +552,7 @@
           <div class="relative w-[54px] h-[54px] shrink-0">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 68 68">
               <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" />
-              <circle id="weeklyRingProgress" cx="34" cy="34" r="28" fill="none" stroke="#d4f53c" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition:stroke-dashoffset .55s ease;" />
+              <circle id="weeklyRingProgress" cx="34" cy="34" r="28" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition:stroke-dashoffset .55s ease;" />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
               <span id="weeklyRingPct" class="font-mono italic font-extrabold text-sm hero-volt">0%</span>
@@ -799,13 +800,13 @@
               </span>
             </div>
 
-            <div id="personalGpxActiveBar" class="hidden rounded-xl bg-emerald-400/10 border border-emerald-400/40 px-3 py-2 flex items-center justify-between gap-2">
+            <div id="personalGpxActiveBar" class="hidden rounded-xl bg-cyan-400/10 border border-cyan-400/40 px-3 py-2 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div id="personalGpxActiveName" class="text-xs font-extrabold text-emerald-300 truncate">🗺️ GPX 코스 적용됨</div>
+                <div id="personalGpxActiveName" class="text-xs font-extrabold text-cyan-300 truncate">🗺️ GPX 코스 적용됨</div>
                 <div id="personalGpxActiveMeta" class="text-[11px] font-mono text-slate-300 mt-0.5">지도에 코스 안내선이 표시됩니다</div>
               </div>
-              <button id="clearPersonalGpxCourseBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 shrink-0">
-                ✕ 해제
+              <button id="clearPersonalGpxCourseBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 shrink-0">
+                적용 해제
               </button>
             </div>
 
@@ -838,7 +839,7 @@
                   <div id="personalGpxTitle" class="text-xs sm:text-sm font-bold text-emerald-300 truncate">GPX 코스</div>
                   <div id="personalGpxMeta" class="text-[11px] text-slate-300 font-mono mt-0.5">0.00 km · 00:00</div>
                 </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">GPX</span>
+                <button id="removeUploadedGpxBtn" type="button" title="올린 GPX 파일 삭제" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-bold shrink-0">🗑️ 삭제</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="usePersonalGpxCourseBtn" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">
@@ -2096,7 +2097,7 @@
     // =========================================================================
     // 밝은 화면에서는 진한 올리브, 나이트런(OLED)에서는 볼트로 '나'의 선 색상 표시
     function playerInk() {
-      return document.body.classList.contains('oled-mode') ? '#a3e635' : '#5f9300';
+      return document.body.classList.contains('oled-mode') ? '#38bdf8' : '#2563eb';
     }
 
     function showToast(message, type = 'info') {
@@ -2527,16 +2528,19 @@
 
     async function deleteOfficialCourse(docId, id) {
       if (!state.devMode) return;
+      const wasActive = !!(state.personalGpxCourse && state.personalGpxCourse.courseId === id);
       if (docId && state.firebaseReady && state.user) {
         try {
           await deleteDoc(doc(state.db, 'artifacts', appId, 'public', 'data', 'official_courses', docId));
+          if (wasActive) resetToDefaultCourseState(true);
           showToast('추천 코스를 삭제했습니다.', 'info');
         } catch (err) {
           showToast('추천 코스 삭제 중 오류가 발생했습니다.', 'error');
         }
       } else {
         state.officialCourses = state.officialCourses.filter((c) => c.id !== id);
-        renderMyCourses();
+        if (wasActive) resetToDefaultCourseState(true);
+        else renderMyCourses();
         showToast('추천 코스를 삭제했습니다.', 'info');
       }
     }
@@ -3336,13 +3340,19 @@
     }
 
     function clearPersonalCourse() {
+      resetToDefaultCourseState(false);
+    }
+
+    function resetToDefaultCourseState(silent = false) {
       state.personalGpxCourse = null;
       const list = getActiveDistanceList();
-      if (!list.some((d) => d.id === state.selectedDistance)) state.selectedDistance = 0;
+      if (!list.some((d) => d.id === state.selectedDistance)) {
+        state.selectedDistance = state.runMode === 'ghost' ? 500 : 0;
+      }
       updatePersonalGpxUI();
       renderDistanceSelectors();
       updateSelectedGhostUI();
-      showToast('코스 선택을 해제했어요.', 'info');
+      if (!silent) showToast('GPX 코스 적용을 해제하고 기본 상태로 초기화했어요.', 'info');
     }
 
     function deleteMyCourse(id) {
@@ -3355,13 +3365,15 @@
         return;
       }
       state.pendingCourseDeleteId = null;
+      const wasActive = !!(state.personalGpxCourse && state.personalGpxCourse.courseId === id);
       state.myCourses = state.myCourses.filter((x) => x.id !== id);
       persistMyCourses();
-      if (state.personalGpxCourse && state.personalGpxCourse.courseId === id) {
-        state.personalGpxCourse = null;
+      if (wasActive) {
+        resetToDefaultCourseState(true);
+      } else {
+        updatePersonalGpxUI();
       }
-      updatePersonalGpxUI();
-      showToast(`[${c.name}] 코스를 지웠어요.`, 'info');
+      showToast(`[${c.name}] GPX 코스를 삭제하고 초기화했어요.`, 'info');
     }
 
     function renameMyCourse(id, newName) {
@@ -3397,8 +3409,8 @@
                   class="w-full bg-transparent text-xs font-bold ${active ? 'text-emerald-300' : 'text-slate-200'} outline-none border-b border-transparent focus:border-slate-500 truncate" />
                 <div class="text-[11px] text-slate-400 mt-0.5"><span class="font-mono">${(c.distance / 1000).toFixed(2)}km</span> · ${c.source === 'GPS' ? '직접 달린 길' : 'GPX'}${active ? ' · 사용 중' : ''}</div>
               </div>
-              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-emerald-400 text-slate-950'}">${active ? '해제' : '따라가기'}</button>
-              <button data-course-del="${c.id}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${delArmed ? 'bg-rose-500/15 text-rose-300 border border-rose-500/40' : 'text-slate-400'}">${delArmed ? '삭제 확인' : '✕'}</button>
+              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-lime-400 text-slate-950'}">${active ? '적용 해제' : '따라가기'}</button>
+              <button data-course-del="${c.id}" title="GPX 코스 삭제" class="px-2 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${delArmed ? 'bg-rose-500/15 text-rose-300 border border-rose-500/40' : 'text-slate-400 hover:text-rose-400'}">${delArmed ? '삭제 확인' : '🗑️'}</button>
             </div>`;
         }).join('') : `<div class="text-[11px] text-slate-400 px-1">아직 저장한 코스가 없어요. 아래에서 GPX 파일을 올리거나, GPS로 달린 뒤 결과 화면에서 "내 코스로 저장"을 눌러 보세요.</div>`;
 
@@ -3426,8 +3438,8 @@
                 <div class="text-xs font-extrabold truncate ${active ? 'text-emerald-300' : 'text-white'}">⭐ ${escapeHtmlText(c.name)}</div>
                 <div class="text-[11px] text-slate-400 mt-0.5"><span class="font-mono">${(c.distance / 1000).toFixed(2)}km</span> · 추천 코스${active ? ' · 사용 중' : ''}</div>
               </div>
-              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-emerald-400 text-slate-950'}">${active ? '해제' : '따라가기'}</button>
-              ${state.devMode ? `<button data-off-del="${c.id}" data-off-doc="${c.docId || ''}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-400 shrink-0">✕</button>` : ''}
+              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-lime-400 text-slate-950'}">${active ? '적용 해제' : '따라가기'}</button>
+              ${state.devMode ? `<button data-off-del="${c.id}" data-off-doc="${c.docId || ''}" title="추천 코스 삭제" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-400 shrink-0">🗑️</button>` : ''}
             </div>`;
         }).join('');
         offList.querySelectorAll('[data-course-use]').forEach((b) => b.addEventListener('click', () => applyMyCourse(b.dataset.courseUse)));
@@ -5616,14 +5628,14 @@
     function playerArrowIcon() {
       return {
         content: `<div style="position:relative;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;">
-          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#d4f53c;opacity:.3;animation:livePulse 1.6s ease-out infinite;"></div>
+          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#38bdf8;opacity:.35;animation:livePulse 1.6s ease-out infinite;"></div>
           <div id="playerHeadingRot" style="position:absolute;inset:0;opacity:0;transition:transform .45s ease-out, opacity .3s;">
             <svg width="64" height="64" viewBox="0 0 64 64" style="position:absolute;inset:0;overflow:visible;">
-              <path d="M32 32 L13 -2 A38 38 0 0 1 51 -2 Z" fill="#d4f53c" fill-opacity="0.55" stroke="#5f9300" stroke-opacity="0.55" stroke-width="1.2"/>
-              <path d="M32 1 L43 17.5 L32 13 L21 17.5 Z" fill="#14231d" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M32 32 L13 -2 A38 38 0 0 1 51 -2 Z" fill="#38bdf8" fill-opacity="0.52" stroke="#2563eb" stroke-opacity="0.6" stroke-width="1.2"/>
+              <path d="M32 1 L43 17.5 L32 13 L21 17.5 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
             </svg>
           </div>
-          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#d4f53c;border:3px solid #14231d;box-shadow:0 0 0 2px rgba(212,245,60,.6);"></div>
+          <div style="position:absolute;left:23px;top:23px;width:18px;height:18px;border-radius:9999px;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 2px rgba(37,99,235,.55);"></div>
         </div>`,
         anchor: new naver.maps.Point(0, 0)
       };
@@ -7719,6 +7731,19 @@
       document.getElementById('clearPersonalGpxCourseBtn').addEventListener('click', () => clearPersonalCourse());
       document.getElementById('publishOfficialGpxBtn').addEventListener('click', () => {
         publishOfficialCourse(state.uploadedGpxGhost);
+      });
+      document.getElementById('removeUploadedGpxBtn').addEventListener('click', () => {
+        const cur = state.uploadedGpxGhost;
+        const wasActive = !!(cur && state.personalGpxCourse && !state.personalGpxCourse.courseId && state.personalGpxCourse.id === cur.id);
+        state.uploadedGpxGhost = null;
+        document.getElementById('personalGpxPreview').classList.add('hidden');
+        document.getElementById('gpxPreviewCard').classList.add('hidden');
+        const inp1 = document.getElementById('personalGpxInput');
+        const inp2 = document.getElementById('gpxFileInput');
+        if (inp1) inp1.value = '';
+        if (inp2) inp2.value = '';
+        if (wasActive) resetToDefaultCourseState(true);
+        showToast('불러온 GPX 파일을 삭제했습니다.', 'info');
       });
       document.getElementById('myCourseManageBtn').addEventListener('click', () => {
         const panel = document.getElementById('extraOptionsPanel');
