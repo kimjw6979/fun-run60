@@ -633,7 +633,7 @@
     }
     #raceHudView.map-hud-mode #hudPrimaryMetrics {
       position: fixed;
-      top: calc(64px + env(safe-area-inset-top, 0px));
+      top: calc(68px + env(safe-area-inset-top, 0px));
       left: 12px;
       right: 12px;
       z-index: 28;
@@ -706,20 +706,20 @@
       left: 14px !important;
       margin-bottom: 0 !important;
     }
-    #raceHudView.map-hud-mode #hudActionGrid {
-      position: fixed;
+    #raceHudView.map-hud-mode #hudActionBarWrap {
+      position: fixed !important;
       left: 12px;
       right: 12px;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       z-index: 32;
       max-width: 46rem;
       margin: 0 auto;
-      padding: 8px;
+      padding: 8px !important;
       border-radius: 1.25rem;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.88) !important;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.28) !important;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.42);
     }
     #raceHudView.map-hud-mode #hudActionGrid button {
@@ -1421,6 +1421,9 @@
           <button id="hostStartRaceBtn" class="hidden w-full py-4 rounded-2xl btn-lime font-black text-base flex items-center justify-center gap-2">
             <span>🚀</span> 전원 동시 레이스 시작 (3-2-1)
           </button>
+          <button id="hostDeleteRoomBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 text-xs font-extrabold text-rose-400 flex items-center justify-center gap-1.5 transition">
+            <span>🗑️</span> 이 방 중단하고 삭제하기
+          </button>
           <p id="nonHostWaitHint" class="hidden text-center text-xs text-slate-400">
             방장이 레이스를 시작하면 모든 참가자 화면에서 동시에 카운트다운이 시작됩니다.
           </p>
@@ -1578,7 +1581,7 @@
   <section id="raceHudView" class="hidden map-hud-mode fixed inset-0 z-50 bg-[#090d16] flex flex-col overflow-y-auto">
     <!-- Top HUD Status Bar (Floating over Live Map in map-hud-mode) -->
     <div id="hudTopBarWrap" class="px-4 pt-2.5 pb-2.5 bg-slate-950/90 border-b border-slate-800 shrink-0">
-      <div class="max-w-3xl mx-auto space-y-2">
+      <div class="max-w-3xl mx-auto">
         <!-- Row 1: Mode, Title, GPS, Detail Toggle & Voice -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -1591,7 +1594,12 @@
             <button id="hudVoiceBtn" title="음성 코칭 토글" class="w-8 h-8 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold flex items-center justify-center">🔊</button>
           </div>
         </div>
-        <!-- Row 2: Equal-Width Proportional Action Buttons -->
+      </div>
+    </div>
+
+    <!-- Action Bar (Direct child of #raceHudView so fixed bottom dock isn't trapped by backdrop-filter) -->
+    <div id="hudActionBarWrap" class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 shrink-0">
+      <div class="max-w-3xl mx-auto">
         <div id="hudActionGrid" class="grid grid-cols-4 gap-1.5">
           <button id="hudPauseBtn" title="일시정지 / 재개" class="hidden w-full py-2 px-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-bold text-amber-300 text-center whitespace-nowrap transition">
             ⏸ 정지
@@ -3295,6 +3303,27 @@
         } catch (e) {
           console.warn('Leave room cleanup warning:', e);
         }
+      }
+    }
+
+    async function deleteLiveRoom(roomCode) {
+      if (!roomCode) return;
+      if (!state.firebaseReady || !state.user) {
+        showToast('클라우드 연결 후 방을 삭제할 수 있습니다.', 'warn');
+        return;
+      }
+      try {
+        await deleteDoc(doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode));
+        try {
+          await deleteDoc(doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${roomCode}_${state.userId}`));
+        } catch (_) {}
+        if (state.currentRoomId === roomCode) {
+          await leaveCurrentRoom(false);
+        }
+        showToast(`방(${roomCode})을 중단하고 삭제했습니다.`, 'success');
+      } catch (e) {
+        console.error('Delete room failed:', e);
+        showToast('방 삭제 중 오류가 발생했습니다.', 'error');
       }
     }
 
@@ -7611,6 +7640,7 @@
 
       container.innerHTML = state.activeRooms.map((room) => {
         const isWaiting = room.status === 'waiting';
+        const canDelete = room.hostId === state.userId || state.devMode;
         return `
           <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
             <div class="min-w-0">
@@ -7621,15 +7651,21 @@
               </div>
               <div class="text-[11px] text-slate-400 mt-0.5 truncate">방장: ${escapeHtml(room.hostName || '러너')}</div>
             </div>
-            <button data-joinroom="${escapeHtml(room.code)}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-400 hover:text-slate-950 text-xs font-extrabold text-cyan-300 transition shrink-0">
-              입장
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${canDelete ? `<button data-deleteroom="${escapeHtml(room.code)}" title="방 중단 및 삭제" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-extrabold text-rose-400 transition">🗑️ 삭제</button>` : ''}
+              <button data-joinroom="${escapeHtml(room.code)}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-400 hover:text-slate-950 text-xs font-extrabold text-cyan-300 transition">
+                입장
+              </button>
+            </div>
           </div>
         `;
       }).join('');
 
       container.querySelectorAll('[data-joinroom]').forEach((btn) => {
         btn.addEventListener('click', () => joinLiveRoom(btn.dataset.joinroom));
+      });
+      container.querySelectorAll('[data-deleteroom]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteLiveRoom(btn.dataset.deleteroom));
       });
     }
 
@@ -7643,6 +7679,8 @@
 
       const isHost = room.hostId === state.userId;
       document.getElementById('hostStartRaceBtn').classList.toggle('hidden', !isHost);
+      const delRoomBtn = document.getElementById('hostDeleteRoomBtn');
+      if (delRoomBtn) delRoomBtn.classList.toggle('hidden', !isHost);
       document.getElementById('nonHostWaitHint').classList.toggle('hidden', isHost);
     }
 
@@ -8306,6 +8344,10 @@
       });
       document.getElementById('toggleReadyBtn').addEventListener('click', toggleReadyStatus);
       document.getElementById('leaveRoomBtn').addEventListener('click', () => leaveCurrentRoom(true));
+      const hostDelBtn = document.getElementById('hostDeleteRoomBtn');
+      if (hostDelBtn) hostDelBtn.addEventListener('click', () => {
+        if (state.currentRoomId) deleteLiveRoom(state.currentRoomId);
+      });
       document.getElementById('hostStartRaceBtn').addEventListener('click', hostTriggerRoomStart);
 
       // Indoor Simulator Controls
