@@ -185,24 +185,38 @@
       letter-spacing: 0.02em;
     }
 
-    /* 하단 탭: 떠 있는 잉크색 도크 */
+    /* 상단 통합 탭 바 (하단 도크 제거 → 지도 하단 공간 확보) */
     #bottomNav {
-      left: 12px !important;
-      right: 12px !important;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-      max-width: 520px;
-      margin: 0 auto;
-      border-radius: 24px;
+      position: static !important;
+      inset: auto !important;
       border: none !important;
-      box-shadow: 0 16px 36px -14px rgba(20, 35, 29, 0.55);
+      background: transparent !important;
+      box-shadow: none !important;
     }
-    body:not(.oled-mode) #bottomNav { background-color: #0f172a !important; }
-    #bottomNav .nav-tab-btn { border-radius: 18px !important; }
-    body:not(.oled-mode) #bottomNav .text-slate-400 { color: rgba(255, 255, 255, 0.58) !important; }
-    body:not(.oled-mode) #bottomNav .hover\:text-white:hover { color: #ffffff !important; }
-    body:not(.oled-mode) #bottomNav .text-lime-400 { color: #38bdf8 !important; }
-    body:not(.oled-mode) #bottomNav .bg-lime-400\/10 { background-color: rgba(56, 189, 248, 0.16) !important; }
-    #lobbyContainer { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
+    #bottomNav .top-nav-track {
+      background: #e2eaf6;
+      border-radius: 14px;
+      padding: 3px;
+    }
+    body.oled-mode #bottomNav .top-nav-track {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    #bottomNav .nav-tab-btn {
+      border-radius: 11px !important;
+      color: #475569 !important;
+      background: transparent !important;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    body.oled-mode #bottomNav .nav-tab-btn {
+      color: #94a3b8 !important;
+    }
+    #bottomNav .nav-tab-btn.nav-tab-active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+    #lobbyContainer { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important; }
 
     body:not(.oled-mode) #raceHudView { background-color: var(--paper) !important; }
     body:not(.oled-mode) #raceHudView > div:first-child {
@@ -523,8 +537,7 @@
       #workoutSetupCard > * + * { margin-top: 0.6rem !important; }
       #modeDropdownBtn { padding: 0.55rem 0.75rem !important; }
       #modeDropdownIcon { width: 2.15rem !important; height: 2.15rem !important; }
-      #bottomNav { bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important; }
-      #bottomNav .nav-tab-btn { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+      #bottomNav .nav-tab-btn { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
     }
 
     /* 초단신 화면 (610px 이하) 추가 최적화 */
@@ -549,6 +562,7 @@
        ===================================================================== */
     body.map-home-active {
       height: 100dvh;
+      max-height: 100dvh;
       overflow: hidden;
     }
     body.map-home-active #lobbyContainer {
@@ -566,9 +580,169 @@
       position: relative;
       flex: 1 1 auto;
       width: 100%;
-      min-height: calc(100dvh - 134px);
+      height: 100%;
+      min-height: 0;
       overflow: hidden;
       margin: 0 !important;
+    }
+    #homeBottomControls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      z-index: 35;
+    }
+    @media (max-height: 680px) {
+      #homeBottomControls {
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+      .home-start-circle {
+        width: 84px;
+        height: 84px;
+      }
+    }
+
+    /* =====================================================================
+       FULL-SCREEN LIVE MAP ACTIVE HUD (Maintains map view after pressing Start)
+       ===================================================================== */
+    #raceHudView.map-hud-mode {
+      overflow: hidden !important;
+      background: #0f172a;
+    }
+    #raceHudView.map-hud-mode #hudTopBarWrap {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 30;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 10px 12px !important;
+      border-radius: 1.25rem;
+      background: rgba(15, 23, 42, 0.86) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.32) !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.34);
+    }
+    #raceHudView.map-hud-mode #hudMainBody {
+      position: static !important;
+      padding: 0 !important;
+      max-width: none !important;
+      gap: 0 !important;
+    }
+    #raceHudView.map-hud-mode #hudPrimaryMetrics {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 28;
+      max-width: 46rem;
+      margin: 0 auto;
+      gap: 6px !important;
+    }
+    #raceHudView.map-hud-mode #hudPrimaryMetrics > div {
+      background: rgba(15, 23, 42, 0.84) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.25) !important;
+      padding: 8px 6px !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.26);
+    }
+    #raceHudView.map-hud-mode #hudDistance,
+    #raceHudView.map-hud-mode #hudElapsed,
+    #raceHudView.map-hud-mode #hudPace {
+      font-size: clamp(1.35rem, 5.5vw, 1.85rem) !important;
+      color: #ffffff !important;
+    }
+    #raceHudView.map-hud-mode #hudDistance { color: #38bdf8 !important; }
+    #raceHudView.map-hud-mode #hudPace { color: #60a5fa !important; }
+    #raceHudView.map-hud-mode #hudPrimaryMetrics .text-slate-400,
+    #raceHudView.map-hud-mode #hudPrimaryMetrics .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+    #raceHudView.map-hud-mode #hudPausedBanner {
+      position: fixed;
+      top: calc(152px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 29;
+      max-width: 46rem;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.92) !important;
+      backdrop-filter: blur(10px);
+    }
+    #raceHudView.map-hud-mode #liveMapCard {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 1 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: #0f172a !important;
+      box-shadow: none !important;
+    }
+    #raceHudView.map-hud-mode #liveMapCardHeader {
+      display: none !important;
+    }
+    #raceHudView.map-hud-mode #liveMapFrame {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    #raceHudView.map-hud-mode #itemGuideBadge {
+      top: calc(156px + env(safe-area-inset-top, 0px)) !important;
+      left: 12px !important;
+    }
+    #raceHudView.map-hud-mode #liveMapRecenterBtn {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      right: 14px !important;
+    }
+    #raceHudView.map-hud-mode #itemRerollBtn {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      left: 14px !important;
+      margin-bottom: 0 !important;
+    }
+    #raceHudView.map-hud-mode #hudActionGrid {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      z-index: 32;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 8px;
+      border-radius: 1.25rem;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.42);
+    }
+    #raceHudView.map-hud-mode #hudActionGrid button {
+      padding-top: 0.65rem;
+      padding-bottom: 0.65rem;
+    }
+    #raceHudView.map-hud-mode #hudDetailCardsWrap {
+      display: none !important;
+    }
+    #raceHudView.map-hud-mode #simControlDeck:not(.hidden) {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      z-index: 31;
+      max-width: 46rem;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.92) !important;
+      backdrop-filter: blur(12px);
+      padding: 10px 12px !important;
+    }
+    #raceHudView.map-hud-mode #simControlDeck:not(.hidden) ~ #liveMapRecenterBtn {
+      bottom: calc(230px + env(safe-area-inset-bottom, 0px)) !important;
     }
     #homeMapStage {
       position: absolute;
@@ -749,6 +923,23 @@
         </button>
       </div>
     </div>
+    <!-- Top Segmented Navigation Tabs (Moved from bottom for clean map home) -->
+    <nav id="bottomNav" class="max-w-3xl mx-auto px-4 pb-2">
+      <div class="top-nav-track grid grid-cols-3 gap-1">
+        <button data-tab="ghost" class="nav-tab-btn nav-tab-active py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 4a2 2 0 114 0 2 2 0 01-4 0zM9 21l2-6 3 2v4m-5-9l3-3 3 2 3-2m-8 4l-3 1"/></svg>
+          <span>운동하기</span>
+        </button>
+        <button data-tab="room" class="nav-tab-btn py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>함께 달리기</span>
+        </button>
+        <button data-tab="ranking" class="nav-tab-btn py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>기록·랭킹</span>
+        </button>
+      </div>
+    </nav>
   </header>
 
   <!-- =====================================================================
@@ -789,7 +980,7 @@
         </div>
 
         <!-- Bottom Floating Controls: Setup Sheet | Big Circle Start | Recenter GPS -->
-        <div class="absolute left-0 right-0 bottom-5 z-20 px-6 flex items-center justify-center gap-6 pointer-events-none">
+        <div id="homeBottomControls" class="px-6 flex items-center justify-center gap-6 pointer-events-none">
           <button id="openSetupSheetBtn" type="button" title="운동 종류·목표·코스 설정" class="pointer-events-auto home-side-circle flex-col gap-0.5">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
           </button>
@@ -1384,34 +1575,16 @@
     </section>
   </main>
 
-  <!-- =====================================================================
-       BOTTOM NAVIGATION BAR (Hidden during active race)
-       ===================================================================== -->
-  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-40 backdrop-blur-md bg-[#090d16]/95 border-t border-slate-800">
-    <div class="max-w-3xl mx-auto grid grid-cols-3 p-1.5 gap-1">
-      <button data-tab="ghost" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 4a2 2 0 114 0 2 2 0 01-4 0zM9 21l2-6 3 2v4m-5-9l3-3 3 2 3-2m-8 4l-3 1"/></svg>
-        <span class="text-[11px] font-bold">운동하기</span>
-      </button>
-      <button data-tab="room" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[11px] font-bold">함께 달리기</span>
-      </button>
-      <button data-tab="ranking" class="nav-tab-btn py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-        <span class="text-[11px] font-bold">기록·랭킹</span>
-      </button>
-    </div>
-  </nav>
+
 
   <!-- =====================================================================
        ACTIVE RACE HUD (Full-Screen High-Contrast Telemetry)
        ===================================================================== -->
-  <section id="raceHudView" class="hidden fixed inset-0 z-50 bg-[#090d16] flex flex-col overflow-y-auto">
-    <!-- Top HUD Status Bar (2-Row Balanced Layout) -->
-    <div class="px-4 pt-2.5 pb-2.5 bg-slate-950/90 border-b border-slate-800 shrink-0">
+  <section id="raceHudView" class="hidden map-hud-mode fixed inset-0 z-50 bg-[#090d16] flex flex-col overflow-y-auto">
+    <!-- Top HUD Status Bar (Floating over Live Map in map-hud-mode) -->
+    <div id="hudTopBarWrap" class="px-4 pt-2.5 pb-2.5 bg-slate-950/90 border-b border-slate-800 shrink-0">
       <div class="max-w-3xl mx-auto space-y-2">
-        <!-- Row 1: Mode, Title, GPS & Voice -->
+        <!-- Row 1: Mode, Title, GPS, Detail Toggle & Voice -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="hudModeBadge" class="px-2.5 py-0.5 rounded-lg bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 text-[11px] font-extrabold shrink-0">GHOST</span>
@@ -1419,6 +1592,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="hudGpsBadge" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-lime-400">SIM</span>
+            <button id="hudMapModeToggleBtn" type="button" title="상세 기록 보기 / 지도 화면 전환" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-sky-300 transition">📊 상세</button>
             <button id="hudVoiceBtn" title="음성 코칭 토글" class="w-8 h-8 rounded-lg bg-slate-800 text-lime-400 text-xs font-bold flex items-center justify-center">🔊</button>
           </div>
         </div>
@@ -1441,7 +1615,7 @@
     </div>
 
     <!-- Main HUD Body -->
-    <div class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
+    <div id="hudMainBody" class="flex-1 max-w-3xl w-full mx-auto px-4 py-3 flex flex-col gap-3">
 
       <!-- Paused Banner (Solo / Walk) -->
       <div id="hudPausedBanner" class="hidden rounded-2xl px-4 py-2.5 bg-amber-400/15 border border-amber-400/50 flex items-center justify-between gap-2 shrink-0">
@@ -1450,7 +1624,7 @@
       </div>
 
       <!-- Primary 3 Big Numbers (야외에서 한눈에 보는 핵심 숫자 3개) -->
-      <div class="grid grid-cols-3 gap-2.5 shrink-0">
+      <div id="hudPrimaryMetrics" class="grid grid-cols-3 gap-2.5 shrink-0">
         <div class="card-surface rounded-2xl p-3.5 text-center border-slate-700/80">
           <div class="text-[11px] font-bold text-slate-400">거리 (km)</div>
           <div id="hudDistance" class="text-3xl sm:text-4xl font-black font-mono text-cyan-400 tabular-nums mt-1 leading-none">0.00</div>
@@ -1470,7 +1644,7 @@
 
       <!-- Live Naver Map (시작 즉시 바로 보이는 실시간 지도) -->
       <div id="liveMapCard" class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
-        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+        <div id="liveMapCardHeader" class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
           <span class="truncate">🗺️ 실시간 지도 <span id="liveMapModeTag" class="text-amber-300"></span></span>
           <span class="flex items-center gap-2.5 shrink-0">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-lime-400"></span>나</span>
@@ -1515,6 +1689,8 @@
         </div>
       </div>
 
+      <!-- Secondary Detail Cards (shown when toggling '상세' view) -->
+      <div id="hudDetailCardsWrap" class="space-y-3">
       <!-- Personal Exercise Metrics Strip (보조 지표: 칼로리·걸음·속도) -->
       <div id="hudWorkoutMetrics" class="hidden grid grid-cols-3 gap-2 shrink-0">
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 text-center">
@@ -1569,6 +1745,8 @@
         <div class="w-full h-[130px] sm:h-[145px] relative rounded-xl overflow-hidden bg-slate-950/90 border border-slate-800/80">
           <canvas id="raceTrackCanvas"></canvas>
         </div>
+      </div>
+
       </div>
 
       <!-- Indoor Simulator Deck (Visible in SIM mode) -->
@@ -4528,7 +4706,11 @@
         state.restoreInputModeAfterDemo = null;
         switchInputMode(prev, true);
       }
-      document.getElementById('raceHudView').classList.add('hidden');
+      const hudEl = document.getElementById('raceHudView');
+      hudEl.classList.add('hidden');
+      hudEl.classList.add('map-hud-mode');
+      const hudToggleBtn = document.getElementById('hudMapModeToggleBtn');
+      if (hudToggleBtn) hudToggleBtn.textContent = '📊 상세';
       document.getElementById('resultsModal').classList.add('hidden');
       document.getElementById('mainHeader').classList.remove('hidden');
       document.getElementById('lobbyContainer').classList.remove('hidden');
@@ -6055,6 +6237,7 @@
         || (r.route.length ? r.route[r.route.length - 1] : null)
         || (ghostRoute ? ghostRoute[0] : null)
         || (personalGuideRoute ? personalGuideRoute[0] : null)
+        || (typeof homeMapState !== 'undefined' && homeMapState.lastPos ? homeMapState.lastPos : null)
         || { lat: 37.5665, lng: 126.9780 };
 
       const map = new naver.maps.Map('liveMapContainer', {
@@ -7676,8 +7859,8 @@
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         const isCur = btn.dataset.tab === tab;
         btn.className = isCur
-          ? 'nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-lime-400 bg-lime-400/10 transition'
-          : 'nav-tab-btn py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white transition';
+          ? 'nav-tab-btn nav-tab-active py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold'
+          : 'nav-tab-btn py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-extrabold';
       });
     }
 
@@ -8296,6 +8479,22 @@
       const homeRecenterBtn = document.getElementById('homeMapRecenterBtn');
       if (homeRecenterBtn) {
         homeRecenterBtn.addEventListener('click', () => centerHomeMapToGps(true));
+      }
+      const hudMapModeToggleBtn = document.getElementById('hudMapModeToggleBtn');
+      if (hudMapModeToggleBtn) {
+        hudMapModeToggleBtn.addEventListener('click', () => {
+          const hud = document.getElementById('raceHudView');
+          if (!hud) return;
+          const isMapMode = hud.classList.toggle('map-hud-mode');
+          hudMapModeToggleBtn.textContent = isMapMode ? '📊 상세' : '🗺️ 지도';
+          requestAnimationFrame(() => {
+            resizeLiveMap();
+            if (!isMapMode) resizeRaceCanvas();
+            if (liveMap.map && liveMap.lastFix) {
+              liveMap.map.setCenter(new naver.maps.LatLng(liveMap.lastFix.lat, liveMap.lastFix.lng));
+            }
+          });
+        });
       }
       const origStartBtn = document.getElementById('startGhostRaceBtn');
       if (origStartBtn) {
