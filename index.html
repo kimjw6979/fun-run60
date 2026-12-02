@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>펀-런 · 뛸래? 말래?!!</title>
+  <title>펀-런 · 뛸래? 말래?!!!! - 러닝 &amp; 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
@@ -751,6 +751,61 @@
     #raceHudView.map-hud-mode #simControlDeck:not(.hidden) ~ #liveMapRecenterBtn {
       bottom: calc(230px + env(safe-area-inset-bottom, 0px)) !important;
     }
+
+    /* Fun-Run Screen FX Overlay (Waterbomb / Banana / Freeze / Fever / Chase Alert) */
+    #raceScreenFxOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      pointer-events: none;
+      transition: box-shadow 0.25s ease, background 0.25s ease;
+    }
+    #raceScreenFxOverlay.fx-water {
+      background: radial-gradient(circle at 25% 25%, rgba(56, 189, 248, 0.32), transparent 45%),
+                  radial-gradient(circle at 78% 65%, rgba(37, 99, 235, 0.30), transparent 48%);
+      box-shadow: inset 0 0 65px rgba(37, 99, 235, 0.65);
+    }
+    #raceScreenFxOverlay.fx-banana {
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: inset 0 0 60px rgba(234, 179, 8, 0.7);
+      animation: fxWobble 0.35s ease-in-out infinite;
+    }
+    #raceScreenFxOverlay.fx-freeze {
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(186, 230, 253, 0.45) 100%);
+      box-shadow: inset 0 0 75px rgba(56, 189, 248, 0.85);
+    }
+    #raceScreenFxOverlay.fx-fever {
+      box-shadow: inset 0 0 42px rgba(244, 63, 94, 0.48), inset 0 0 84px rgba(250, 204, 21, 0.32);
+    }
+    #raceScreenFxOverlay.fx-chase {
+      box-shadow: inset 0 0 58px rgba(244, 63, 94, 0.72);
+      animation: fxPulseBorder 0.9s ease-in-out infinite;
+    }
+    @keyframes fxWobble {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(0.6deg); }
+      75% { transform: rotate(-0.6deg); }
+    }
+    @keyframes fxPulseBorder {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    #raceHudView.map-hud-mode #hudFunStatusRow {
+      position: fixed;
+      top: calc(156px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 29;
+      max-width: 46rem;
+      margin: 0 auto;
+    }
+    #raceHudView.map-hud-mode #itemGuideBadge {
+      top: calc(196px + env(safe-area-inset-top, 0px)) !important;
+    }
+    .home-start-circle.mode-chase {
+      background: linear-gradient(155deg, #f43f5e 0%, #e11d48 60%, #9f1239 100%);
+      box-shadow: 0 12px 30px rgba(225, 29, 72, 0.48), 0 0 0 8px rgba(244, 63, 94, 0.22);
+    }
     #homeMapStage {
       position: absolute;
       inset: 0;
@@ -1101,6 +1156,43 @@
               </div>
               <span data-modecheck="ghost" class="hidden text-cyan-400 font-black text-sm">✓</span>
             </button>
+            <button data-runmode="chase" type="button" class="mode-option-btn w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left hover:bg-slate-800/80 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0 text-base">
+                  🦖
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-white">꼬리잡기 (추격전)</div>
+                  <div class="text-[11px] text-slate-400">뒤에서 쫓아오는 추격자를 피해 달리기!</div>
+                </div>
+              </div>
+              <span data-modecheck="chase" class="hidden text-rose-400 font-black text-sm">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 꼬리잡기 추격자 선택 카드 (chase 모드일 때만 표시) -->
+        <div id="chaseConfigCard" class="hidden pt-3 border-t border-slate-800/90 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-400">🦖 추격자 선택 (내 뒤 50m에서 출발!)</span>
+            <span id="chaseSelectedBadge" class="text-[11px] font-bold text-slate-400">6'00"/km</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-chaser="dog" class="chaser-pick-btn py-2 px-2 rounded-xl bg-slate-900 border border-slate-800 text-center transition">
+              <div class="text-lg leading-none">🐕</div>
+              <div class="text-xs font-extrabold text-white mt-1">멍멍이</div>
+              <div class="text-[10px] font-mono text-slate-400">7'30"/km</div>
+            </button>
+            <button type="button" data-chaser="dino" class="chaser-pick-btn py-2 px-2 rounded-xl bg-rose-500/15 border border-rose-500/50 text-center transition">
+              <div class="text-lg leading-none">🦖</div>
+              <div class="text-xs font-extrabold text-white mt-1">티라노</div>
+              <div class="text-[10px] font-mono text-rose-300">6'00"/km</div>
+            </button>
+            <button type="button" data-chaser="ghost" class="chaser-pick-btn py-2 px-2 rounded-xl bg-slate-900 border border-slate-800 text-center transition">
+              <div class="text-lg leading-none">👻</div>
+              <div class="text-xs font-extrabold text-white mt-1">꼬마유령</div>
+              <div class="text-[10px] font-mono text-slate-400">5'00"/km</div>
+            </button>
           </div>
         </div>
 
@@ -1352,6 +1444,14 @@
               <span class="text-rose-400">🔥</span> 새 실시간 대결 방 만들기
             </h2>
             <span class="text-[11px] font-mono text-slate-400">MULTIPLAYER</span>
+          </div>
+          <!-- 대결 방식 선택: 거리 레이스 vs 꼬리잡기 -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+            <button id="roomModeRaceBtn" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-rose-500 text-white transition">🏁 거리 레이스</button>
+            <button id="roomModeTagBtn" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition">🦊 꼬리잡기 대결</button>
+          </div>
+          <div id="roomModeTagHint" class="hidden text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2">
+            🦊 선두를 추월하면 <strong>황금 꼬리</strong>를 빼앗아요! 💣 물폭탄·🍌 바나나·❄️ 얼리기·🛡️ 방어막 아이템도 등장합니다.
           </div>
           <div id="roomDistanceGrid" class="grid grid-cols-5 gap-2">
             <!-- Populated dynamically -->
@@ -1632,6 +1732,12 @@
         <span class="text-xs font-bold text-amber-200">⏸ 일시정지됨 · 준비되면 재개 버튼을 눌러 이어서 운동하세요</span>
         <button id="hudResumeInlineBtn" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black shrink-0">▶ 재개</button>
       </div>
+
+      <!-- Full-Screen Item & Chase Visual FX Overlay -->
+      <div id="raceScreenFxOverlay" aria-hidden="true"></div>
+
+      <!-- Floating Fun Status Pills (Shield / Fever / Mission / Chase / Tail / Pet) -->
+      <div id="hudFunStatusRow" class="hidden flex flex-wrap items-center justify-center gap-1.5 pointer-events-none"></div>
 
       <!-- Primary 3 Big Numbers (야외에서 한눈에 보는 핵심 숫자 3개) -->
       <div id="hudPrimaryMetrics" class="grid grid-cols-3 gap-2.5 shrink-0">
@@ -2273,7 +2379,23 @@
       solo: { icon: '🏃', title: '나홀로 런', desc: '내 페이스대로 편하게 달리기', badge: '개인 러닝', accent: 'lime' },
       walk: { icon: '🚶', title: '산책 모드', desc: '가볍게 걸으며 걸음 수·칼로리 기록', badge: '걷기 운동', accent: 'emerald' },
       ghost: { icon: '👻', title: '고스트 대결', desc: '페이스메이커·기록과 함께 달리기', badge: '기록 대결', accent: 'cyan' },
+      chase: { icon: '🦖', title: '꼬리잡기 (추격전)', desc: '뒤에서 쫓아오는 추격자를 피해 달리기!', badge: '추격전', accent: 'rose' },
     };
+
+    const CHASER_PRESETS = {
+      dog:   { id: 'dog',   emoji: '🐕', name: '멍멍이',   paceSec: 450, speedMs: 1000 / 450 },
+      dino:  { id: 'dino',  emoji: '🦖', name: '티라노',   paceSec: 360, speedMs: 1000 / 360 },
+      ghost: { id: 'ghost', emoji: '👻', name: '꼬마유령', paceSec: 300, speedMs: 1000 / 300 },
+    };
+
+    const PET_CATALOG = [
+      { id: 'puppy',  emoji: '🐕', name: '러닝 멍멍이' },
+      { id: 'cat',    emoji: '🐈', name: '치즈 냥이' },
+      { id: 'turtle', emoji: '🐢', name: '꾸준 거북이' },
+      { id: 'rabbit', emoji: '🐰', name: '깡총 토끼' },
+      { id: 'fox',    emoji: '🦊', name: '황금 여우' },
+    ];
+    const PETS_STORAGE_KEY = 'funrun_pets_v1';
 
     // 처음 방문한 사용자를 위한 1km 예시 산책 코스 (서울 올림픽공원 평화의광장 주변)
     const SAMPLE_WALK_COURSE = {
@@ -2458,6 +2580,10 @@
       workoutLogFilter: 'all', // 'all' | 'walk' | 'solo' | 'race'
       workoutLogs: [],
       itemCollection: {}, // { apple: 4, strawberry: 2, ... }
+      unlockedPets: [],
+      activePetId: null,
+      selectedChaser: 'dino',
+      roomMode: 'race', // 'race' | 'tag' (꼬리잡기 대결)
       weeklyGoalKm: 15,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
@@ -2655,6 +2781,11 @@
         if (rawDex) {
           const parsedDex = JSON.parse(rawDex);
           if (parsedDex && typeof parsedDex === 'object') state.itemCollection = parsedDex;
+        const parsedPets = JSON.parse(localStorage.getItem(PETS_STORAGE_KEY) || '[]');
+        if (Array.isArray(parsedPets)) {
+          state.unlockedPets = parsedPets;
+          if (parsedPets.length && !state.activePetId) state.activePetId = parsedPets[parsedPets.length - 1];
+        }
         }
       } catch (_) {}
     }
@@ -3105,7 +3236,10 @@
 
           // Update smooth interpolation targets for live canvas
           participants.forEach((p) => {
-            if (p.userId === state.userId) return;
+            if (p.userId === state.userId) {
+              if (p.incomingAttack) applyIncomingAttack(p.incomingAttack);
+              return;
+            }
             if (!state.race.rivalsDisplay[p.userId]) {
               state.race.rivalsDisplay[p.userId] = {
                 displayDist: p.distance || 0,
@@ -3199,6 +3333,9 @@
           hostId: state.userId,
           hostName: state.nickname,
           distance: state.roomDistance,
+          roomMode: state.roomMode || 'race',
+          tailHolderId: state.roomMode === 'tag' ? state.userId : null,
+          tailHolderName: state.roomMode === 'tag' ? state.nickname : null,
           status: 'waiting', // 'waiting' | 'countdown' | 'racing'
           startAt: null,
           createdAt: Date.now(),
@@ -3702,7 +3839,7 @@
       if (mode === true) mode = 'solo';
       if (mode === false) mode = 'ghost';
       state.runMode = mode;
-      state.soloMode = (mode === 'solo' || mode === 'walk');
+      state.soloMode = (mode === 'solo' || mode === 'walk' || mode === 'chase');
 
       // Update Custom Dropdown UI
       const meta = MODE_META[mode] || MODE_META.solo;
@@ -3740,6 +3877,8 @@
       document.getElementById('opponentCard').classList.toggle('hidden', mode !== 'ghost');
       document.getElementById('soloInfoCard').classList.toggle('hidden', mode !== 'solo');
       document.getElementById('walkInfoCard').classList.toggle('hidden', mode !== 'walk');
+      const chaseCard = document.getElementById('chaseConfigCard');
+      if (chaseCard) chaseCard.classList.toggle('hidden', mode !== 'chase');
       document.getElementById('personalGpxCard').classList.toggle('hidden', mode === 'ghost');
       // 오늘 요약 카드는 기록·랭킹 탭으로 통합됨
       const gpxStep = document.getElementById('personalGpxStepNum');
@@ -4386,6 +4525,44 @@
       let gapMeters = 0;
       let timeGapSec = 0;
       let ghostDist = 0;
+
+      // 꼬리잡기(추격전) 실시간 업데이트
+      if (r.chaseMode) {
+        const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
+        const chMult = (now < r.freezeUntilMs) ? 0 : (now < (r.chaserSlowUntilMs || 0) ? 0.45 : 1);
+        r.chaserDist += ch.speedMs * dt * chMult;
+        const chaseGap = r.playerDist - r.chaserDist;
+        if (!r.chaseCaught && r.elapsedSec > 10) {
+          if (chaseGap <= 0) {
+            r.chaseCaught = true;
+            playBeep(300, 0.3);
+            speakKo(`앗! ${ch.name}에게 꼬리를 잡혔어요! 그래도 끝까지 완주해 보세요.`);
+            showToast(`${ch.emoji} ${ch.name}에게 꼬리를 잡혔어요! 끝까지 달려볼까요?`, 'warn');
+          } else if (chaseGap <= 25 && now - (r.chaseLastWarnMs || 0) > 12000) {
+            r.chaseLastWarnMs = now;
+            playBeep(660, 0.12);
+            speakKo(`${ch.name}가 뒤 ${Math.round(chaseGap)}미터까지 따라왔어요! 속도를 올려보세요!`);
+          }
+        }
+      }
+
+      // 실시간 방 꼬리잡기(황금 꼬리 빼앗기) 체크
+      if (r.mode === 'room' && state.currentRoomData && state.currentRoomData.roomMode === 'tag' && now - (r.lastTailCheckMs || 0) > 2000) {
+        r.lastTailCheckMs = now;
+        const curHolderId = state.currentRoomData.tailHolderId;
+        if (curHolderId && curHolderId !== state.userId) {
+          const holderObj = state.roomParticipants.find((p) => p.userId === curHolderId);
+          if (holderObj && r.playerDist > (holderObj.distance || 0) + 5) {
+            const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', state.currentRoomId);
+            setDoc(roomRef, { tailHolderId: state.userId, tailHolderName: state.nickname }, { merge: true }).catch(() => {});
+            playBeep(1180, 0.14);
+            speakKo('황금 꼬리를 빼앗았습니다! 끝까지 지켜내세요!');
+            showToast('🦊 황금 꼬리를 빼앗았습니다!', 'success');
+          }
+        }
+      }
+
+      updateFunStatusAndFx(now);
 
       if (r.mode === 'ghost' && !isSoloRace()) {
         // ❄️ 고스트 얼리기: 정지 시간만큼 고스트의 시계를 늦춤
@@ -5144,12 +5321,24 @@
       basket:     { emoji: '🧺', name: '과일 바구니', desc: '랜덤 과일 2개 한꺼번에 수확!', color: '#d97706', weight: 6,  tier: '스페셜' },
       boost:      { emoji: '🚀', name: '부스터',     desc: '8초간 이동거리 1.5배!',       color: '#f97316', weight: 7,  tier: '파워업' },
       jump:       { emoji: '⚡', name: '순간이동',   desc: '즉시 +20m 전진!',             color: '#facc15', weight: 5,  tier: '파워업' },
-      freeze:     { emoji: '❄️', name: '고스트 얼리기', desc: '고스트 6초간 정지!',       color: '#38bdf8', weight: 7,  tier: '대결' },
+      freeze:      { emoji: '❄️', name: '얼리기',        desc: '상대·추격자 6초간 동결!',          color: '#38bdf8', weight: 7,  tier: '대결' },
+      // 실시간 대결·추격전 공격 & 방어 아이템
+      waterbomb:   { emoji: '💣', name: '물폭탄',        desc: '선두·추격자 5초간 50% 감속!',      color: '#2563eb', weight: 7,  tier: '대결' },
+      banana_trap: { emoji: '🍌', name: '바나나 껍질',   desc: '뒤따르는 상대 4초간 미끄러짐!',    color: '#eab308', weight: 7,  tier: '대결' },
+      shield:      { emoji: '🛡️', name: '방어막',        desc: '상대 방해 공격 1회 자동 방어!',    color: '#10b981', weight: 7,  tier: '방어' },
+      comeback:    { emoji: '🔥', name: '역전 부스터',   desc: '10초간 이동거리 1.8배 폭발 가속!', color: '#f43f5e', weight: 5,  tier: '역전' },
+      // 혼자 달릴 때도 신나는 스페셜·피버·미션·펫 아이템
+      mystery:     { emoji: '🎁', name: '미스터리 상자', desc: '랜덤 럭키 보상 즉시 발동!',        color: '#a855f7', weight: 6,  tier: '스페셜' },
+      fever:       { emoji: '🌈', name: '과일 피버',     desc: '15초간 앞길에 과일이 쏟아져요!',   color: '#ec4899', weight: 5,  tier: '피버' },
+      mission:     { emoji: '⏱️', name: '깜짝 미션',     desc: '30초간 60m 이동 시 황금 보너스!',  color: '#06b6d4', weight: 5,  tier: '미션' },
+      pet_egg:     { emoji: '🐾', name: '펫 알',         desc: '지도에서 같이 뛰는 펫 해금!',      color: '#f59e0b', weight: 4,  tier: '펫' },
     };
     const FRUIT_POOL_KEYS = ['apple', 'orange', 'banana', 'strawberry', 'grape', 'peach', 'watermelon', 'cherry', 'pineapple', 'mango'];
     const ITEM_PICKUP_RADIUS_M = 20;   // 기본 GPS 획득 반경
     const MAGNET_RADIUS_M = 48;        // 자석 활성 시 획득 반경
     const BOOST_MS = 8000, BOOST_MULT = 1.5, MAGNET_MS = 20000, FREEZE_MS = 6000, JUMP_M = 20;
+    const COMEBACK_MS = 10000, COMEBACK_MULT = 1.8, FEVER_MS = 15000, MISSION_MS = 30000, MISSION_GOAL_M = 60;
+    const WATERBOMB_MS = 5000, BANANA_SLIP_MS = 4000, ATTACK_FREEZE_MS = 5000;
 
     function isItemInCurrentTimeWindow(item) {
       if (!item.hours) return true;
@@ -5160,8 +5349,10 @@
     }
 
     function pickItemType(mode) {
+      const isCompetitive = (mode === 'room' || (mode === 'ghost' && !isSoloRace()) || state.runMode === 'chase');
       const pool = Object.entries(ITEM_TYPES).filter(([k, v]) => {
-        if (k === 'freeze' && (mode !== 'ghost' || isSoloRace())) return false;
+        if ((k === 'freeze' || k === 'waterbomb' || k === 'banana_trap') && !isCompetitive) return false;
+        if (k === 'shield' && mode !== 'room') return false;
         if (!isItemInCurrentTimeWindow(v)) return false;
         return true;
       });
@@ -5201,8 +5392,25 @@
       r.coins = 0;
       r.collectedLog = [];
       r.boostUntilMs = 0;
+      r.comebackUntilMs = 0;
       r.magnetUntilMs = 0;
       r.freezeUntilMs = 0;
+      r.feverUntilMs = 0;
+      r.shieldActive = false;
+      r.fruitStreak = 0;
+      r.debuffType = null;
+      r.debuffUntilMs = 0;
+      r.debuffFrom = '';
+      r.lastAttackProcessedAt = Date.now();
+      r.missionActive = false;
+      r.missionEndMs = 0;
+      r.missionStartDist = 0;
+      r.chaseMode = (state.runMode === 'chase' && r.mode === 'ghost');
+      r.chaserDist = -50;
+      r.chaserSlowUntilMs = 0;
+      r.chaseLastWarnMs = 0;
+      r.chaseCaught = false;
+      r.lastTailCheckMs = 0;
       r.ghostTimeOffset = 0;
       r.lastHeading = null;
       r.itemsSpawned = 0;
@@ -5455,14 +5663,50 @@
       const info = ITEM_TYPES[it.type] || ITEM_TYPES.apple;
       let extraDesc = info.desc;
 
+      if (FRUIT_POOL_KEYS.includes(it.type)) {
+        r.fruitStreak = (r.fruitStreak || 0) + 1;
+        if (r.fruitStreak >= 3) {
+          r.fruitStreak = 0;
+          r.feverUntilMs = Math.max(now, r.feverUntilMs || 0) + FEVER_MS;
+          extraDesc = '🌈 3연속 과일 콤보! 15초 피버 타임 발동!';
+          spawnFeverFruitBurst();
+        }
+      }
+
       if (it.type === 'boost') {
         r.boostUntilMs = Math.max(now, r.boostUntilMs) + BOOST_MS;
+      } else if (it.type === 'comeback') {
+        r.comebackUntilMs = Math.max(now, r.comebackUntilMs || 0) + COMEBACK_MS;
       } else if (it.type === 'magnet') {
         r.magnetUntilMs = Math.max(now, r.magnetUntilMs) + MAGNET_MS;
       } else if (it.type === 'jump') {
         r.playerDist = (isFreeGoal() || isTimeGoal()) ? (r.playerDist + JUMP_M) : Math.min(r.targetDist, r.playerDist + JUMP_M);
+      } else if (it.type === 'shield') {
+        r.shieldActive = true;
       } else if (it.type === 'freeze') {
         r.freezeUntilMs = Math.max(now, r.freezeUntilMs) + FREEZE_MS;
+        if (r.mode === 'room') {
+          const targetName = sendLiveRoomAttack('freeze', ATTACK_FREEZE_MS);
+          if (targetName) extraDesc = `❄️ ${targetName}님 5초간 얼리기 발사!`;
+        }
+      } else if (it.type === 'waterbomb') {
+        r.chaserSlowUntilMs = Math.max(now, r.chaserSlowUntilMs || 0) + WATERBOMB_MS;
+        r.freezeUntilMs = Math.max(now, r.freezeUntilMs) + 3000;
+        if (r.mode === 'room') {
+          const targetName = sendLiveRoomAttack('waterbomb', WATERBOMB_MS);
+          if (targetName) extraDesc = `💣 ${targetName}님에게 물폭탄 명중! (5초 감속)`;
+        } else if (r.chaseMode) {
+          extraDesc = '💣 추격자에게 물폭탄 명중! 5초간 느려져요!';
+        }
+      } else if (it.type === 'banana_trap') {
+        r.chaserSlowUntilMs = Math.max(now, r.chaserSlowUntilMs || 0) + BANANA_SLIP_MS;
+        r.freezeUntilMs = Math.max(now, r.freezeUntilMs) + BANANA_SLIP_MS;
+        if (r.mode === 'room') {
+          const targetName = sendLiveRoomAttack('banana_trap', BANANA_SLIP_MS);
+          if (targetName) extraDesc = `🍌 ${targetName}님이 바나나 껍질에 미끄러짐!`;
+        } else if (r.chaseMode) {
+          extraDesc = '🍌 추격자가 바나나 껍질에 미끄러졌어요!';
+        }
       } else if (it.type === 'basket') {
         const bonus1 = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
         const bonus2 = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
@@ -5470,6 +5714,40 @@
         recordItemToDex(bonus1);
         recordItemToDex(bonus2);
         extraDesc = `${ITEM_TYPES[bonus1].emoji} ${ITEM_TYPES[bonus1].name} + ${ITEM_TYPES[bonus2].emoji} ${ITEM_TYPES[bonus2].name} 보너스!`;
+      } else if (it.type === 'mystery') {
+        const roll = Math.random();
+        if (roll < 0.34) {
+          r.boostUntilMs = Math.max(now, r.boostUntilMs) + BOOST_MS;
+          extraDesc = '🎁 럭키 당첨! 🚀 8초 부스터 발동!';
+        } else if (roll < 0.67) {
+          const b1 = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
+          const b2 = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
+          const b3 = 'mango';
+          r.collectedLog.push(b1, b2, b3);
+          recordItemToDex(b1); recordItemToDex(b2); recordItemToDex(b3);
+          extraDesc = `🎁 과일 3종 폭탄! ${ITEM_TYPES[b1].emoji}${ITEM_TYPES[b2].emoji}🥭`;
+        } else {
+          r.shieldActive = true;
+          r.magnetUntilMs = Math.max(now, r.magnetUntilMs) + MAGNET_MS;
+          extraDesc = '🎁 럭키 당첨! 🛡️ 방어막 + 🧲 자석 동시 발동!';
+        }
+      } else if (it.type === 'fever') {
+        r.feverUntilMs = Math.max(now, r.feverUntilMs || 0) + FEVER_MS;
+        spawnFeverFruitBurst();
+      } else if (it.type === 'mission') {
+        r.missionActive = true;
+        r.missionEndMs = now + MISSION_MS;
+        r.missionStartDist = r.playerDist;
+        extraDesc = `⏱️ 30초 안에 ${MISSION_GOAL_M}m 이동하면 황금 보너스!`;
+      } else if (it.type === 'pet_egg') {
+        const locked = PET_CATALOG.filter((p) => !state.unlockedPets.includes(p.id));
+        const pick = (locked.length ? locked : PET_CATALOG)[Math.floor(Math.random() * (locked.length || PET_CATALOG.length))];
+        if (!state.unlockedPets.includes(pick.id)) {
+          state.unlockedPets.push(pick.id);
+          try { localStorage.setItem(PETS_STORAGE_KEY, JSON.stringify(state.unlockedPets)); } catch (_) {}
+        }
+        state.activePetId = pick.id;
+        extraDesc = `${pick.emoji} ${pick.name} 합류! 지도에서 같이 달려요!`;
       }
 
       playBeep(1175, 0.08);
@@ -5495,8 +5773,150 @@
       itemPopTimer = setTimeout(() => pop.classList.add('hidden'), 1650);
     }
 
+    function spawnFeverFruitBurst() {
+      const r = state.race;
+      if (!state.itemsEnabled) return;
+      if (state.inputMode === 'sim') {
+        for (let i = 1; i <= 4; i++) {
+          const fKey = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
+          const d = r.playerDist + i * 28;
+          const pt = r.simRoute ? simPosAt(d) : null;
+          const it = { id: 'fv' + Date.now() + '_' + i, type: fKey, d, lat: pt ? pt.lat : null, lng: pt ? pt.lng : null, collected: false, marker: null };
+          r.items.push(it);
+          if (it.lat != null) addItemMarker(it);
+        }
+      } else if (liveMap.lastFix) {
+        const baseBrg = r.lastHeading != null ? r.lastHeading : 0;
+        for (let i = 1; i <= 4; i++) {
+          const fKey = FRUIT_POOL_KEYS[Math.floor(Math.random() * FRUIT_POOL_KEYS.length)];
+          const pt = offsetLatLng(liveMap.lastFix.lat, liveMap.lastFix.lng, baseBrg + (i - 2.5) * 10, 22 + i * 18);
+          const it = { id: 'fv' + Date.now() + '_' + i, type: fKey, lat: pt.lat, lng: pt.lng, collected: false, marker: null };
+          r.items.push(it);
+          addItemMarker(it);
+        }
+      }
+    }
+
+    function sendLiveRoomAttack(type, durationMs) {
+      if (!state.firebaseReady || !state.currentRoomId) return null;
+      const others = state.roomParticipants.filter((p) => p.userId !== state.userId && !p.finished);
+      if (!others.length) return null;
+      let target = others[0];
+      if (type === 'banana_trap') {
+        const behind = others.filter((p) => (p.distance || 0) <= state.race.playerDist).sort((a, b) => (b.distance || 0) - (a.distance || 0));
+        if (behind.length) target = behind[0];
+      }
+      const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${target.userId}`);
+      setDoc(partRef, {
+        incomingAttack: { type, fromId: state.userId, fromName: state.nickname, at: Date.now(), durationMs }
+      }, { merge: true }).catch(() => {});
+      return target.nickname || '상대';
+    }
+
+    function applyIncomingAttack(atk) {
+      const r = state.race;
+      if (!r.active || !atk || !atk.at || atk.at <= (r.lastAttackProcessedAt || 0)) return;
+      if (Date.now() - atk.at > 15000) return;
+      r.lastAttackProcessedAt = atk.at;
+      const now = performance.now();
+      if (r.shieldActive) {
+        r.shieldActive = false;
+        playBeep(1320, 0.14);
+        speakKo(`${atk.fromName || '상대'}님의 공격을 방어막으로 막았습니다!`);
+        showItemPickupPop({ emoji: '🛡️', name: '방어 성공', desc: `${atk.fromName || '상대'}님의 공격을 튕겨냈어요!` });
+        return;
+      }
+      r.debuffType = atk.type;
+      r.debuffUntilMs = now + (atk.durationMs || 4500);
+      r.debuffFrom = atk.fromName || '상대';
+      playBeep(330, 0.22);
+      if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (_) {} }
+      if (atk.type === 'waterbomb') {
+        speakKo(`${r.debuffFrom}님의 물폭탄에 맞았습니다! 5초간 감속됩니다.`);
+        showItemPickupPop({ emoji: '💣', name: '물폭탄 피격', desc: `${r.debuffFrom}님 공격! 5초간 이동거리 50%` });
+      } else if (atk.type === 'banana_trap') {
+        speakKo(`${r.debuffFrom}님의 바나나 껍질에 미끄러졌습니다!`);
+        showItemPickupPop({ emoji: '🍌', name: '바나나 미끄러짐', desc: `${r.debuffFrom}님 함정! 4초간 미끄러짐` });
+      } else if (atk.type === 'freeze') {
+        speakKo(`${r.debuffFrom}님이 얼리기를 사용했습니다! 5초간 동결됩니다.`);
+        showItemPickupPop({ emoji: '❄️', name: '얼음 동결', desc: `${r.debuffFrom}님 공격! 5초간 기록 정지` });
+      }
+    }
+
     function getBoostMult(nowMs) {
-      return nowMs < state.race.boostUntilMs ? BOOST_MULT : 1;
+      const r = state.race;
+      if (nowMs < (r.debuffUntilMs || 0)) {
+        if (r.debuffType === 'waterbomb') return 0.5;
+        if (r.debuffType === 'banana_trap' || r.debuffType === 'freeze') return 0;
+      }
+      let mult = 1;
+      if (nowMs < (r.comebackUntilMs || 0)) mult = Math.max(mult, COMEBACK_MULT);
+      if (nowMs < r.boostUntilMs) mult = Math.max(mult, BOOST_MULT);
+      return mult;
+    }
+
+    function updateFunStatusAndFx(nowMs) {
+      const r = state.race;
+      const fx = document.getElementById('raceScreenFxOverlay');
+      const row = document.getElementById('hudFunStatusRow');
+      if (!fx || !row) return;
+      fx.className = '';
+      const pills = [];
+
+      if (nowMs < (r.debuffUntilMs || 0)) {
+        const sec = ((r.debuffUntilMs - nowMs) / 1000).toFixed(1);
+        if (r.debuffType === 'waterbomb') { fx.classList.add('fx-water'); pills.push(`<span class="px-2.5 py-1 rounded-full bg-blue-600/90 text-white text-[11px] font-black shadow">💧 물폭탄 감속 ${sec}s</span>`); }
+        else if (r.debuffType === 'banana_trap') { fx.classList.add('fx-banana'); pills.push(`<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black shadow">🍌 미끄러짐 ${sec}s</span>`); }
+        else if (r.debuffType === 'freeze') { fx.classList.add('fx-freeze'); pills.push(`<span class="px-2.5 py-1 rounded-full bg-sky-400 text-slate-950 text-[11px] font-black shadow">❄️ 얼음 동결 ${sec}s</span>`); }
+      }
+      if (r.shieldActive) pills.push(`<span class="px-2.5 py-1 rounded-full bg-emerald-500/90 text-white text-[11px] font-black shadow">🛡️ 방어막 ON</span>`);
+      if (nowMs < (r.comebackUntilMs || 0)) pills.push(`<span class="px-2.5 py-1 rounded-full bg-rose-500/90 text-white text-[11px] font-black shadow">🔥 역전 1.8x ${((r.comebackUntilMs - nowMs) / 1000).toFixed(1)}s</span>`);
+      if (nowMs < (r.feverUntilMs || 0)) {
+        if (!fx.className) fx.classList.add('fx-fever');
+        pills.push(`<span class="px-2.5 py-1 rounded-full bg-pink-500/90 text-white text-[11px] font-black shadow">🌈 과일 피버 ${((r.feverUntilMs - nowMs) / 1000).toFixed(1)}s</span>`);
+      }
+      if (r.missionActive) {
+        const doneM = Math.max(0, Math.round(r.playerDist - r.missionStartDist));
+        const leftS = Math.max(0, (r.missionEndMs - nowMs) / 1000);
+        if (doneM >= MISSION_GOAL_M) {
+          r.missionActive = false;
+          r.collectedLog.push('mango', 'clover');
+          recordItemToDex('mango'); recordItemToDex('clover');
+          playBeep(1480, 0.16);
+          speakKo('깜짝 미션 성공! 황금 망고와 네잎클로버를 획득했습니다!');
+          showItemPickupPop({ emoji: '🏆', name: '미션 클리어!', desc: '🥭 황금 망고 + 🍀 네잎클로버 획득!' });
+          renderItemDexGrid();
+        } else if (leftS <= 0) {
+          r.missionActive = false;
+          showToast('⏱️ 깜짝 미션 시간이 종료되었습니다. 다음에 다시 도전해요!', 'info');
+        } else {
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-cyan-500/90 text-slate-950 text-[11px] font-black shadow">⏱️ 미션 ${doneM}/${MISSION_GOAL_M}m (${leftS.toFixed(0)}s)</span>`);
+        }
+      }
+      if (r.chaseMode) {
+        const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
+        const gap = Math.round(r.playerDist - r.chaserDist);
+        if (gap <= 15 && !r.chaseCaught) {
+          if (!fx.className) fx.classList.add('fx-chase');
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black shadow animate-pulse">${ch.emoji} 위험! 뒤 ${Math.max(0, gap)}m</span>`);
+        } else if (r.chaseCaught) {
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-slate-900/90 text-rose-300 border border-rose-500/50 text-[11px] font-black shadow">${ch.emoji} 꼬리 잡힘 · 끝까지 완주해봐요!</span>`);
+        } else {
+          pills.push(`<span class="px-2.5 py-1 rounded-full bg-slate-900/85 text-white border border-rose-400/40 text-[11px] font-black shadow">${ch.emoji} ${ch.name}까지 +${gap}m</span>`);
+        }
+      }
+      if (r.mode === 'room' && state.currentRoomData && state.currentRoomData.roomMode === 'tag') {
+        const isMe = state.currentRoomData.tailHolderId === state.userId;
+        const holder = state.currentRoomData.tailHolderName || '방장';
+        pills.push(`<span class="px-2.5 py-1 rounded-full ${isMe ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/85 text-amber-300 border border-amber-400/40'} text-[11px] font-black shadow">🦊 황금 꼬리: ${isMe ? '나! (지켜요!)' : escapeHtml(holder)}</span>`);
+      }
+      if (state.activePetId) {
+        const pet = PET_CATALOG.find((p) => p.id === state.activePetId);
+        if (pet) pills.push(`<span class="px-2 py-1 rounded-full bg-slate-900/80 text-sky-300 text-[11px] font-bold shadow">${pet.emoji} 동반 중</span>`);
+      }
+
+      row.innerHTML = pills.join('');
+      row.classList.toggle('hidden', pills.length === 0);
     }
 
     function updateItemHud(nowMs) {
@@ -6378,6 +6798,26 @@
         liveMap.playerLine.getPath().push(pos);
       }
       updatePlayerHeadingArrow();
+      if (state.activePetId && window.naver && window.naver.maps) {
+        const pet = PET_CATALOG.find((p) => p.id === state.activePetId);
+        if (pet) {
+          const petPt = offsetLatLng(lat, lng, ((liveMap.headingDeg || 0) + 125) % 360, 7);
+          const petPos = new naver.maps.LatLng(petPt.lat, petPt.lng);
+          if (!liveMap.petMarker) {
+            liveMap.petMarker = new naver.maps.Marker({
+              map: liveMap.map,
+              position: petPos,
+              zIndex: 28,
+              icon: {
+                content: `<div style="width:26px;height:26px;border-radius:9999px;background:#ffffff;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 2px 8px rgba(15,23,42,.35);animation:itemBob 1.2s ease-in-out infinite;transform:translate(-50%,-50%);">${pet.emoji}</div>`,
+                anchor: new naver.maps.Point(0, 0)
+              }
+            });
+          } else {
+            liveMap.petMarker.setPosition(petPos);
+          }
+        }
+      }
       if (liveMap.follow) {
         if (instant) liveMap.map.setCenter(pos);
         else liveMap.map.panTo(pos, { duration: 400 });
@@ -6411,12 +6851,12 @@
       if (liveMap.guideLine) { try { liveMap.guideLine.setMap(null); } catch (_) {} liveMap.guideLine = null; }
       if (liveMapExpanded) setLiveMapExpanded(false);
       document.getElementById('itemGuideBadge').classList.add('hidden');
-      [liveMap.playerMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
+      [liveMap.playerMarker, liveMap.petMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
         if (o) { try { o.setMap(null); } catch (_) {} }
       });
       if (liveMap.map) { try { liveMap.map.destroy(); } catch (_) {} }
       Object.assign(liveMap, {
-        map: null, playerMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
+        map: null, playerMarker: null, petMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
         lastSimPush: null, lastSimUpdateMs: 0, headingDeg: null,
         ghostCum: null, ghostRoutePts: null, follow: true, lastGhostUpdateMs: 0
       });
@@ -7634,6 +8074,11 @@
         ctaBtn.className = 'w-full py-4 rounded-2xl btn-emerald font-bold text-base tracking-tight flex items-center justify-center gap-2';
         iconEl.textContent = '';
         labelEl.textContent = `산책 시작 · ${goalText}`;
+      } else if (state.runMode === 'chase') {
+        const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
+        ctaBtn.className = 'w-full py-4 rounded-2xl btn-coral font-bold text-base tracking-tight flex items-center justify-center gap-2';
+        iconEl.textContent = ch.emoji;
+        labelEl.textContent = `꼬리잡기 시작 · ${goalText}`;
       } else if (state.runMode === 'solo') {
         ctaBtn.className = 'w-full py-4 rounded-2xl btn-lime font-bold text-base tracking-tight flex items-center justify-center gap-2';
         iconEl.textContent = '';
@@ -7665,6 +8110,7 @@
               <div class="flex items-center gap-2">
                 <span class="font-mono font-black text-sm text-white tracking-wider">${escapeHtml(room.code)}</span>
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-lime-400/15 text-lime-300">${formatDistanceLabel(room.distance)}</span>
+                ${room.roomMode === 'tag' ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400/20 text-amber-300">🦊 꼬리잡기</span>' : ''}
                 <span class="text-[10px] font-bold ${isWaiting ? 'text-cyan-400' : 'text-rose-400'}">${isWaiting ? '대기중' : '진행중'}</span>
               </div>
               <div class="text-[11px] text-slate-400 mt-0.5 truncate">방장: ${escapeHtml(room.hostName || '러너')}</div>
@@ -8362,6 +8808,36 @@
       });
       document.getElementById('toggleReadyBtn').addEventListener('click', toggleReadyStatus);
       document.getElementById('leaveRoomBtn').addEventListener('click', () => leaveCurrentRoom(true));
+      // Chaser Picker (나홀로 꼬리잡기)
+      document.querySelectorAll('.chaser-pick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedChaser = btn.dataset.chaser;
+          const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
+          const badgeEl = document.getElementById('chaseSelectedBadge');
+          if (badgeEl) badgeEl.textContent = `${Math.floor(ch.paceSec / 60)}'${String(ch.paceSec % 60).padStart(2, '0')}"/km`;
+          document.querySelectorAll('.chaser-pick-btn').forEach((b) => {
+            const active = b.dataset.chaser === state.selectedChaser;
+            b.className = active
+              ? 'chaser-pick-btn py-2 px-2 rounded-xl bg-rose-500/15 border border-rose-500/50 text-center transition'
+              : 'chaser-pick-btn py-2 px-2 rounded-xl bg-slate-900 border border-slate-800 text-center transition';
+          });
+          updateSelectedGhostUI();
+        });
+      });
+
+      // Room Mode Toggle (거리 레이스 vs 꼬리잡기)
+      const rmRaceBtn = document.getElementById('roomModeRaceBtn');
+      const rmTagBtn = document.getElementById('roomModeTagBtn');
+      const rmTagHint = document.getElementById('roomModeTagHint');
+      const setRoomModeUI = (rm) => {
+        state.roomMode = rm;
+        if (rmRaceBtn) rmRaceBtn.className = rm === 'race' ? 'py-2 rounded-lg text-xs font-extrabold bg-rose-500 text-white transition' : 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
+        if (rmTagBtn) rmTagBtn.className = rm === 'tag' ? 'py-2 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition' : 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
+        if (rmTagHint) rmTagHint.classList.toggle('hidden', rm !== 'tag');
+      };
+      if (rmRaceBtn) rmRaceBtn.addEventListener('click', () => setRoomModeUI('race'));
+      if (rmTagBtn) rmTagBtn.addEventListener('click', () => setRoomModeUI('tag'));
+
       const hostDelBtn = document.getElementById('hostDeleteRoomBtn');
       if (hostDelBtn) hostDelBtn.addEventListener('click', () => {
         if (state.currentRoomId) deleteLiveRoom(state.currentRoomId);
@@ -8587,13 +9063,14 @@
     };
 
     function syncHomeMapPills() {
-      const modeName = state.runMode === 'walk' ? '산책' : state.runMode === 'ghost' ? '고스트 대결' : '나홀로 런';
+      const modeName = state.runMode === 'walk' ? '산책' : state.runMode === 'ghost' ? '고스트 대결' : state.runMode === 'chase' ? '🦖 꼬리잡기' : '나홀로 런';
       const goalText = typeof getCurrentGoalLabel === 'function' ? getCurrentGoalLabel() : '자유';
       const startBtn = document.getElementById('homeCircleStartBtn');
       if (startBtn) {
-        startBtn.classList.remove('mode-walk', 'mode-ghost');
+        startBtn.classList.remove('mode-walk', 'mode-ghost', 'mode-chase');
         if (state.runMode === 'walk') startBtn.classList.add('mode-walk');
         else if (state.runMode === 'ghost') startBtn.classList.add('mode-ghost');
+        else if (state.runMode === 'chase') startBtn.classList.add('mode-chase');
       }
       const startSub = document.getElementById('homeCircleStartSub');
       if (startSub) startSub.textContent = `${modeName} · ${goalText}`;
