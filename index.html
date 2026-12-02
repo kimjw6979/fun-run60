@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#eef1ec" />
-  <title>펀-런 (Fun-Run) - 나랑 운동할래? </title>
+  <title>펀-런 (Fun-Run) - 뛸래?! 말래?!</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
@@ -101,7 +101,7 @@
     }
     #hudDistance, #hudElapsed, #hudPace { font-size: 2.6rem !important; }
     body:not(.oled-mode) #hudDistance, body:not(.oled-mode) #hudElapsed { color: var(--ink) !important; }
-    #startGhostRaceBtn { font-size: 1.08rem; padding-top: 1.15rem; padding-bottom: 1.15rem; }
+    #startGhostRaceBtn { font-size: 1.05rem; padding-top: 0.95rem; padding-bottom: 0.95rem; }
 
     .card-surface {
       background-color: var(--bg-card);
@@ -443,7 +443,7 @@
     }
     .wheel-item {
       scroll-snap-align: center;
-      height: 48px;
+      height: 38px;
     }
 
     /* Race-Day Hero Ink Card (always crisp deep pine ink even in light mode) */
@@ -539,39 +539,38 @@
   <!-- =====================================================================
        MAIN CONTENT AREA (Lobby Tabs)
        ===================================================================== -->
-  <main id="lobbyContainer" class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 pb-24 space-y-5">
+  <main id="lobbyContainer" class="flex-1 max-w-3xl w-full mx-auto px-4 py-2.5 pb-24 space-y-3">
 
     <!-- -------------------------------------------------------------------
          TAB 1: 고스트 대결 (GHOST MODE)
          ------------------------------------------------------------------- -->
-    <section id="tabGhost" class="space-y-4">
-      <!-- Weekly Mileage & Fitness Ring Hero Card -->
-      <div id="weeklyHeroCard" class="hero-bib-card p-4 sm:p-5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <!-- Apple Fitness-style Weekly Ring -->
-          <div class="relative w-[68px] h-[68px] shrink-0">
+    <section id="tabGhost" class="space-y-3">
+      <!-- Compact Weekly Mileage & Fitness Ring Hero Card -->
+      <div id="weeklyHeroCard" class="hero-bib-card px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative w-[54px] h-[54px] shrink-0">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 68 68">
-              <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6.5" />
-              <circle id="weeklyRingProgress" cx="34" cy="34" r="28" fill="none" stroke="#d4f53c" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition:stroke-dashoffset .55s ease;" />
+              <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="7" />
+              <circle id="weeklyRingProgress" cx="34" cy="34" r="28" fill="none" stroke="#d4f53c" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition:stroke-dashoffset .55s ease;" />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
-              <span id="weeklyRingPct" class="font-mono italic font-extrabold text-base hero-volt">0%</span>
+              <span id="weeklyRingPct" class="font-mono italic font-extrabold text-sm hero-volt">0%</span>
             </div>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] font-bold uppercase tracking-wider hero-muted">THIS WEEK</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider hero-muted">THIS WEEK</span>
               <span id="heroIntensityBadge" class="hero-pill-volt text-[10px] font-bold px-2 py-0.5 rounded-full">시동 필요</span>
             </div>
             <div class="flex items-baseline gap-1.5 mt-0.5">
-              <span id="heroWeeklyDist" class="font-mono italic font-extrabold text-3xl leading-none hero-white tabular-nums">0.0</span>
-              <span id="heroWeeklyGoalText" class="font-mono text-sm font-bold hero-muted">/ 15km</span>
+              <span id="heroWeeklyDist" class="font-mono italic font-extrabold text-2xl leading-none hero-white tabular-nums">0.0</span>
+              <span id="heroWeeklyGoalText" class="font-mono text-xs font-bold hero-muted">/ 15km</span>
             </div>
-            <div id="heroWeeklySub" class="text-[11px] hero-muted mt-1 truncate">이번 주 0회 · 0일 연속 · 0 kcal</div>
+            <div id="heroWeeklySub" class="text-[11px] hero-muted mt-0.5 truncate">이번 주 0회 · 0일 연속 · 0 kcal</div>
           </div>
         </div>
-        <div class="flex flex-col items-end gap-1.5 shrink-0">
-          <button id="cycleWeeklyGoalBtn" type="button" title="주간 목표 거리 변경" class="hero-pill px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition">
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <button id="cycleWeeklyGoalBtn" type="button" title="주간 목표 거리 변경" class="hero-pill px-2.5 py-1 rounded-lg text-[11px] font-bold transition">
             목표 변경
           </button>
           <button id="heroOpenLogBtn" type="button" class="text-[11px] font-bold hero-volt opacity-90 hover:opacity-100">
@@ -581,7 +580,7 @@
       </div>
 
       <!-- Unified Workout Setup Card: 운동 모드 드롭다운 + 거리/시간 휠 피커 -->
-      <div id="workoutSetupCard" class="card-surface rounded-2xl p-4 space-y-4">
+      <div id="workoutSetupCard" class="card-surface rounded-2xl p-3.5 space-y-3">
         <!-- 01. 운동 모드 커스텀 드롭다운 -->
         <div class="space-y-1.5 relative">
           <div class="flex items-center justify-between">
@@ -654,26 +653,22 @@
             </div>
           </div>
 
-          <!-- Wheel Picker Container -->
+          <!-- Wheel Picker Container (Compact 3-Row 114px) -->
           <div class="relative rounded-2xl bg-slate-950/90 overflow-hidden flex items-center">
-            <!-- Top & Bottom Fade Masks -->
-            <div class="wheel-fade-top pointer-events-none absolute inset-x-0 top-0 h-12 z-10 bg-gradient-to-b from-[#060a12] to-transparent"></div>
-            <div class="wheel-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 h-12 z-10 bg-gradient-to-t from-[#060a12] to-transparent"></div>
-            <!-- Center Selection Band -->
-            <div id="goalWheelBand" class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-2xl bg-lime-400/10 border border-lime-400/45 z-0"></div>
+            <div class="wheel-fade-top pointer-events-none absolute inset-x-0 top-0 h-9 z-10 bg-gradient-to-b from-[#060a12] to-transparent"></div>
+            <div class="wheel-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 h-9 z-10 bg-gradient-to-t from-[#060a12] to-transparent"></div>
+            <div id="goalWheelBand" class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-[38px] rounded-xl bg-lime-400/10 border border-lime-400/45 z-0"></div>
 
-            <!-- Scrollable Drum -->
-            <div id="goalWheelList" class="wheel-scroll relative z-10 flex-1 h-[144px] overflow-y-auto px-3">
+            <div id="goalWheelList" class="wheel-scroll relative z-10 flex-1 h-[114px] overflow-y-auto px-3">
               <!-- Populated dynamically -->
             </div>
 
-            <!-- Subtle Circular Stepper Buttons -->
-            <div class="relative z-20 flex flex-col gap-1.5 pr-3 pl-1 shrink-0">
-              <button id="goalWheelPrevBtn" type="button" title="이전 목표" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            <div class="relative z-20 flex flex-col gap-1 pr-2.5 pl-1 shrink-0">
+              <button id="goalWheelPrevBtn" type="button" title="이전 목표" class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
               </button>
-              <button id="goalWheelNextBtn" type="button" title="다음 목표" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <button id="goalWheelNextBtn" type="button" title="다음 목표" class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
               </button>
             </div>
           </div>
@@ -758,40 +753,29 @@
       </div>
 
       <!-- Start Workout / Race CTA (첫 화면 핵심 행동) -->
-      <div class="space-y-2.5">
-        <button id="startGhostRaceBtn" class="w-full py-4 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2">
-          <span id="startGhostBtnIcon">🏃</span>
-          <span id="startGhostBtnLabel">나홀로 런 시작 (자유)</span>
-        </button>
+      <button id="startGhostRaceBtn" class="w-full py-3.5 rounded-2xl btn-lime font-black text-base tracking-tight flex items-center justify-center gap-2">
+        <span id="startGhostBtnIcon">🏃</span>
+        <span id="startGhostBtnLabel">나홀로 런 시작 (자유)</span>
+      </button>
 
-        <!-- Sample Trial Button for First-Time Users -->
-        <button id="trySampleWalkBtn" class="w-full py-3 rounded-2xl card-surface hover:bg-slate-800/40 text-xs sm:text-sm font-bold text-slate-300 flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>예시 산책 코스 체험해보기 (1km)</span>
+      <!-- Slim 2-Column Action Strip: 예시 체험 + 세부 옵션(GPX·음성) -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="trySampleWalkBtn" type="button" class="py-2.5 px-3 rounded-2xl card-surface hover:bg-slate-800/40 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5 transition truncate">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><circle cx="12" cy="12" r="9"/></svg>
+          <span class="truncate">예시 산책 체험</span>
+        </button>
+        <button id="extraOptionsToggleBtn" type="button" class="py-2.5 px-3 rounded-2xl card-surface hover:bg-slate-800/40 text-xs font-bold text-slate-300 flex items-center justify-between gap-1.5 transition">
+          <span class="flex items-center gap-1.5 min-w-0">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            <span class="truncate">GPX · 세부옵션</span>
+          </span>
+          <span id="extraOptionsChevron" class="text-[10px] text-slate-400 transition-transform shrink-0">▼</span>
         </button>
       </div>
+      <div id="extraOptionsSummary" class="hidden"></div>
 
-      <!-- Compact Today Workout Summary (나홀로 / 산책) -->
-      <div id="todayCompactCard" class="card-surface rounded-2xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span id="todayModeCaption" class="font-bold text-slate-300">🏃 오늘의 운동 요약</span>
-          <span class="text-[11px] text-slate-500">자동 저장</span>
-        </div>
-        <div id="soloTodaySummary" class="grid grid-cols-3 gap-2"></div>
-      </div>
-
-      <!-- Collapsible Extra Options (세부 옵션 접기/펼치기) -->
+      <!-- Collapsible Extra Options Drawer -->
       <div class="card-surface rounded-2xl overflow-hidden">
-        <button id="extraOptionsToggleBtn" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition">
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-              <span>세부 옵션</span>
-            </div>
-            <div id="extraOptionsSummary" class="text-[11px] text-slate-400 mt-0.5 truncate">GPX 코스 · 음성 ON · 아이템 ON</div>
-          </div>
-          <span id="extraOptionsChevron" class="text-slate-400 text-xs font-bold transition-transform">▼</span>
-        </button>
 
         <div id="extraOptionsPanel" class="hidden border-t border-slate-800 p-4 space-y-4">
           <!-- Solo / Walk Brief Tips -->
@@ -825,10 +809,19 @@
               </button>
             </div>
 
-            <!-- 내 코스 목록 -->
+            <!-- 관리자 추천 코스 목록 (관리자가 올리면 모든 사용자에게 자동 표시) -->
+            <div id="officialCourseSection" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300">⭐ 추천 코스 <span id="officialCourseCount" class="text-slate-400 font-mono">0</span></span>
+                <span class="text-[10px] text-slate-400">전체 공용</span>
+              </div>
+              <div id="officialCourseList" class="space-y-1.5"></div>
+            </div>
+
+            <!-- 내 개인 코스 목록 -->
             <div id="myCourseLibrary" class="space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-300">📚 내 코스 <span id="myCourseCount" class="text-slate-500">0/20</span></span>
+                <span class="text-xs font-bold text-slate-300">📚 내 개인 코스 <span id="myCourseCount" class="text-slate-500">0/20</span></span>
               </div>
               <div id="myCourseList" class="space-y-1.5"></div>
             </div>
@@ -849,12 +842,15 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="usePersonalGpxCourseBtn" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-extrabold">
-                  🗺️ 저장하고 따라가기
+                  🗺️ 내 코스로 저장
                 </button>
                 <button id="importGpxToLogBtn" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
                   📋 운동 일지에 저장
                 </button>
               </div>
+              <button id="publishOfficialGpxBtn" type="button" class="hidden w-full py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-300 text-xs font-extrabold transition">
+                ⭐ 추천 코스로 전체 배포 (관리자 전용)
+              </button>
             </div>
           </div>
 
@@ -2012,6 +2008,7 @@
       uploadedGpxGhost: null,
       personalGpxCourse: null,
       myCourses: [],
+      officialCourses: [],
       pendingCourseDeleteId: null,
 
       // Cloud Data (Loaded via simple collection onSnapshot, filtered in memory)
@@ -2376,6 +2373,7 @@
         // Start real-time listeners (RULE 1 & RULE 2 compliant)
         subscribePublicGhosts();
         subscribePublicRooms();
+        subscribePublicCourses();
       } catch (err) {
         console.error('Firebase init error:', err);
         dot.className = 'w-2 h-2 rounded-full bg-rose-400';
@@ -2467,6 +2465,80 @@
           console.error('Ghosts snapshot error:', err);
         }
       );
+    }
+
+    // Subscribe to Admin-Published Official GPX Courses (모든 사용자 자동 반영)
+    function subscribePublicCourses() {
+      if (!state.firebaseReady || !state.user) return;
+      const coursesCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'official_courses');
+      onSnapshot(
+        coursesCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            if (d && Array.isArray(d.route) && d.route.length >= 2) {
+              list.push({ id: 'pub_' + docSnap.id, docId: docSnap.id, official: true, ...d });
+            }
+          });
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.officialCourses = list;
+          renderMyCourses();
+        },
+        (err) => console.warn('Official courses snapshot warning:', err)
+      );
+    }
+
+    async function publishOfficialCourse(gpxObj) {
+      if (!state.devMode) {
+        showToast('관리자 모드에서만 추천 코스를 전체 배포할 수 있어요.', 'warn');
+        return;
+      }
+      if (!gpxObj || !Array.isArray(gpxObj.route) || gpxObj.route.length < 2) {
+        showToast('유효한 GPX 경로가 없습니다.', 'error');
+        return;
+      }
+      const payload = {
+        name: (gpxObj.runnerName || '추천 코스').slice(0, 30),
+        distance: Math.round(gpxObj.distance),
+        route: downsampleRoute(gpxObj.route, 350).map((p) => ({
+          lat: Number(Number(p.lat).toFixed(6)),
+          lng: Number(Number(p.lng).toFixed(6))
+        })),
+        source: 'OFFICIAL_GPX',
+        authorName: state.nickname,
+        createdAt: Date.now()
+      };
+      if (!state.firebaseReady || !state.user) {
+        state.officialCourses.unshift({ id: 'pub_local_' + Date.now(), docId: null, official: true, ...payload });
+        renderMyCourses();
+        showToast(`⭐ [${payload.name}] 추천 코스가 적용되었습니다 (로컬).`, 'success');
+        return;
+      }
+      try {
+        const coursesCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'official_courses');
+        await addDoc(coursesCol, payload);
+        showToast(`⭐ [${payload.name}] 코스가 모든 사용자에게 배포되었습니다!`, 'success');
+      } catch (err) {
+        console.error('Publish official course error:', err);
+        showToast('추천 코스 배포 중 오류가 발생했습니다.', 'error');
+      }
+    }
+
+    async function deleteOfficialCourse(docId, id) {
+      if (!state.devMode) return;
+      if (docId && state.firebaseReady && state.user) {
+        try {
+          await deleteDoc(doc(state.db, 'artifacts', appId, 'public', 'data', 'official_courses', docId));
+          showToast('추천 코스를 삭제했습니다.', 'info');
+        } catch (err) {
+          showToast('추천 코스 삭제 중 오류가 발생했습니다.', 'error');
+        }
+      } else {
+        state.officialCourses = state.officialCourses.filter((c) => c.id !== id);
+        renderMyCourses();
+        showToast('추천 코스를 삭제했습니다.', 'info');
+      }
     }
 
     // Subscribe to Public Rooms collection
@@ -3161,9 +3233,7 @@
       document.getElementById('soloInfoCard').classList.toggle('hidden', mode !== 'solo');
       document.getElementById('walkInfoCard').classList.toggle('hidden', mode !== 'walk');
       document.getElementById('personalGpxCard').classList.toggle('hidden', mode === 'ghost');
-      document.getElementById('todayCompactCard').classList.toggle('hidden', mode === 'ghost');
-      const capEl = document.getElementById('todayModeCaption');
-      if (capEl) capEl.textContent = mode === 'walk' ? '🚶 오늘의 산책·운동 요약' : '🏃 오늘의 러닝·운동 요약';
+      // 오늘 요약 카드는 기록·랭킹 탭으로 통합됨
       const gpxStep = document.getElementById('personalGpxStepNum');
       if (gpxStep) gpxStep.className = mode === 'walk' ? 'text-emerald-400' : 'text-lime-400';
 
@@ -3182,17 +3252,17 @@
         stepNum.className = 'text-emerald-400';
         titleEl.textContent = '산책 목표 (위아래로 굴려보세요)';
         voiceDesc.textContent = '구간 통과 시 걸은 거리·속도·칼로리 편안하게 안내';
-        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-emerald-400/10 border border-emerald-400/45 z-0';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-[38px] rounded-xl bg-emerald-400/10 border border-emerald-400/45 z-0';
       } else if (mode === 'solo') {
         stepNum.className = 'text-lime-400';
         titleEl.textContent = '러닝 목표 (위아래로 굴려보세요)';
         voiceDesc.textContent = '구간 통과 시 페이스·남은 거리·칼로리 실시간 안내';
-        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-lime-400/10 border border-lime-400/45 z-0';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-[38px] rounded-xl bg-lime-400/10 border border-lime-400/45 z-0';
       } else {
         stepNum.className = 'text-cyan-400';
         titleEl.textContent = '대결 거리 선택';
         voiceDesc.textContent = '구간 통과 및 추월·역전 시 실시간 음성 안내';
-        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-12 rounded-xl bg-cyan-400/10 border border-cyan-400/45 z-0';
+        if (band) band.className = 'pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-[38px] rounded-xl bg-cyan-400/10 border border-cyan-400/45 z-0';
       }
 
       setGoalType(state.goalType);
@@ -3249,7 +3319,7 @@
     }
 
     function applyMyCourse(id) {
-      const c = state.myCourses.find((x) => x.id === id);
+      const c = state.officialCourses.find((x) => x.id === id) || state.myCourses.find((x) => x.id === id);
       if (!c) return;
       if (state.personalGpxCourse && state.personalGpxCourse.courseId === id) {
         clearPersonalCourse();
@@ -3340,19 +3410,44 @@
         });
       }
 
-      // 로비 빠른 선택 칩
+      // 관리자 추천 코스 목록 렌더
+      const offSec = document.getElementById('officialCourseSection');
+      const offList = document.getElementById('officialCourseList');
+      const offCnt = document.getElementById('officialCourseCount');
+      if (offSec && offList) {
+        const offArr = state.officialCourses || [];
+        offSec.classList.toggle('hidden', !offArr.length);
+        if (offCnt) offCnt.textContent = String(offArr.length);
+        offList.innerHTML = offArr.map((c) => {
+          const active = c.id === activeId;
+          return `
+            <div class="rounded-xl px-3 py-2 flex items-center gap-2 border ${active ? 'bg-emerald-400/10 border-emerald-400/40' : 'bg-amber-400/5 border-amber-400/30'}">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold truncate ${active ? 'text-emerald-300' : 'text-white'}">⭐ ${escapeHtmlText(c.name)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5"><span class="font-mono">${(c.distance / 1000).toFixed(2)}km</span> · 추천 코스${active ? ' · 사용 중' : ''}</div>
+              </div>
+              <button data-course-use="${c.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black shrink-0 ${active ? 'bg-slate-800 text-slate-300' : 'bg-emerald-400 text-slate-950'}">${active ? '해제' : '따라가기'}</button>
+              ${state.devMode ? `<button data-off-del="${c.id}" data-off-doc="${c.docId || ''}" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-rose-400 shrink-0">✕</button>` : ''}
+            </div>`;
+        }).join('');
+        offList.querySelectorAll('[data-course-use]').forEach((b) => b.addEventListener('click', () => applyMyCourse(b.dataset.courseUse)));
+        offList.querySelectorAll('[data-off-del]').forEach((b) => b.addEventListener('click', () => deleteOfficialCourse(b.dataset.offDoc, b.dataset.offDel)));
+      }
+
+      // 로비 빠른 선택 칩 (관리자 추천 코스 + 내 개인 코스 통합)
+      const allQuickCourses = [...(state.officialCourses || []), ...courses];
       const wrap = document.getElementById('myCourseQuickWrap');
       const chips = document.getElementById('myCourseChips');
       if (wrap && chips) {
-        wrap.classList.toggle('hidden', !courses.length || state.runMode === 'ghost');
-        const chipCls = (on) => `shrink-0 max-w-[180px] px-3 py-2 rounded-2xl border text-left transition ${on ? 'bg-emerald-400/15 border-emerald-400/50' : 'bg-slate-900 border-slate-800'}`;
+        wrap.classList.toggle('hidden', !allQuickCourses.length || state.runMode === 'ghost');
+        const chipCls = (on) => `shrink-0 max-w-[180px] px-3 py-1.5 rounded-2xl border text-left transition ${on ? 'bg-emerald-400/15 border-emerald-400/50' : 'bg-slate-900 border-slate-800'}`;
         chips.innerHTML = `
           <button data-chip-course="" class="${chipCls(!activeId)}">
             <div class="text-xs font-black ${!activeId ? 'text-emerald-300' : 'text-slate-300'}">코스 없이</div>
             <div class="text-[10px] text-slate-400">자유롭게</div>
-          </button>` + courses.map((c) => `
+          </button>` + allQuickCourses.map((c) => `
           <button data-chip-course="${c.id}" class="${chipCls(c.id === activeId)}">
-            <div class="text-xs font-black truncate ${c.id === activeId ? 'text-emerald-300' : 'text-slate-200'}">${escapeHtmlText(c.name)}</div>
+            <div class="text-xs font-black truncate ${c.id === activeId ? 'text-emerald-300' : 'text-slate-200'}">${c.official ? '⭐ ' : ''}${escapeHtmlText(c.name)}</div>
             <div class="text-[10px] text-slate-400 font-mono">${(c.distance / 1000).toFixed(2)}km</div>
           </button>`).join('');
         chips.querySelectorAll('[data-chip-course]').forEach((b) => b.addEventListener('click', () => {
@@ -6247,27 +6342,6 @@
 
     function renderTodaySummaryStrips() {
       renderWeeklyHeroCard();
-      const today = new Date().toDateString();
-      const todayLogs = state.workoutLogs.filter((l) => new Date(l.createdAt).toDateString() === today);
-      const count = todayLogs.length;
-      const distKm = todayLogs.reduce((a, b) => a + (b.distance || 0), 0) / 1000;
-      const kcal = todayLogs.reduce((a, b) => a + (b.kcal || 0), 0);
-      const html = `
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 text-center">
-          <div class="text-[10px] text-slate-500 font-bold">오늘 운동</div>
-          <div class="text-sm font-black font-mono text-white mt-0.5">${count}회</div>
-        </div>
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 text-center">
-          <div class="text-[10px] text-slate-500 font-bold">오늘 거리</div>
-          <div class="text-sm font-black font-mono text-lime-300 mt-0.5">${distKm.toFixed(2)}km</div>
-        </div>
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 text-center">
-          <div class="text-[10px] text-slate-500 font-bold">오늘 칼로리</div>
-          <div class="text-sm font-black font-mono text-amber-300 mt-0.5">${kcal} kcal</div>
-        </div>
-      `;
-      const sEl = document.getElementById('soloTodaySummary');
-      if (sEl) sEl.innerHTML = html;
     }
 
     function renderWeeklyAnalyticsAndCalendar() {
@@ -6852,7 +6926,7 @@
       const wheel = document.getElementById('goalWheelList');
       if (wheel) {
         wheelProgrammatic = true;
-        wheel.scrollTo({ top: clamped * 48, behavior: smoothScroll ? 'smooth' : 'auto' });
+        wheel.scrollTo({ top: clamped * 38, behavior: smoothScroll ? 'smooth' : 'auto' });
         setTimeout(() => { wheelProgrammatic = false; }, smoothScroll ? 280 : 40);
       }
     }
@@ -6886,7 +6960,7 @@
         </button>
       `).join('');
 
-      wheel.innerHTML = `<div class="h-12 shrink-0"></div>${itemsHtml}<div class="h-12 shrink-0"></div>`;
+      wheel.innerHTML = `<div class="h-[38px] shrink-0"></div>${itemsHtml}<div class="h-[38px] shrink-0"></div>`;
       updateWheelVisualHighlight(activeIdx);
 
       wheel.querySelectorAll('.wheel-item').forEach((btn) => {
@@ -6894,7 +6968,7 @@
       });
 
       wheelProgrammatic = true;
-      wheel.scrollTop = activeIdx * 48;
+      wheel.scrollTop = activeIdx * 38;
       setTimeout(() => { wheelProgrammatic = false; }, 60);
 
       const roomGrid = document.getElementById('roomDistanceGrid');
@@ -7325,8 +7399,11 @@
       function applyDevModeUI() {
         const block = document.getElementById('devTestSettingsBlock');
         if (block) block.classList.toggle('hidden', !state.devMode);
+        const pubBtn = document.getElementById('publishOfficialGpxBtn');
+        if (pubBtn) pubBtn.classList.toggle('hidden', !state.devMode);
         const pill = document.getElementById('simModeNoticePill');
         if (pill && !state.devMode) pill.classList.add('hidden');
+        renderMyCourses();
       }
 
       function unlockDevMode(openSettingsAfter = false) {
@@ -7467,7 +7544,7 @@
       const wheelEl = document.getElementById('goalWheelList');
       wheelEl.addEventListener('scroll', () => {
         if (wheelProgrammatic) return;
-        const idx = Math.round(wheelEl.scrollTop / 48);
+        const idx = Math.round(wheelEl.scrollTop / 38);
         updateWheelVisualHighlight(idx);
         clearTimeout(wheelScrollTimer);
         wheelScrollTimer = setTimeout(() => applyGoalSelectionByIndex(idx, true), 110);
@@ -7640,6 +7717,9 @@
         }
       });
       document.getElementById('clearPersonalGpxCourseBtn').addEventListener('click', () => clearPersonalCourse());
+      document.getElementById('publishOfficialGpxBtn').addEventListener('click', () => {
+        publishOfficialCourse(state.uploadedGpxGhost);
+      });
       document.getElementById('myCourseManageBtn').addEventListener('click', () => {
         const panel = document.getElementById('extraOptionsPanel');
         if (panel && panel.classList.contains('hidden')) document.getElementById('extraOptionsToggleBtn').click();
