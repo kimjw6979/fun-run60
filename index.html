@@ -961,13 +961,8 @@
         </div>
         <div id="homeMapContainer"></div>
 
-        <!-- Top Floating Status Pills -->
-        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          <button id="homeModeGoalPill" type="button" class="pointer-events-auto home-float-pill px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-2 max-w-[66%] transition active:scale-95">
-            <span id="homeModeDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-            <span id="homeModeGoalPillText" class="truncate">나홀로 런 · 자유</span>
-            <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-          </button>
+        <!-- Top Floating Weekly Progress Pill -->
+        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-end gap-2 pointer-events-none">
           <button id="homeWeeklyPill" type="button" class="pointer-events-auto home-float-pill px-3 py-2 rounded-full text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition active:scale-95">
             <span class="text-sky-400 font-mono font-black" id="homeWeeklyPillPct">0%</span>
             <span id="homeWeeklyPillText" class="font-mono">0.0km</span>
@@ -8455,8 +8450,6 @@
       };
       const openSetupBtn = document.getElementById('openSetupSheetBtn');
       if (openSetupBtn) openSetupBtn.addEventListener('click', openSetupSheet);
-      const modeGoalPill = document.getElementById('homeModeGoalPill');
-      if (modeGoalPill) modeGoalPill.addEventListener('click', openSetupSheet);
       const weeklyPill = document.getElementById('homeWeeklyPill');
       if (weeklyPill) weeklyPill.addEventListener('click', () => switchMainTab('ranking'));
       const closeSetupBtn = document.getElementById('closeSetupSheetBtn');
@@ -8536,21 +8529,6 @@
     function syncHomeMapPills() {
       const modeName = state.runMode === 'walk' ? '산책' : state.runMode === 'ghost' ? '고스트 대결' : '나홀로 런';
       const goalText = typeof getCurrentGoalLabel === 'function' ? getCurrentGoalLabel() : '자유';
-      const courseSuffix = (state.runMode !== 'ghost' && state.personalGpxCourse)
-        ? ` · 🗺️ ${state.personalGpxCourse.runnerName}`
-        : (state.runMode === 'ghost' && state.selectedGhost ? ` · ${state.selectedGhost.name}` : '');
-      const pillText = document.getElementById('homeModeGoalPillText');
-      if (pillText) pillText.textContent = `${modeName} · ${goalText}${courseSuffix}`;
-
-      const modeDot = document.getElementById('homeModeDot');
-      if (modeDot) {
-        modeDot.className = state.runMode === 'walk'
-          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0'
-          : state.runMode === 'ghost'
-            ? 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0'
-            : 'w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0';
-      }
-
       const startBtn = document.getElementById('homeCircleStartBtn');
       if (startBtn) {
         startBtn.classList.remove('mode-walk', 'mode-ghost');
