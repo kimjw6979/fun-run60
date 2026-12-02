@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#eff4fb" />
-  <title>펀-런 · 뛸래? 말래?!!!! - 러닝 &amp; 산책 운동</title>
+  <title>펀-런 · 뛸래? 말래?!! - 러닝 &amp; 산책 운동</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
@@ -100,9 +100,9 @@
       font-weight: 800 !important;
       letter-spacing: -0.01em;
     }
-    #hudDistance, #hudElapsed, #hudPace { font-size: 2.6rem !important; }
+    #hudDistance, #hudElapsed, #hudPace { font-size: clamp(1.7rem, 7vw, 2.55rem) !important; }
     body:not(.oled-mode) #hudDistance, body:not(.oled-mode) #hudElapsed { color: var(--ink) !important; }
-    #startGhostRaceBtn { font-size: 1.05rem; padding-top: 0.95rem; padding-bottom: 0.95rem; }
+    #startGhostRaceBtn { font-size: clamp(0.95rem, 3.8vw, 1.05rem); padding-top: clamp(0.72rem, 1.8dvh, 0.98rem); padding-bottom: clamp(0.72rem, 1.8dvh, 0.98rem); }
 
     .card-surface {
       background-color: var(--bg-card);
@@ -480,6 +480,69 @@
       transition: transform 0.1s ease, background-color 0.15s ease;
     }
     .cal-day-btn:active { transform: scale(0.94); }
+
+    /* =====================================================================
+       MOBILE VIEWPORT & ASPECT-RATIO AUTO-FIT (100dvh, Notch, Short & Narrow Phones)
+       ===================================================================== */
+    html, body {
+      overflow-x: clip;
+      max-width: 100vw;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    #mainHeader {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #raceHudView {
+      height: 100vh;
+      height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #raceHudView > div:first-child {
+      padding-top: calc(0.6rem + env(safe-area-inset-top, 0px));
+    }
+    #liveMapFrame {
+      height: clamp(175px, 28dvh, 260px) !important;
+    }
+    #raceHudView #liveMapCard.fixed #liveMapFrame {
+      height: auto !important;
+    }
+
+    /* 짧은 화면 (iPhone SE, 모바일 주소창 열림 등 700px 이하) 자동 압축 */
+    @media (max-height: 700px) {
+      #mainHeader > div { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      #lobbyContainer { padding-top: 0.5rem; padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+      #tabGhost { gap: 0.55rem; }
+      #tabGhost > * + * { margin-top: 0.55rem !important; }
+      #weeklyHeroCard { padding: 0.65rem 0.9rem !important; }
+      #weeklyHeroCard .w-\[54px\] { width: 46px; height: 46px; }
+      #heroWeeklyDist { font-size: 1.55rem !important; }
+      #workoutSetupCard { padding: 0.75rem !important; }
+      #workoutSetupCard > * + * { margin-top: 0.6rem !important; }
+      #modeDropdownBtn { padding: 0.55rem 0.75rem !important; }
+      #modeDropdownIcon { width: 2.15rem !important; height: 2.15rem !important; }
+      #bottomNav { bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important; }
+      #bottomNav .nav-tab-btn { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+    }
+
+    /* 초단신 화면 (610px 이하) 추가 최적화 */
+    @media (max-height: 610px) {
+      #heroWeeklySub { display: none; }
+      #trySampleWalkBtn, #extraOptionsToggleBtn { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
+    }
+
+    /* 좁은 화면 (360px 이하 갤럭시 폴드 커버·소형폰) 가로 깨짐 방지 */
+    @media (max-width: 360px) {
+      #mainHeader > div { padding-left: 0.75rem; padding-right: 0.75rem; }
+      #lobbyContainer { padding-left: 0.75rem; padding-right: 0.75rem; }
+      #brandLogoArea h1 { font-size: 0.98rem; }
+      #brandLogoArea h1 span { font-size: 0.68rem; }
+      #headerNickname { max-width: 54px; }
+      #openHelpBtn, #openSettingsBtn { width: 2rem; height: 2rem; }
+      #hudActionGrid button { font-size: 11px; padding-left: 2px; padding-right: 2px; }
+    }
   </style>
   <style>
     @keyframes livePulse { 0% { transform: scale(.6); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
@@ -2160,6 +2223,7 @@
 
     const WORKOUT_LOG_KEY = 'funrun_workout_logs_v1';
     const WEIGHT_STORAGE_KEY = 'funrun_weight_kg_v1';
+    const NICKNAME_STORAGE_KEY = 'funrun_nickname_v1';
     const WEEKLY_GOAL_KEY = 'funrun_weekly_goal_km_v1';
     const ITEM_DEX_KEY = 'funrun_item_dex_v1';
     const WEEKLY_GOAL_PRESETS = [10, 15, 20, 30, 50];
@@ -2173,6 +2237,8 @@
         }
         const savedW = Number(localStorage.getItem(WEIGHT_STORAGE_KEY));
         if (isFinite(savedW) && savedW >= 30 && savedW <= 180) state.weightKg = savedW;
+        const savedNick = (localStorage.getItem(NICKNAME_STORAGE_KEY) || '').trim().slice(0, 16);
+        if (savedNick) state.nickname = savedNick;
         const savedG = Number(localStorage.getItem(WEEKLY_GOAL_KEY));
         if (isFinite(savedG) && savedG >= 5 && savedG <= 200) state.weeklyGoalKm = savedG;
         const rawDex = localStorage.getItem(ITEM_DEX_KEY);
@@ -2391,8 +2457,14 @@
         const profRef = doc(state.db, 'artifacts', appId, 'users', state.userId, 'profile', 'main');
         const snap = await getDoc(profRef);
         if (snap.exists()) {
-          if (snap.data().nickname) state.nickname = snap.data().nickname;
-          if (snap.data().weightKg) state.weightKg = Number(snap.data().weightKg) || 65;
+          if (snap.data().nickname) {
+            state.nickname = snap.data().nickname;
+            try { localStorage.setItem(NICKNAME_STORAGE_KEY, state.nickname); } catch (_) {}
+          }
+          if (snap.data().weightKg) {
+            state.weightKg = Number(snap.data().weightKg) || 65;
+            try { localStorage.setItem(WEIGHT_STORAGE_KEY, String(state.weightKg)); } catch (_) {}
+          }
         } else {
           await setDoc(profRef, { nickname: state.nickname, weightKg: state.weightKg, updatedAt: Date.now() });
         }
@@ -2414,6 +2486,7 @@
         try { localStorage.setItem(WEIGHT_STORAGE_KEY, String(state.weightKg)); } catch (_) {}
       }
       state.nickname = cleaned;
+      try { localStorage.setItem(NICKNAME_STORAGE_KEY, cleaned); } catch (_) {}
       updateNicknameUI();
 
       if (state.firebaseReady && state.user) {
@@ -7960,14 +8033,20 @@
         exitRaceToLobby();
       });
 
-      // Responsive Canvas Resize
-      window.addEventListener('resize', () => {
+      // Responsive Canvas, Map & Viewport Auto-Fit (address bar / rotation)
+      const handleViewportResize = () => {
         if (state.race.active) { resizeRaceCanvas(); resizeLiveMap(); }
         if (!document.getElementById('resultsModal').classList.contains('hidden')) {
           if (state.chartMode === 'map') resizeResultMap();
           else drawResultChart();
         }
-      });
+        if (state.activeTab === 'ranking') renderPersonalPbAndTrend();
+      };
+      window.addEventListener('resize', handleViewportResize);
+      window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 220));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize);
+      }
     }
 
     // =========================================================================
