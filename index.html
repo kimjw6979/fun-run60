@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563EB" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -102,7 +102,7 @@
       letter-spacing: 0.005em;
     }
     #hudDistance, #hudElapsed, #hudPace, #countdownNumber,
-    #mapStatDist, #mapStatPace, #resFinalTime {
+    #mapStatDist, #mapStatPace, #resFinishTime {
       font-style: italic;
       font-weight: 800 !important;
       letter-spacing: -0.01em;
@@ -287,7 +287,7 @@
     body:not(.oled-mode) .text-slate-200 { color: var(--ink) !important; }
     body:not(.oled-mode) .text-slate-300 { color: var(--ink-2) !important; }
     body:not(.oled-mode) .text-slate-400 { color: var(--ink-3) !important; }
-    body:not(.oled-mode) .text-slate-500 { color: #a3aea7 !important; }
+    body:not(.oled-mode) .text-slate-500 { color: #7b8794 !important; }
     body:not(.oled-mode) .hover\:text-white:hover { color: var(--ink) !important; }
 
     /* 로열 블루(기본 강조) */
@@ -724,10 +724,6 @@
       flex: 1 1 0% !important;
       min-width: 0 !important;
     }
-    #raceHudView.map-hud-mode #itemGuideBadge {
-      top: calc(156px + env(safe-area-inset-top, 0px)) !important;
-      left: 12px !important;
-    }
     #raceHudView.map-hud-mode #liveMapRecenterBtn {
       bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
       right: 14px !important;
@@ -825,6 +821,14 @@
     }
     #raceHudView.map-hud-mode #itemGuideBadge {
       top: calc(196px + env(safe-area-inset-top, 0px)) !important;
+      left: 12px !important;
+    }
+    /* 일시정지 배너가 떠 있으면 상태 알약·아이템 안내를 그 아래로 내림 (겹침 방지) */
+    #raceHudView.map-hud-mode #hudPausedBanner:not(.hidden) ~ #hudFunStatusRow {
+      top: calc(204px + env(safe-area-inset-top, 0px));
+    }
+    #raceHudView.map-hud-mode:has(#hudPausedBanner:not(.hidden)) #itemGuideBadge {
+      top: calc(244px + env(safe-area-inset-top, 0px)) !important;
     }
     .home-start-circle.mode-chase {
       background: linear-gradient(155deg, #f43f5e 0%, #e11d48 60%, #9f1239 100%);
@@ -1356,7 +1360,7 @@
       <div id="extraOptionsSummary" class="hidden"></div>
 
       <!-- Collapsible Extra Options Drawer -->
-      <div class="card-surface rounded-2xl overflow-hidden">
+      <div id="extraOptionsCard" class="hidden card-surface rounded-2xl overflow-hidden">
 
         <div id="extraOptionsPanel" class="hidden border-t border-slate-800 p-4 space-y-4">
           <!-- Solo / Walk Brief Tips -->
@@ -1870,11 +1874,6 @@
           <div id="itemHudBasket" class="text-base leading-none mt-0.5 tracking-tight min-w-[54px]">-</div>
         </div>
       </div>
-      <div id="itemPickupPop" class="hidden fixed left-1/2 top-[38%] z-[70] pointer-events-none px-6 py-4 rounded-3xl bg-slate-950/95 border-2 border-amber-400/70 shadow-2xl text-center" style="transform:translate(-50%,-50%);">
-        <div id="itemPickupEmoji" class="text-5xl">🚀</div>
-        <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
-        <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
-      </div>
 
       <!-- Live Race Track Canvas -->
       <div class="card-surface rounded-2xl p-3 space-y-1.5 shrink-0">
@@ -1950,6 +1949,13 @@
       <div id="countdownNumber" class="text-8xl font-black font-mono text-lime-400 drop-shadow-[0_0_30px_rgba(163,230,53,0.6)]">3</div>
       <div id="countdownSub" class="text-sm text-slate-300">레이스 출발 준비!</div>
     </div>
+
+    <!-- 아이템 획득·피격 팝업 (지도 모드에서도 보이도록 상세 카드 영역 밖에 둠) -->
+    <div id="itemPickupPop" class="hidden fixed left-1/2 top-[38%] z-[70] pointer-events-none px-6 py-4 rounded-3xl bg-slate-950/95 border-2 border-amber-400/70 shadow-2xl text-center" style="transform:translate(-50%,-50%);">
+        <div id="itemPickupEmoji" class="text-5xl">🚀</div>
+        <div id="itemPickupTitle" class="text-base font-black text-amber-300 mt-1">부스터 획득!</div>
+        <div id="itemPickupDesc" class="text-xs text-slate-300 mt-0.5">8초간 이동거리 1.5배</div>
+      </div>
 
     <!-- OLED Power-Saving Anti-Touch Lock Overlay -->
     <div id="oledLockOverlay" class="hidden fixed inset-0 z-[80] bg-black flex flex-col items-center justify-between py-12 px-6 select-none touch-none">
@@ -2270,7 +2276,7 @@
           <span class="w-7 h-7 rounded-xl bg-emerald-400/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">2</span>
           <div>
             <div class="text-xs sm:text-sm font-bold text-white">걷고 뛰며 일시정지 · 완료하기</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">거리·시간·속도가 크게 표시돼요. 신호등에선 <strong class="text-slate-200">⏸ 정지</strong>, 운동이 끝나면 <strong class="text-slate-200">✅ 완료</strong>를 누르세요.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">거리·시간·속도가 크게 표시돼요. 신호등에선 <strong class="text-slate-200">⏸ 정지</strong>, 운동이 끝나면 <strong class="text-slate-200">✓ 완료</strong>를 누르세요.</p>
           </div>
         </div>
         <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-950/80 border border-slate-800">
@@ -2339,23 +2345,45 @@
        APPLICATION JAVASCRIPT (Firebase v11.6.1 + GPS + Ghost + Canvas)
        ===================================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // Firebase는 동적으로 불러옴: CDN이 막혀도 앱 전체가 멈추지 않고 오프라인 모드로 동작
+    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
+    let getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where;
+    async function loadFirebaseModules() {
+      const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(base + 'firebase-app.js'),
+        import(base + 'firebase-auth.js'),
+        import(base + 'firebase-firestore.js'),
+      ]);
+      ({ initializeApp } = appMod);
+      ({ getAuth, signInAnonymously, signInWithCustomToken } = authMod);
+      ({ getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where } = fsMod);
+    }
 
     // =========================================================================
     // 1. CONSTANTS & CONFIGURATION
     // =========================================================================
     // =========================================================================
-    // 관리자 전용 실내 테스트 잠금 설정 (배포 전 원하는 값으로 변경하세요)
-    // - 비밀 주소 예: https://내사이트.com/?dev=funrun2026
-    // - 로고 5번 연속 터치 후 입력할 PIN 번호: '2026'
+    // 관리자 전용 실내 테스트 잠금 설정
+    // - 비밀값을 소스에 그대로 두지 않고 SHA-256 해시만 저장합니다.
+    // - 새 값으로 바꾸려면 브라우저 콘솔에서 아래를 실행해 나온 값을 붙여넣으세요:
+    //   crypto.subtle.digest('SHA-256', new TextEncoder().encode('새비밀값'))
+    //     .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
+    // - ⚠️ 4자리 숫자 PIN은 해시여도 금방 알아낼 수 있으니 8자 이상 영문+숫자를 권장합니다.
+    // - ⚠️ 이 잠금은 '화면'만 숨깁니다. 실제 권한(추천 코스 배포·남의 방 삭제)은
+    //   함께 제공된 firestore.rules(admins 컬렉션)로 서버에서 막아야 합니다.
     // =========================================================================
-    const DEV_SECRET_PARAM = 'funrun2026';
-    const DEV_PIN = '2026';
+    const DEV_SECRET_PARAM_HASH = '0a67ecfc860e6befb5e560e875b593d7e3dc5f9f4d68c939b2a87fc6f8620068'; // 현재 값: 기존 비밀 주소와 동일 (바꾸는 것을 권장)
+    const DEV_PIN_HASH = '158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab'; // 현재 값: 기존 PIN과 동일 (바꾸는 것을 권장)
+
+    async function sha256Hex(text) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+        return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        return '';
+      }
+    }
 
     const DISTANCES = [
       { id: 500, label: '500m', sub: '테스트' },
@@ -2805,11 +2833,12 @@
         if (rawDex) {
           const parsedDex = JSON.parse(rawDex);
           if (parsedDex && typeof parsedDex === 'object') state.itemCollection = parsedDex;
+        }
+        // 펫은 도감 데이터와 별개로 불러옴 (예전엔 도감이 있을 때만 불러오는 버그가 있었음)
         const parsedPets = JSON.parse(localStorage.getItem(PETS_STORAGE_KEY) || '[]');
         if (Array.isArray(parsedPets)) {
-          state.unlockedPets = parsedPets;
-          if (parsedPets.length && !state.activePetId) state.activePetId = parsedPets[parsedPets.length - 1];
-        }
+          state.unlockedPets = parsedPets.filter((id) => PET_CATALOG.some((p) => p.id === id));
+          if (state.unlockedPets.length && !state.activePetId) state.activePetId = state.unlockedPets[state.unlockedPets.length - 1];
         }
       } catch (_) {}
     }
@@ -2980,6 +3009,7 @@
       }
 
       try {
+        await loadFirebaseModules();
         const app = initializeApp(firebaseConfig);
         state.db = getFirestore(app);
         state.auth = getAuth(app);
@@ -3090,7 +3120,7 @@
           const list = [];
           snapshot.forEach((docSnap) => {
             const d = docSnap.data();
-            if (d && d.distance && d.finishTimeSec) {
+            if (d && typeof d.distance === 'number' && d.distance > 0 && typeof d.finishTimeSec === 'number' && d.finishTimeSec > 0) {
               list.push({ id: docSnap.id, ...d });
             }
           });
@@ -3160,7 +3190,9 @@
         showToast(`⭐ [${payload.name}] 코스가 모든 사용자에게 배포되었습니다!`, 'success');
       } catch (err) {
         console.error('Publish official course error:', err);
-        showToast('추천 코스 배포 중 오류가 발생했습니다.', 'error');
+        showToast(err && err.code === 'permission-denied'
+          ? '서버에 관리자로 등록된 계정만 추천 코스를 배포할 수 있어요 (admins 컬렉션 확인).'
+          : '추천 코스 배포 중 오류가 발생했습니다.', 'error');
       }
     }
 
@@ -3195,7 +3227,8 @@
           snapshot.forEach((docSnap) => {
             const data = docSnap.data();
             // Keep rooms created/updated within last 2 hours
-            if (data && (now - (data.createdAt || 0) < 2 * 60 * 60 * 1000)) {
+            // 2시간 지난 방은 목록에서 숨기되, 내가 들어가 있는 방은 유지 (강제 퇴장 방지)
+            if (data && (docSnap.id === state.currentRoomId || now - (data.createdAt || 0) < 2 * 60 * 60 * 1000)) {
               list.push({ id: docSnap.id, ...data });
             }
           });
@@ -3236,8 +3269,9 @@
       if (!state.firebaseReady || !state.user) return;
 
       const partCol = collection(state.db, 'artifacts', appId, 'public', 'data', 'room_participants');
+      // 내 방 참가자만 구독 (전체 컬렉션 구독은 사용자 수만큼 읽기 비용이 늘어남)
       state.unsubRoomParticipants = onSnapshot(
-        partCol,
+        query(partCol, where('roomId', '==', roomId)),
         (snapshot) => {
           const participants = [];
           snapshot.forEach((docSnap) => {
@@ -3349,9 +3383,14 @@
         showToast('실시간 방 기능은 클라우드 연결 환경에서 사용할 수 있습니다.', 'warn');
         return;
       }
-      const code = generateRoomCode();
       try {
-        const roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        // 이미 있는 방 코드와 겹치면 남의 방을 덮어쓰지 않도록 새 코드로 다시 뽑음
+        let code = generateRoomCode();
+        let roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        for (let i = 0; i < 5 && (await getDoc(roomRef)).exists(); i++) {
+          code = generateRoomCode();
+          roomRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        }
         await setDoc(roomRef, {
           code,
           hostId: state.userId,
@@ -3502,7 +3541,7 @@
         showToast(`방(${roomCode})을 중단하고 삭제했습니다.`, 'success');
       } catch (e) {
         console.error('Delete room failed:', e);
-        showToast('방 삭제 중 오류가 발생했습니다.', 'error');
+        showToast(e && e.code === 'permission-denied' ? '방장(또는 관리자)만 방을 삭제할 수 있어요.' : '방 삭제 중 오류가 발생했습니다.', 'error');
       }
     }
 
@@ -3698,7 +3737,7 @@
 
           // 지도용 경로 기록: 운동 중(일시정지 제외), 직전 기록 지점에서 5m 이상 이동했을 때만 저장
           let addedRoutePoint = false;
-          if (r.active && !r.finished && !r.paused) {
+          if (r.running && !r.finished && !r.paused) {
             const last = r.route[r.route.length - 1];
             if (!last || haversineMeters(last.lat, last.lng, latitude, longitude) >= 5) {
               r.route.push({ lat: Number(latitude.toFixed(6)), lng: Number(longitude.toFixed(6)) });
@@ -3734,7 +3773,7 @@
           }
 
           // Valid movement
-          if (r.active && !r.finished && !r.paused) {
+          if (r.running && !r.finished && !r.paused) {
             r.playerDist += stepDist * getBoostMult(performance.now());
           }
           const rawSpeed = (speed !== null && speed >= 0 && speed <= 8.5) ? speed : calcSpeed;
@@ -3743,10 +3782,25 @@
           r.gpsPrevPos = { lat: latitude, lon: longitude, ts };
         },
         (err) => {
-          console.warn('GPS watch error:', err);
-          showToast('GPS 권한이 거부되었거나 신호가 약해 실내 테스트 모드로 전환합니다.', 'warn');
-          stopGpsTracking();
-          switchInputMode('sim', true);
+          console.warn('GPS watch error:', err && err.code, err && err.message);
+          if (err && err.code === 1) {
+            // 권한 거부만 복구 불가 → 실내 모드로 전환
+            showToast('위치 권한이 거부되어 실내 테스트 모드로 전환합니다. 브라우저 설정에서 위치를 허용해 주세요.', 'warn');
+            stopGpsTracking();
+            switchInputMode('sim', true);
+            return;
+          }
+          // 신호 약함·시간 초과는 일시적 → 추적을 유지하고 표시만 바꿈 (터널·고가 밑에서 기록이 끊기지 않게)
+          const badge = document.getElementById('hudGpsBadge');
+          if (badge) {
+            badge.textContent = 'GPS 약함';
+            badge.className = 'px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-mono text-rose-300';
+          }
+          const nowMs = Date.now();
+          if (!r.lastGpsWarnMs || nowMs - r.lastGpsWarnMs > 30000) {
+            r.lastGpsWarnMs = nowMs;
+            showToast('GPS 신호가 약해요. 신호가 잡히면 자동으로 이어서 기록합니다.', 'warn');
+          }
         },
         { enableHighAccuracy: true, maximumAge: 1000, timeout: 12000 }
       );
@@ -4278,7 +4332,7 @@
 
     function togglePauseWorkout() {
       const r = state.race;
-      if (!r.active || r.finished || !isSoloRace()) return;
+      if (!r.active || !r.running || r.finished || !isSoloRace()) return;
       const pauseBtn = document.getElementById('hudPauseBtn');
       const banner = document.getElementById('hudPausedBanner');
       if (!r.paused) {
@@ -4304,7 +4358,7 @@
 
     function finishPersonalWorkoutEarly() {
       const r = state.race;
-      if (!r.active || r.finished || !isSoloRace()) return;
+      if (!r.active || !r.running || r.finished || !isSoloRace()) return;
       if (r.paused) {
         r.totalPausedMs += (performance.now() - r.pausedAtMs);
         r.paused = false;
@@ -4315,6 +4369,16 @@
     }
 
     function startSynchronizedRoomRace(roomData) {
+      // 다시하기 때 지난 레이스의 '완주' 상태가 남지 않도록 참가자 각자가 자기 기록을 초기화
+      if (state.firebaseReady && state.user && state.currentRoomId) {
+        const partRef = doc(state.db, 'artifacts', appId, 'public', 'data', 'room_participants', `${state.currentRoomId}_${state.userId}`);
+        updateDoc(partRef, { distance: 0, paceSec: 0, finished: false, finishTimeSec: null, updatedAt: Date.now() }).catch(() => {});
+      }
+      Object.keys(state.race.rivalsDisplay).forEach((k) => {
+        state.race.rivalsDisplay[k].displayDist = 0;
+        state.race.rivalsDisplay[k].targetDist = 0;
+        state.race.rivalsDisplay[k].finished = false;
+      });
       prepareRaceSession({
         mode: 'room',
         targetDist: roomData.distance || 1000,
@@ -4338,6 +4402,7 @@
       cleanupRaceRuntime();
 
       r.active = true;
+      r.running = false; // 카운트다운이 끝나 실제로 출발한 뒤에만 true
       r.mode = mode;
       r.goalType = goalType;
       r.targetDist = targetDist;
@@ -4366,6 +4431,7 @@
       r.simUsesGhostRoute = false;
       r.simToken = (r.simToken || 0) + 1;
       setupRaceItems();
+      stopHomeMapWatch();
 
       // Show Race HUD
       document.getElementById('mainHeader').classList.add('hidden');
@@ -4501,8 +4567,12 @@
 
     function beginActiveRaceLoop() {
       const r = state.race;
+      if (!r.active || r.finished) return;
       r.startTimeMs = performance.now();
       r.lastFrameMs = r.startTimeMs;
+      r.running = true;
+      r.gpsPrevPos = null; // 카운트다운 중 위치에서 이어 계산하지 않도록 기준점 초기화
+      if (r.paused) { r.pausedAtMs = r.startTimeMs; return; } // 카운트다운 중 일시정지한 경우
       r.rafId = requestAnimationFrame(raceFrameLoop);
     }
 
@@ -4845,6 +4915,7 @@
 
       r.finished = true;
       r.active = false;
+      r.running = false;
       r.paused = false;
       r.finishTimeSec = Math.max(1, r.elapsedSec);
       r.finalGapMeters = finalGapMeters;
@@ -4895,6 +4966,7 @@
         finalGapMeters,
         won,
         ghost: isPersonal ? null : r.ghost,
+        personalGhost: isPersonal ? r.ghost : null,
         ghostFinishSec: isPersonal ? null : ghostFinishSec,
         courseRoute: (isPersonal && r.ghost && isValidRoute(r.ghost.route)) ? r.ghost.route : null,
         courseName: (isPersonal && r.ghost && r.ghost.courseName) ? r.ghost.courseName : null,
@@ -4913,7 +4985,11 @@
       const savedRouteForLog = state.lastRaceResult.route.length >= 2
         ? state.lastRaceResult.route
         : (state.lastRaceResult.courseRoute || (r.simRoute ? downsampleRoute(r.simRoute, 120) : []));
-      recordWorkoutLog({
+      // 실내 시뮬레이터·예시 체험 기록은 실제 운동 통계(주간 거리·PB·캘린더)에 섞이지 않도록 저장하지 않음
+      const shouldLog = state.lastRaceResult.source !== 'SIM';
+      state.lastRaceResult.logSaved = shouldLog;
+      if (!shouldLog) state.lastSavedLogId = null;
+      if (shouldLog) recordWorkoutLog({
         workoutType: state.lastRaceResult.workoutType,
         distance: Math.round(actualDist),
         finishTimeSec: Number(r.finishTimeSec.toFixed(1)),
@@ -4946,6 +5022,7 @@
       if (r.countdownTimerId) clearTimeout(r.countdownTimerId);
       r.rafId = null;
       r.countdownTimerId = null;
+      r.running = false;
       stopGpsTracking();
       destroyLiveMap();
       releaseWakeLock();
@@ -4973,6 +5050,7 @@
       document.getElementById('bottomNav').classList.remove('hidden');
       document.body.classList.toggle('map-home-active', state.activeTab === 'ghost');
       if (state.activeTab === 'ghost') setTimeout(() => { if (typeof resizeHomeMap === 'function') resizeHomeMap(); }, 120);
+      if (homeMapState.map) startHomeMapWatch();
     }
 
     // =========================================================================
@@ -5267,7 +5345,7 @@
       // Personal workout summary bar
       const wSum = document.getElementById('resWorkoutSummary');
       if (isPersonal) {
-        wSum.innerHTML = `<span>🔥 ${res.kcal || 0} kcal · 👟 ${(res.steps || 0).toLocaleString()}보 · ${(res.avgSpeedKmh || 0).toFixed(1)} km/h</span><span class="text-slate-300">✅ 운동 일지 저장됨</span>`;
+        wSum.innerHTML = `<span>🔥 ${res.kcal || 0} kcal · 👟 ${(res.steps || 0).toLocaleString()}보 · ${(res.avgSpeedKmh || 0).toFixed(1)} km/h</span><span class="text-slate-300">${res.logSaved ? '✅ 운동 일지 저장됨' : '🧪 실내 테스트 · 일지 미저장'}</span>`;
         wSum.classList.remove('hidden');
       } else {
         wSum.classList.add('hidden');
@@ -5275,9 +5353,10 @@
 
       // Reset save button
       const saveBtn = document.getElementById('saveGhostRecordBtn');
-      if (res.walk || res.targetDist === 0) {
+      const blockReason = getRankingBlockReason(res);
+      if (blockReason) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<span>✅</span> 내 운동 기록에 자동 저장되었습니다';
+        saveBtn.innerHTML = `<span>${blockReason.icon}</span> ${blockReason.text}`;
         saveBtn.className = 'w-full py-3.5 rounded-2xl bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 font-black text-sm flex items-center justify-center gap-2';
       } else {
         saveBtn.disabled = false;
@@ -5290,6 +5369,21 @@
 
       // Draw chart or map (current view) after modal becomes visible
       requestAnimationFrame(() => setResultViewMode(state.chartMode));
+    }
+
+    // 공개 랭킹에 올릴 수 없는 기록이면 이유를 돌려줌 (없으면 null)
+    function getRankingBlockReason(res) {
+      if (!res) return { icon: '⛔', text: '저장할 기록이 없습니다' };
+      if (res.source === 'SIM') {
+        return { icon: '🧪', text: '실내 테스트 기록은 랭킹에 등록되지 않아요' };
+      }
+      if (res.walk || res.goalType === 'time' || !res.targetDist) {
+        return { icon: '✅', text: res.logSaved ? '내 운동 기록에 자동 저장되었습니다' : '랭킹은 거리 목표 완주 기록만 등록돼요' };
+      }
+      if ((res.actualDist || 0) < res.targetDist) {
+        return { icon: '🏁', text: `목표 ${formatDistanceLabel(res.targetDist)}를 완주해야 랭킹에 등록할 수 있어요` };
+      }
+      return null;
     }
 
     function getDailyAiFeedback(res, cond) {
@@ -5668,7 +5762,7 @@
         r.lastHeading = gpsHeading;
       }
       updatePlayerHeadingArrow();
-      if (!state.itemsEnabled) return;
+      if (!state.itemsEnabled || !r.running || r.paused) return; // 카운트다운·일시정지 중에는 아이템 획득 안 함
       const magnetOn = performance.now() < r.magnetUntilMs;
       r.items.forEach((it) => {
         if (it.collected || it.expired || it.lat == null) return;
@@ -7243,7 +7337,8 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function renderAllLobbyViews() {
@@ -7709,7 +7804,8 @@
         const bx = 64, by = 820, bw = W - 128, bh = 450;
         ctx.fillStyle = 'rgba(238, 241, 236, 0.94)';
         ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 42);
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, 42);
+        else ctx.rect(bx, by, bw, bh); // iOS 16 미만 Safari 대비
         ctx.fill();
 
         // Safety pin holes
@@ -8094,7 +8190,7 @@
               <span class="w-6 text-center font-mono text-xs font-black ${idx === 0 ? 'text-amber-400' : 'text-slate-400'}">#${idx + 1}</span>
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(g.runnerName || '익명러너')}</div>
-                <div class="text-[11px] font-mono text-slate-400">${formatPace(g.avgPaceSec)}/km · <span class="text-cyan-400">${g.source || 'GPS'}</span></div>
+                <div class="text-[11px] font-mono text-slate-400">${formatPace(g.avgPaceSec)}/km · <span class="text-cyan-400">${escapeHtml(g.source || 'GPS')}</span>${g.itemsUsed ? ' · 🎁아이템' : ''}</div>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -8317,7 +8413,8 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-sm font-bold text-white truncate">${escapeHtml(g.runnerName || '익명러너')}</span>
                 <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-cyan-300">${formatDistanceLabel(g.distance)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-slate-400">${g.source || 'GPS'}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[9px] font-mono text-slate-400">${escapeHtml(g.source || 'GPS')}</span>
+                ${g.itemsUsed ? '<span title="아이템(부스터 등)을 사용한 기록" class="px-1.5 py-0.5 rounded bg-amber-400/15 text-[9px] font-bold text-amber-300">🎁</span>' : ''}
               </div>
               <div class="text-xs font-mono text-slate-400 mt-0.5">
                 완주 <strong class="text-white">${formatTimeMMSS(g.finishTimeSec)}</strong> · 평균 <strong class="text-lime-400">${formatPace(g.avgPaceSec)}</strong>/km
@@ -8334,8 +8431,8 @@
         btn.addEventListener('click', () => {
           const targetGhost = list.find((g) => g.id === btn.dataset.challengeid);
           if (!targetGhost) return;
-          state.runMode = 'ghost';
-          state.soloMode = false;
+          state.selectedDistance = targetGhost.distance;
+          setRunMode('ghost'); // 드롭다운·버튼 표시도 함께 고스트 대결로 맞춤
           state.selectedDistance = targetGhost.distance;
           state.selectedGhost = {
             type: 'saved',
@@ -8447,7 +8544,7 @@
       document.getElementById('oledToggleBtn').addEventListener('click', () => {
         state.oledMode = !state.oledMode;
         document.body.classList.toggle('oled-mode', state.oledMode);
-        showToast(state.oledMode ? 'OLED 리얼 블랙 모드 적용' : '다크 텔레메트리 모드 적용', 'info');
+        showToast(state.oledMode ? 'OLED 리얼 블랙 모드 적용' : '기본(밝은) 화면으로 돌아왔어요', 'info');
       });
 
       // Dev / Admin Mode Helpers (실내 테스트 나만 열기)
@@ -8479,13 +8576,19 @@
 
       // 비밀 URL (?dev=funrun2026) 또는 세션 상태 확인
       try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('dev') === DEV_SECRET_PARAM || sessionStorage.getItem('funrun_dev_mode') === '1') {
-          state.devMode = true;
-          sessionStorage.setItem('funrun_dev_mode', '1');
-        }
+        if (sessionStorage.getItem('funrun_dev_mode') === '1') state.devMode = true;
       } catch (_) {}
       applyDevModeUI();
+      (async () => {
+        try {
+          const devParam = new URLSearchParams(window.location.search).get('dev');
+          if (devParam && !state.devMode && (await sha256Hex(devParam)) === DEV_SECRET_PARAM_HASH) {
+            state.devMode = true;
+            sessionStorage.setItem('funrun_dev_mode', '1');
+            applyDevModeUI();
+          }
+        } catch (_) {}
+      })();
 
       // 로고 5번 연속 터치 → PIN 입력 모달
       let logoTapCount = 0;
@@ -8508,9 +8611,9 @@
       });
 
       const closeDevPin = () => document.getElementById('devPinModal').classList.add('hidden');
-      const submitDevPin = () => {
+      const submitDevPin = async () => {
         const val = document.getElementById('devPinInput').value.trim();
-        if (val === DEV_PIN) {
+        if (val && (await sha256Hex(val)) === DEV_PIN_HASH) {
           closeDevPin();
           unlockDevMode(true);
         } else {
@@ -8550,6 +8653,7 @@
       document.getElementById('extraOptionsToggleBtn').addEventListener('click', () => {
         state.extraOptionsOpen = !state.extraOptionsOpen;
         document.getElementById('extraOptionsPanel').classList.toggle('hidden', !state.extraOptionsOpen);
+        document.getElementById('extraOptionsCard').classList.toggle('hidden', !state.extraOptionsOpen);
         document.getElementById('extraOptionsChevron').style.transform = state.extraOptionsOpen ? 'rotate(180deg)' : '';
       });
       document.getElementById('lobbyCourseQuickClearBtn').addEventListener('click', () => {
@@ -8991,7 +9095,7 @@
 
       document.getElementById('saveGhostRecordBtn').addEventListener('click', async () => {
         const res = state.lastRaceResult;
-        if (!res || state.race.savedToCloud) return;
+        if (!res || state.race.savedToCloud || getRankingBlockReason(res)) return;
         const btn = document.getElementById('saveGhostRecordBtn');
         btn.disabled = true;
         btn.textContent = '저장 중...';
@@ -9024,7 +9128,7 @@
         if (res && res.mode === 'ghost') {
           const basePersonal = res.walk ? WALK_GHOST : SOLO_GHOST;
           const nextGhost = (res.walk || res.solo)
-            ? (res.courseRoute ? { ...basePersonal, route: res.courseRoute, courseName: res.courseName, distance: res.actualDist } : basePersonal)
+            ? (res.personalGhost || basePersonal) // 꼬리잡기·GPX 코스 설정을 그대로 유지
             : res.ghost;
           startGhostRace(nextGhost, res.targetDist, res.goalType || 'dist', res.targetTimeSec || 0);
         } else {
@@ -9272,18 +9376,27 @@
           () => {},
           { enableHighAccuracy: true, timeout: 7000, maximumAge: 10000 }
         );
-        if (homeMapState.watchId == null) {
-          homeMapState.watchId = navigator.geolocation.watchPosition(
-            (p) => {
-              if (!state.race.active) {
-                updateHomeMapUserPosition(p.coords.latitude, p.coords.longitude, false);
-              }
-            },
-            () => {},
-            { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-          );
-        }
+        startHomeMapWatch();
       }
+    }
+
+    // 홈 지도용 위치 추적: 운동 중에는 레이스 GPS와 중복되지 않게 끄고, 로비로 돌아오면 다시 켬
+    function startHomeMapWatch() {
+      if (!navigator.geolocation || homeMapState.watchId != null || state.race.active) return;
+      homeMapState.watchId = navigator.geolocation.watchPosition(
+        (p) => {
+          if (!state.race.active) updateHomeMapUserPosition(p.coords.latitude, p.coords.longitude, false);
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+      );
+    }
+
+    function stopHomeMapWatch() {
+      if (homeMapState.watchId != null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(homeMapState.watchId);
+      }
+      homeMapState.watchId = null;
     }
 
     // =========================================================================
