@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fun-run-pwa-v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const CACHE_NAME = 'fun-run-pwa-v3';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,7 +21,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // 외부 지도·Firebase·OSRM API는 캐시하지 않고 실시간 네트워크 사용
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
