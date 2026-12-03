@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fun-run-pwa-v6';
+const CACHE_NAME = 'fun-run-pwa-v7';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

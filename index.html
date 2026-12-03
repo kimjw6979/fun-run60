@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <title>펀-런 · 뛸래? 말래?!!</title>
+  <title>펀-런 · 뛸래? 말래?!!!!</title>
   <!-- Fonts: Pretendard / Noto Sans KR & Barlow Condensed for Telemetry -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -966,7 +966,7 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-extrabold tracking-tight">뛸래? 말래?!!</span></h1>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">펀-런 <span class="text-lime-400 text-xs font-extrabold tracking-tight">뛸래? 말래?!!!!</span></h1>
           </div>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
             <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -9474,24 +9474,46 @@
     };
 
     // =========================================================================
-    // 16. SMART BACK-BUTTON GUARD (Modal Close / Race Abort Popup / Double-Back Exit)
+    // 16. SMART BACK-BUTTON GUARD (Chromium/Android PWA User-Activation Safe)
     // =========================================================================
     function initBackButtonGuard() {
       let lastBackPressMs = 0;
       let allowRealExit = false;
+      let guardArmedWithGesture = false;
+      const baseUrl = location.pathname + location.search;
 
-      const pushGuard = () => {
-        try { history.pushState({ funrunGuard: true }, '', location.href); } catch (_) {}
+      // 안드로이드 크롬·삼성인터넷 PWA는 '사용자 터치 이후'에 pushState된 히스토리만
+      // 뒤로가기(popstate)에서 건너뛰지 않고 정상 전달함 (History Manipulation Intervention 대응)
+      const armGuardOnUserGesture = () => {
+        if (guardArmedWithGesture || allowRealExit) return;
+        guardArmedWithGesture = true;
+        try {
+          if (!history.state || !history.state.funrunGuard) {
+            history.pushState({ funrunGuard: true, ts: Date.now() }, '', baseUrl + '#app');
+          }
+        } catch (_) {}
       };
-      pushGuard();
+
+      // 어떤 화면을 터치하든(시작·탭·지도·팝업 버튼 등) 즉시 사용자 제스처 기반 가드 재장전
+      ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+        window.addEventListener(evt, armGuardOnUserGesture, { capture: true, passive: true });
+      });
+
+      const rearmGuardAfterPop = () => {
+        guardArmedWithGesture = false;
+        try {
+          history.pushState({ funrunGuard: true, ts: Date.now() }, '', baseUrl + '#app');
+        } catch (_) {}
+      };
 
       window.addEventListener('popstate', () => {
         if (allowRealExit) return;
+        guardArmedWithGesture = false;
 
         // 0. OLED 오터치 잠금 중에는 뒤로가기 무시
         const oledLock = document.getElementById('oledLockOverlay');
         if (oledLock && !oledLock.classList.contains('hidden')) {
-          pushGuard();
+          rearmGuardAfterPop();
           return;
         }
 
@@ -9512,7 +9534,7 @@
             if (id === 'helpModal') {
               try { localStorage.setItem('funrun_seen_guide_v1', '1'); } catch (_) {}
             }
-            pushGuard();
+            rearmGuardAfterPop();
             return;
           }
         }
@@ -9521,7 +9543,7 @@
         const resModal = document.getElementById('resultsModal');
         if (resModal && !resModal.classList.contains('hidden')) {
           exitRaceToLobby();
-          pushGuard();
+          rearmGuardAfterPop();
           return;
         }
 
@@ -9529,25 +9551,25 @@
         if (state.race && state.race.active) {
           if (typeof liveMapExpanded !== 'undefined' && liveMapExpanded) {
             setLiveMapExpanded(false);
-            pushGuard();
+            rearmGuardAfterPop();
             return;
           }
           const hud = document.getElementById('raceHudView');
           if (hud && !hud.classList.contains('map-hud-mode')) {
             const toggleBtn = document.getElementById('hudMapModeToggleBtn');
             if (toggleBtn) toggleBtn.click();
-            pushGuard();
+            rearmGuardAfterPop();
             return;
           }
           document.getElementById('abortModal').classList.remove('hidden');
-          pushGuard();
+          rearmGuardAfterPop();
           return;
         }
 
         // 3. 다른 탭(함께 달리기 / 기록·랭킹)에서는 메인 지도 홈 탭으로 이동
         if (state.activeTab !== 'ghost') {
           switchMainTab('ghost');
-          pushGuard();
+          rearmGuardAfterPop();
           return;
         }
 
@@ -9560,7 +9582,7 @@
         }
         lastBackPressMs = now;
         showToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.", 'info');
-        pushGuard();
+        rearmGuardAfterPop();
       });
 
       // 운동 중 실수로 새로고침/탭 닫기 방지
