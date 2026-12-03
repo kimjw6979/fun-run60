@@ -9474,47 +9474,43 @@
     };
 
     // =========================================================================
-    // 16. SMART BACK-BUTTON GUARD (Chromium/Android PWA User-Activation Safe)
+    // 16. SMART BACK-BUTTON GUARD (True User-Activation click/touchend Safe)
     // =========================================================================
     function initBackButtonGuard() {
       let lastBackPressMs = 0;
-      let allowRealExit = false;
-      let exitWindowTimer = null;
-      let guardArmedWithGesture = false;
+      let guardStep = 0;
       const baseUrl = location.pathname + location.search;
 
-      // 안드로이드 크롬·삼성인터넷 PWA는 '사용자 터치 이후'에 pushState된 히스토리만
-      // 뒤로가기(popstate)에서 건너뛰지 않고 정상 전달함 (History Manipulation Intervention 대응)
-      const armGuardOnUserGesture = () => {
-        if (guardArmedWithGesture || allowRealExit) return;
-        guardArmedWithGesture = true;
+      // 중요: Chromium(크롬·삼성인터넷)은 pointerdown/touchstart가 아니라
+      // click / touchend 시점에만 userActivation.isActive === true가 됩니다.
+      // 반드시 실제 사용자 활성 상태에서만 pushState해야 뒤로가기 시 건너뛰지 않습니다.
+      const ensureGestureGuard = () => {
+        if (navigator.userActivation && !navigator.userActivation.isActive) return;
+        if (history.state && history.state.funrunGuard && history.state.gestureActivated) return;
+        guardStep += 1;
         try {
-          if (!history.state || !history.state.funrunGuard) {
-            history.pushState({ funrunGuard: true, ts: Date.now() }, '', baseUrl + '#app');
-          }
+          history.pushState({ funrunGuard: true, gestureActivated: true, step: guardStep }, '', `${baseUrl}#s${guardStep}`);
         } catch (_) {}
       };
 
-      // 어떤 화면을 터치하든(시작·탭·지도·팝업 버튼 등) 즉시 사용자 제스처 기반 가드 재장전
-      ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
-        window.addEventListener(evt, armGuardOnUserGesture, { capture: true, passive: true });
+      ['click', 'touchend', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, ensureGestureGuard, { capture: true, passive: true });
       });
 
-      const rearmGuardAfterPop = () => {
-        guardArmedWithGesture = false;
+      // popstate 직후에는 userActivation이 없으므로 임시 가드만 두고,
+      // 사용자가 다음 터치(예: 계속 달리기·닫기·지도)를 하면 ensureGestureGuard가 진짜 가드로 교체함
+      const pushSoftGuard = () => {
+        guardStep += 1;
         try {
-          history.pushState({ funrunGuard: true, ts: Date.now() }, '', baseUrl + '#app');
+          history.pushState({ funrunGuard: true, gestureActivated: false, step: guardStep }, '', `${baseUrl}#s${guardStep}`);
         } catch (_) {}
       };
 
       window.addEventListener('popstate', () => {
-        if (allowRealExit) return;
-        guardArmedWithGesture = false;
-
         // 0. OLED 오터치 잠금 중에는 뒤로가기 무시
         const oledLock = document.getElementById('oledLockOverlay');
         if (oledLock && !oledLock.classList.contains('hidden')) {
-          rearmGuardAfterPop();
+          pushSoftGuard();
           return;
         }
 
@@ -9535,7 +9531,7 @@
             if (id === 'helpModal') {
               try { localStorage.setItem('funrun_seen_guide_v1', '1'); } catch (_) {}
             }
-            rearmGuardAfterPop();
+            pushSoftGuard();
             return;
           }
         }
@@ -9544,47 +9540,43 @@
         const resModal = document.getElementById('resultsModal');
         if (resModal && !resModal.classList.contains('hidden')) {
           exitRaceToLobby();
-          rearmGuardAfterPop();
+          pushSoftGuard();
           return;
         }
 
-        // 2. 운동·레이스 진행 중이면 (어느 화면이든) 바로 중단 확인 팝업(#abortModal) 표시
-        //    - 크게 펼친 지도는 '열린 창'으로 보고 먼저 접기만 함
-        //    - 팝업이 뜬 상태에서 한 번 더 뒤로 → 1번 규칙으로 팝업만 닫히고 운동은 계속됨
+        // 2. 운동·레이스 진행 중이면 중단 확인 팝업(#abortModal) 표시
         if (state.race && state.race.active) {
           if (typeof liveMapExpanded !== 'undefined' && liveMapExpanded) {
             setLiveMapExpanded(false);
-            rearmGuardAfterPop();
+            pushSoftGuard();
+            return;
+          }
+          const hud = document.getElementById('raceHudView');
+          if (hud && !hud.classList.contains('map-hud-mode')) {
+            const toggleBtn = document.getElementById('hudMapModeToggleBtn');
+            if (toggleBtn) toggleBtn.click();
+            pushSoftGuard();
             return;
           }
           document.getElementById('abortModal').classList.remove('hidden');
-          rearmGuardAfterPop();
+          pushSoftGuard();
           return;
         }
 
         // 3. 다른 탭(함께 달리기 / 기록·랭킹)에서는 메인 지도 홈 탭으로 이동
         if (state.activeTab !== 'ghost') {
           switchMainTab('ghost');
-          rearmGuardAfterPop();
+          pushSoftGuard();
           return;
         }
 
-        // 4. 메인 홈 화면: 2초 이내 뒤로가기 두 번 누르면 종료
-        //    첫 번째: 토스트만 띄우고 가드를 '다시 걸지 않음' → 2초 안의 두 번째 뒤로가기는
-        //    막을 항목이 없으므로 브라우저가 그대로 앱을 닫음 (설치형 PWA에서 history.back()은
-        //    첫 화면에서 아무 동작도 안 해 세 번 눌러야 닫히던 문제 해결)
+        // 4. 메인 홈 화면: 첫 뒤로가기는 토스트 안내만 띄우고 히스토리를 더 밀지 않음
+        // → 2초 안에 한 번 더 뒤로가기를 누르면 안드로이드 PWA가 자연스럽게 종료됨
         const now = Date.now();
-        // (예전처럼 history.back()을 부르지 않음: 첫 화면에서는 아무 동작도 안 하고
-        //  allowRealExit만 true로 남아 이후 운동 중 뒤로가기 보호까지 꺼지는 문제가 있었음)
         if (now - lastBackPressMs >= 2000) {
+          lastBackPressMs = now;
           showToast("'뒤로' 버튼을 한 번 더 누르면 종료됩니다.", 'info');
         }
-        lastBackPressMs = now;
-        clearTimeout(exitWindowTimer);
-        exitWindowTimer = setTimeout(() => {
-          // 2초가 지나면 다시 '한 번 더 누르면 종료' 상태로 돌아가도록 가드 재장전
-          if (!allowRealExit && !guardArmedWithGesture) rearmGuardAfterPop();
-        }, 2000);
       });
 
       // 운동 중 실수로 새로고침/탭 닫기 방지
