@@ -2104,8 +2104,10 @@
           </label>
           <button id="clearSharePhotoBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400">사진 해제</button>
         </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button data-sharebg="bib" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-700 text-white transition">배번호</button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-sharebg="map" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-700 text-white transition">🗺️ 지도</button>
+          <button data-sharebg="mapdark" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-400 transition">🌃 다크지도</button>
+          <button data-sharebg="bib" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-400 transition">배번호</button>
           <button data-sharebg="night" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-400 transition">나이트</button>
           <button data-sharebg="forest" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-400 transition">포레스트</button>
           <button data-sharebg="sunset" type="button" class="share-bg-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-slate-400 transition">선셋</button>
@@ -2636,7 +2638,7 @@
       shareCard: {
         data: null,
         img: null,
-        bg: 'bib',
+        bg: 'map',
         layout: 'bottom',
         showRoute: true,
         showExtra: true,
@@ -5492,8 +5494,8 @@
       pet_egg:     { emoji: '🐾', name: '펫 알',         desc: '지도에서 같이 뛰는 펫 해금!',      color: '#f59e0b', weight: 4,  tier: '펫' },
     };
     const FRUIT_POOL_KEYS = ['apple', 'orange', 'banana', 'strawberry', 'grape', 'peach', 'watermelon', 'cherry', 'pineapple', 'mango'];
-    const ITEM_PICKUP_RADIUS_M = 20;   // 기본 GPS 획득 반경
-    const MAGNET_RADIUS_M = 48;        // 자석 활성 시 획득 반경
+    const ITEM_PICKUP_RADIUS_M = 28;   // 기본 GPS 획득 반경 (차도 건너지 않고 인도에서 안전 수확)
+    const MAGNET_RADIUS_M = 58;        // 자석 활성 시 획득 반경
     const BOOST_MS = 8000, BOOST_MULT = 1.5, MAGNET_MS = 20000, FREEZE_MS = 6000, JUMP_M = 20;
     const COMEBACK_MS = 10000, COMEBACK_MULT = 1.8, FEVER_MS = 15000, MISSION_MS = 30000, MISSION_GOAL_M = 60;
     const WATERBOMB_MS = 5000, BANANA_SLIP_MS = 4000, ATTACK_FREEZE_MS = 5000;
@@ -5681,18 +5683,17 @@
     // - 이름 없는 길(보행자 전용 길·산책로일 가능성 높음)을 1.5배 우선
     // - 도로명이 있는 차도 위라면, 도로 중앙선 대신 내가 있는 쪽 인도(약 10m 옆)로 옮김
     // - 경로가 크게 돌아가는(직선 대비 2.2배 이상) 지점은 제외
-    const SIDEWALK_OFFSET_M = 10;
+    const SIDEWALK_OFFSET_M = 14;
 
-    // 도로 구간 a→b 위의 점 pt를, 사용자(me)가 있는 쪽으로 도로와 수직 방향 offsetM만큼 이동
+    // 도로 구간 a→b 위의 점 pt를, 사용자(me)가 서 있는 쪽 인도 방향으로 안전하게 이동
     function shiftToSidewalk(a, b, pt, me, offsetM) {
-      const kx = Math.cos(a.lat * Math.PI / 180);
-      const dx = (b.lng - a.lng) * kx, dy = b.lat - a.lat;          // 도로 방향
-      const ux = (me.lng - a.lng) * kx, uy = me.lat - a.lat;        // 도로 시작점 → 나
-      const cross = dx * uy - dy * ux;                              // >0 이면 나는 도로 왼쪽
       const roadBrg = bearingBetween(a, b);
-      const sideBrg = cross >= 0 ? roadBrg - 90 : roadBrg + 90;
-      const moved = offsetLatLng(pt.lat, pt.lng, sideBrg, offsetM);
-      return { lat: moved.lat, lng: moved.lng };
+      const leftPt = offsetLatLng(pt.lat, pt.lng, (roadBrg + 270) % 360, offsetM);
+      const rightPt = offsetLatLng(pt.lat, pt.lng, (roadBrg + 90) % 360, offsetM);
+      // 실제 두 후보 중 내 현재 위치(인도 쪽)에 더 가까운 쪽을 선택 → 반대편 차도로 넘어가지 않음
+      const dLeft = haversineMeters(me.lat, me.lng, leftPt.lat, leftPt.lng);
+      const dRight = haversineMeters(me.lat, me.lng, rightPt.lat, rightPt.lng);
+      return dLeft <= dRight ? leftPt : rightPt;
     }
 
     async function routeAheadPlacement(lat, lng, heading, avoid) {
@@ -5734,7 +5735,7 @@
       const cands = segs
         .map((sg) => {
           const a = Math.max(winA, sg.start), b = Math.min(winB, sg.start + sg.len);
-          return b > a ? { sg, a, b, w: (b - a) * (sg.named ? 1 : 1.5) } : null;
+          return b > a ? { sg, a, b, w: (b - a) * (sg.named ? 0.5 : 2.5) } : null;
         })
         .filter(Boolean);
       if (!cands.length) return null;
@@ -5773,8 +5774,8 @@
     function smoothHeading(prevDeg, nextDeg) {
       if (prevDeg == null) return nextDeg;
       const rad = (d) => d * Math.PI / 180;
-      const x = Math.cos(rad(prevDeg)) * 0.45 + Math.cos(rad(nextDeg)) * 0.55;
-      const y = Math.sin(rad(prevDeg)) * 0.45 + Math.sin(rad(nextDeg)) * 0.55;
+      const x = Math.cos(rad(prevDeg)) * 0.25 + Math.cos(rad(nextDeg)) * 0.75;
+      const y = Math.sin(rad(prevDeg)) * 0.25 + Math.sin(rad(nextDeg)) * 0.75;
       return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
 
@@ -5782,7 +5783,7 @@
     function checkGpsItemPickup(lat, lng, prev, gpsHeading = null) {
       const r = state.race;
       if (!r.active || r.finished) return;
-      if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 4) {
+      if (prev && haversineMeters(prev.lat, prev.lon, lat, lng) >= 2.5) {
         const moveBrg = bearingBetween({ lat: prev.lat, lng: prev.lon }, { lat, lng });
         r.lastHeading = smoothHeading(r.lastHeading, moveBrg);
       } else if (r.lastHeading == null && typeof gpsHeading === 'number' && isFinite(gpsHeading) && gpsHeading >= 0) {
@@ -6189,7 +6190,7 @@
       'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     ];
     // 사람이 달릴 수 있는 길 종류 (고속도로·자동차 전용도로·계단 제외)
-    const WALKABLE_HIGHWAYS = 'footway|path|pedestrian|living_street|residential|cycleway|track|unclassified|service|tertiary|secondary|tertiary_link|secondary_link';
+    const WALKABLE_HIGHWAYS = 'footway|path|pedestrian|living_street|residential|cycleway|track|unclassified|service';
 
     const walkNet = {
       graph: null,       // { nodes: Map<key,{key,lat,lng,adj:[]}>, list: [] }
@@ -6958,6 +6959,31 @@
         liveMap.playerMarker.setPosition(pos);
       }
 
+      // 내 주변 아이템 획득 반경 원 표시 (기본 28m 파랑 / 자석 활성 시 58m 핑크)
+      if (state.itemsEnabled && window.naver && window.naver.maps) {
+        const magnetOn = performance.now() < (state.race.magnetUntilMs || 0);
+        const radiusM = magnetOn ? MAGNET_RADIUS_M : ITEM_PICKUP_RADIUS_M;
+        const fillCol = magnetOn ? '#ec4899' : '#38bdf8';
+        const strokeCol = magnetOn ? '#db2777' : '#2563eb';
+        if (!liveMap.pickupCircle) {
+          liveMap.pickupCircle = new naver.maps.Circle({
+            map: liveMap.map,
+            center: pos,
+            radius: radiusM,
+            fillColor: fillCol,
+            fillOpacity: 0.13,
+            strokeColor: strokeCol,
+            strokeOpacity: 0.45,
+            strokeWeight: 1.5,
+            zIndex: 8
+          });
+        } else {
+          liveMap.pickupCircle.setCenter(pos);
+          liveMap.pickupCircle.setRadius(radiusM);
+          liveMap.pickupCircle.setOptions({ fillColor: fillCol, strokeColor: strokeCol });
+        }
+      }
+
       if (addedRoutePoint && liveMap.playerLine) {
         liveMap.playerLine.getPath().push(pos);
       }
@@ -7015,12 +7041,12 @@
       if (liveMap.guideLine) { try { liveMap.guideLine.setMap(null); } catch (_) {} liveMap.guideLine = null; }
       if (liveMapExpanded) setLiveMapExpanded(false);
       document.getElementById('itemGuideBadge').classList.add('hidden');
-      [liveMap.playerMarker, liveMap.petMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
+      [liveMap.playerMarker, liveMap.pickupCircle, liveMap.petMarker, liveMap.playerLine, liveMap.ghostLine, liveMap.ghostMarker, liveMap.courseLine].forEach((o) => {
         if (o) { try { o.setMap(null); } catch (_) {} }
       });
       if (liveMap.map) { try { liveMap.map.destroy(); } catch (_) {} }
       Object.assign(liveMap, {
-        map: null, playerMarker: null, petMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
+        map: null, playerMarker: null, pickupCircle: null, petMarker: null, playerLine: null, ghostLine: null, ghostMarker: null, courseLine: null,
         lastSimPush: null, lastSimUpdateMs: 0, headingDeg: null,
         ghostCum: null, ghostRoutePts: null, follow: true, lastGhostUpdateMs: 0
       });
@@ -7730,6 +7756,41 @@
       return out;
     }
 
+    const shareMapTileCache = new Map();
+    function latLngToWorldPx(lat, lng, z) {
+      const s = 256 * Math.pow(2, z);
+      const x = ((lng + 180) / 360) * s;
+      const sin = Math.sin((lat * Math.PI) / 180);
+      const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s;
+      return { x, y };
+    }
+
+    function computeShareMapProjection(route, W, H, layout) {
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+      route.forEach((p) => {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lng < minLng) minLng = p.lng;
+        if (p.lng > maxLng) maxLng = p.lng;
+      });
+      const boxW = W - 220;
+      const boxH = layout === 'center' ? 460 : 560;
+      let z = 17;
+      for (; z >= 12; z--) {
+        const pMin = latLngToWorldPx(maxLat, minLng, z);
+        const pMax = latLngToWorldPx(minLat, maxLng, z);
+        if ((pMax.x - pMin.x) <= boxW && (pMax.y - pMin.y) <= boxH) break;
+      }
+      const pMin = latLngToWorldPx(maxLat, minLng, z);
+      const pMax = latLngToWorldPx(minLat, maxLng, z);
+      const routeCx = (pMin.x + pMax.x) / 2;
+      const routeCy = (pMin.y + pMax.y) / 2;
+      // 경로를 카드 상단~중앙(42% 지점)에 배치해 하단 숫자와 겹치지 않게 함
+      const targetCx = W / 2;
+      const targetCy = layout === 'center' ? 440 : 470;
+      return { z, originX: routeCx - targetCx, originY: routeCy - targetCy };
+    }
+
     function renderShareCardCanvas() {
       const sc = state.shareCard;
       const d = sc.data;
@@ -7739,22 +7800,74 @@
       const W = 1080, H = 1350;
       ctx.clearRect(0, 0, W, H);
 
-      // 1. Background (User Photo or Preset Gradient)
+      const fullRoute = Array.isArray(d.route) && d.route.length >= 2
+        ? d.route
+        : (Array.isArray(d.courseRoute) && d.courseRoute.length >= 2 ? d.courseRoute : null);
+      const route = (fullRoute && sc.hideEnds) ? trimRouteEnds(fullRoute) : fullRoute;
+      const useMapBg = !sc.img && (sc.bg === 'map' || sc.bg === 'mapdark') && route && route.length >= 2;
+      let mapProj = null;
+
+      // 1. Background (User Photo, Real Street Map, or Preset Gradient)
       if (sc.img) {
         const iw = sc.img.naturalWidth || sc.img.width;
         const ih = sc.img.naturalHeight || sc.img.height;
         const scale = Math.max(W / iw, H / ih);
         const sw = iw * scale, sh = ih * scale;
         ctx.drawImage(sc.img, (W - sw) / 2, (H - sh) / 2, sw, sh);
-        // Subtle gradient scrim for crisp text legibility
         const grad = ctx.createLinearGradient(0, 0, 0, H);
         grad.addColorStop(0, 'rgba(10,18,15,0.35)');
         grad.addColorStop(0.45, 'rgba(10,18,15,0.18)');
         grad.addColorStop(1, 'rgba(10,18,15,0.78)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
+      } else if (useMapBg) {
+        const isDarkMap = sc.bg === 'mapdark';
+        ctx.fillStyle = isDarkMap ? '#0f172a' : '#e2e8f0';
+        ctx.fillRect(0, 0, W, H);
+        mapProj = computeShareMapProjection(route, W, H, sc.layout);
+        const { z, originX, originY } = mapProj;
+        const minTx = Math.floor(originX / 256);
+        const maxTx = Math.floor((originX + W) / 256);
+        const minTy = Math.floor(originY / 256);
+        const maxTy = Math.floor((originY + H) / 256);
+        const esriService = isDarkMap ? 'Canvas/World_Dark_Gray_Base' : 'World_Street_Map';
+        const maxTile = Math.pow(2, z);
+
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          for (let ty = minTy; ty <= maxTy; ty++) {
+            if (ty < 0 || ty >= maxTile) continue;
+            const normTx = ((tx % maxTile) + maxTile) % maxTile;
+            const tileUrl = `https://server.arcgisonline.com/ArcGIS/rest/services/${esriService}/MapServer/tile/${z}/${ty}/${normTx}`;
+            const dx = Math.round(tx * 256 - originX);
+            const dy = Math.round(ty * 256 - originY);
+            const cached = shareMapTileCache.get(tileUrl);
+            if (cached && cached.complete && cached.naturalWidth > 0) {
+              ctx.drawImage(cached, dx, dy, 256, 256);
+            } else if (!cached) {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => {
+                if (!document.getElementById('shareCardModal').classList.contains('hidden')) {
+                  renderShareCardCanvas();
+                }
+              };
+              img.src = tileUrl;
+              shareMapTileCache.set(tileUrl, img);
+            }
+          }
+        }
+        // 상단 헤더 & 하단 기록 가독성을 위한 부드러운 그라데이션 스크림
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, isDarkMap ? 'rgba(9,13,22,0.68)' : 'rgba(15,23,42,0.52)');
+        grad.addColorStop(0.18, 'rgba(15,23,42,0.04)');
+        grad.addColorStop(0.58, 'rgba(15,23,42,0.08)');
+        grad.addColorStop(1, 'rgba(15,23,42,0.88)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
       } else {
         const presets = {
+          map: ['#0f172a', '#1e3a8a'],
+          mapdark: ['#090d16', '#1e293b'],
           bib: ['#14231d', '#243c32'],
           night: ['#090d16', '#1e293b'],
           forest: ['#064e3b', '#0f766e'],
@@ -7774,48 +7887,64 @@
       const isWalk = d.workoutType === 'walk' || d.walk;
       const modeTitle = isWalk ? 'WALK MODE' : (d.workoutType === 'ghost' ? 'GHOST RACE' : 'SOLO RUN');
 
-      ctx.fillStyle = '#d4f53c';
+      ctx.fillStyle = '#38bdf8';
       ctx.font = 'italic 800 44px "Barlow Condensed", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText('FUN-RUN', 72, 112);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.font = '700 30px "Barlow Condensed", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(`${modeTitle}  ·  ${dateStr}`, W - 72, 110);
 
-      // 3. Route Polyline Overlay (GPS / Course Route)
-      const fullRoute = Array.isArray(d.route) && d.route.length >= 2
-        ? d.route
-        : (Array.isArray(d.courseRoute) && d.courseRoute.length >= 2 ? d.courseRoute : null);
-      const route = (fullRoute && sc.hideEnds) ? trimRouteEnds(fullRoute) : fullRoute;
-
+      // 3. Route Polyline Overlay (Exact Mercator alignment on Map BG, or Centered Fit on Solid/Photo BG)
       if (sc.showRoute && route) {
-        let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-        route.forEach((p) => {
-          if (p.lat < minLat) minLat = p.lat;
-          if (p.lat > maxLat) maxLat = p.lat;
-          if (p.lng < minLng) minLng = p.lng;
-          if (p.lng > maxLng) maxLng = p.lng;
-        });
-        const latSpan = Math.max(0.0004, maxLat - minLat);
-        const lngSpan = Math.max(0.0004, maxLng - minLng);
-        const boxX = 140, boxY = sc.layout === 'center' ? 190 : 210;
-        const boxW = W - 280, boxH = sc.layout === 'center' ? 420 : 500;
-        const scale = Math.min(boxW / lngSpan, boxH / latSpan);
-        const ox = boxX + (boxW - lngSpan * scale) / 2;
-        const oy = boxY + (boxH - latSpan * scale) / 2;
-
-        const mapPt = (p) => ({
-          x: ox + (p.lng - minLng) * scale,
-          y: oy + (maxLat - p.lat) * scale
-        });
+        let mapPt;
+        if (mapProj) {
+          mapPt = (p) => {
+            const wp = latLngToWorldPx(p.lat, p.lng, mapProj.z);
+            return { x: wp.x - mapProj.originX, y: wp.y - mapProj.originY };
+          };
+        } else {
+          let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+          route.forEach((p) => {
+            if (p.lat < minLat) minLat = p.lat;
+            if (p.lat > maxLat) maxLat = p.lat;
+            if (p.lng < minLng) minLng = p.lng;
+            if (p.lng > maxLng) maxLng = p.lng;
+          });
+          const latSpan = Math.max(0.0004, maxLat - minLat);
+          const lngSpan = Math.max(0.0004, maxLng - minLng);
+          const boxX = 140, boxY = sc.layout === 'center' ? 190 : 210;
+          const boxW = W - 280, boxH = sc.layout === 'center' ? 420 : 500;
+          const scale = Math.min(boxW / lngSpan, boxH / latSpan);
+          const ox = boxX + (boxW - lngSpan * scale) / 2;
+          const oy = boxY + (boxH - latSpan * scale) / 2;
+          mapPt = (p) => ({
+            x: ox + (p.lng - minLng) * scale,
+            y: oy + (maxLat - p.lat) * scale
+          });
+        }
 
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 18;
-        ctx.strokeStyle = isWalk ? '#34d399' : '#d4f53c';
-        ctx.lineWidth = 14;
+        ctx.shadowColor = 'rgba(15,23,42,0.55)';
+        ctx.shadowBlur = 16;
+        // 흰색 외곽선 먼저 그려 밝은 지도 위에서도 경로가 또렷하게 보이게 함
+        if (useMapBg) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 20;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          route.forEach((p, idx) => {
+            const mp = mapPt(p);
+            if (idx === 0) ctx.moveTo(mp.x, mp.y);
+            else ctx.lineTo(mp.x, mp.y);
+          });
+          ctx.stroke();
+        }
+        ctx.strokeStyle = isWalk ? '#10b981' : '#2563eb';
+        ctx.lineWidth = 13;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
@@ -7830,9 +7959,11 @@
         const sp = mapPt(route[0]);
         const ep = mapPt(route[route.length - 1]);
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ff5b45';
-        ctx.beginPath(); ctx.arc(ep.x, ep.y, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(ep.x, ep.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
