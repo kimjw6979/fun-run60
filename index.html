@@ -2178,6 +2178,11 @@
           <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
           <span id="gpsPreviewText">야외 GPS 모드 활성 (정확도 ≤25m)</span>
         </div>
+        <div class="pt-2 border-t border-amber-400/20">
+          <button id="adminResetItemDexBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-extrabold text-rose-300 transition">
+            🗑️ 과일·아이템 도감 전체 리셋
+          </button>
+        </div>
       </div>
 
       <!-- 펀런 아이템 모드 -->
@@ -8804,6 +8809,43 @@
         if (e.key === 'Enter') submitDevPin();
       });
       document.getElementById('lockDevModeBtn').addEventListener('click', lockDevMode);
+
+      // 관리자 전용: 과일·아이템 도감(및 펫) 2단계 확인 전체 리셋
+      let dexResetArmed = false;
+      let dexResetTimer = null;
+      const resetDexBtn = document.getElementById('adminResetItemDexBtn');
+      if (resetDexBtn) {
+        const disarmDexReset = () => {
+          dexResetArmed = false;
+          resetDexBtn.textContent = '🗑️ 과일·아이템 도감 전체 리셋';
+          resetDexBtn.className = 'w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-extrabold text-rose-300 transition';
+        };
+        resetDexBtn.addEventListener('click', () => {
+          if (!state.devMode) {
+            showToast('관리자 모드에서만 초기화할 수 있어요.', 'warn');
+            return;
+          }
+          if (!dexResetArmed) {
+            dexResetArmed = true;
+            resetDexBtn.textContent = '⚠️ 한 번 더 눌러 도감 초기화 확정';
+            resetDexBtn.className = 'w-full py-2 px-3 rounded-xl bg-rose-600 text-white border border-rose-400 text-xs font-black transition';
+            clearTimeout(dexResetTimer);
+            dexResetTimer = setTimeout(disarmDexReset, 4000);
+            return;
+          }
+          clearTimeout(dexResetTimer);
+          disarmDexReset();
+          state.itemCollection = {};
+          state.unlockedPets = [];
+          state.activePetId = null;
+          try {
+            localStorage.removeItem(ITEM_DEX_KEY);
+            localStorage.removeItem(PETS_STORAGE_KEY);
+          } catch (_) {}
+          renderItemDexGrid();
+          showToast('🧺 과일·아이템 도감과 펫 기록을 모두 초기화했습니다.', 'success');
+        });
+      }
 
       // Settings Modal
       const openSettings = () => document.getElementById('settingsModal').classList.remove('hidden');
