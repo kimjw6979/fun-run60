@@ -259,7 +259,8 @@
     body:not(.oled-mode) #itemPickupPop .text-white,
     body:not(.oled-mode) #itemGuideBadge .text-white,
     body:not(.oled-mode) #hudFunStatusRow .text-white,
-    body:not(.oled-mode) #hudChaseBar .text-white { color: #ffffff !important; }
+    body:not(.oled-mode) #hudChaseBar .text-white,
+    body:not(.oled-mode) #raceHudView.map-hud-mode #hudOpponentName { color: #ffffff !important; }
     body:not(.oled-mode) .btn-lime, body:not(.oled-mode) .btn-lime * { color: #ffffff !important; }
     body:not(.oled-mode) .text-slate-200 { color: var(--ink) !important; }
     body:not(.oled-mode) .text-slate-300 { color: var(--ink-2) !important; }
@@ -4771,6 +4772,7 @@
         if (!r.chaseCaught && r.elapsedSec > 10) {
           if (chaseGap <= 0) {
             r.chaseCaught = true;
+            r.chaseCaughtAtMs = now;
             playBeep(300, 0.3);
             speakKo(`앗! ${ch.name}에게 꼬리를 잡혔어요! 그래도 끝까지 완주해 보세요.`);
             showToast(`${ch.emoji} ${ch.name}에게 꼬리를 잡혔어요! 끝까지 달려볼까요?`, 'warn');
@@ -5672,6 +5674,7 @@
       r.chaserSlowUntilMs = 0;
       r.chaseLastWarnMs = 0;
       r.chaseCaught = false;
+      r.chaseCaughtAtMs = 0;
       r.lastTailCheckMs = 0;
       r.ghostTimeOffset = 0;
       r.lastHeading = null;
@@ -6156,7 +6159,8 @@
       }
       const chaseBar = document.getElementById('hudChaseBar');
       if (chaseBar) {
-        if (r.chaseMode) {
+        const caughtExpired = r.chaseCaught && r.chaseCaughtAtMs && (nowMs - r.chaseCaughtAtMs > 4000);
+        if (r.chaseMode && !caughtExpired) {
           const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
           const gap = Math.max(0, Math.round(r.playerDist - r.chaserDist));
           const isDanger = gap <= 20 && !r.chaseCaught;
@@ -7010,8 +7014,7 @@
         mapDataControl: false,
         scaleControl: false,
         logoControlOptions: { position: naver.maps.Position.BOTTOM_LEFT },
-        zoomControl: true,
-        zoomControlOptions: { style: naver.maps.ZoomControlStyle.SMALL, position: naver.maps.Position.TOP_RIGHT }
+        zoomControl: false
       });
       liveMap.map = map;
       liveMap.follow = true;
@@ -7214,7 +7217,8 @@
     function updateLiveMapChaser(nowMs) {
       const r = state.race;
       if (!liveMap.map || !window.naver || !window.naver.maps) return;
-      if (!r || !r.chaseMode) {
+      const caughtExpired = r && r.chaseCaught && r.chaseCaughtAtMs && (nowMs - r.chaseCaughtAtMs > 4000);
+      if (!r || !r.chaseMode || caughtExpired) {
         if (liveMap.chaserMarker) {
           try { liveMap.chaserMarker.setMap(null); } catch (_) {}
           liveMap.chaserMarker = null;
