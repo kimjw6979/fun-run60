@@ -3010,7 +3010,7 @@
       } catch (_) {}
     }
 
-    // 10m 이하 근접 경고 '띠링~' 2음 알람 (+ 가벼운 진동)
+    // 10m 이하 근접 경고 사이렌 (6~10m: 위이잉~ / 5m 이하: 빠른 2연타 사이렌 + 진동)
     function playChaseAlarm(extraUrgent = false) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -3018,24 +3018,49 @@
           if (!audioCtx) audioCtx = new AudioContext();
           if (audioCtx.state === 'suspended') audioCtx.resume();
           const t0 = audioCtx.currentTime;
-          const notes = extraUrgent ? [987.77, 1318.51] : [880, 1174.66];
-          notes.forEach((freq, idx) => {
-            const start = t0 + idx * 0.11;
-            const dur = idx === 0 ? 0.10 : 0.15;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1900, t0);
+          filter.connect(audioCtx.destination);
+
+          if (extraUrgent) {
+            // 5m 이하: 급박한 2연타 사이렌 (위잉! 위잉!)
+            [0, 0.27].forEach((offset) => {
+              const s = t0 + offset;
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(660, s);
+              osc.frequency.exponentialRampToValueAtTime(1360, s + 0.16);
+              osc.frequency.exponentialRampToValueAtTime(760, s + 0.24);
+              gain.gain.setValueAtTime(0.001, s);
+              gain.gain.linearRampToValueAtTime(0.16, s + 0.025);
+              gain.gain.setValueAtTime(0.15, s + 0.18);
+              gain.gain.exponentialRampToValueAtTime(0.001, s + 0.25);
+              osc.connect(gain);
+              gain.connect(filter);
+              osc.start(s);
+              osc.stop(s + 0.26);
+            });
+          } else {
+            // 6~10m: 클래식 경고 사이렌 (위이잉~)
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, start);
-            gain.gain.setValueAtTime(0.001, start);
-            gain.gain.linearRampToValueAtTime(0.20, start + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(540, t0);
+            osc.frequency.exponentialRampToValueAtTime(1120, t0 + 0.28);
+            osc.frequency.exponentialRampToValueAtTime(600, t0 + 0.54);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.14, t0 + 0.05);
+            gain.gain.setValueAtTime(0.13, t0 + 0.40);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.56);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(start);
-            osc.stop(start + dur + 0.01);
-          });
+            gain.connect(filter);
+            osc.start(t0);
+            osc.stop(t0 + 0.58);
+          }
         }
-        if (navigator.vibrate) navigator.vibrate(extraUrgent ? [70, 50, 70] : [60]);
+        if (navigator.vibrate) navigator.vibrate(extraUrgent ? [70, 50, 70] : [80]);
       } catch (_) {}
     }
 
@@ -4817,7 +4842,7 @@
             });
             showToast(`${ch.emoji} ${ch.name}에게 꼬리를 잡혔어요! 끝까지 달려볼까요?`, 'warn');
           } else if (chaseGap <= 10) {
-            const alarmInterval = chaseGap <= 5 ? 1200 : 2000;
+            const alarmInterval = chaseGap <= 5 ? 1150 : 1800;
             if (now - (r.chaseLastAlarmMs || 0) >= alarmInterval) {
               r.chaseLastAlarmMs = now;
               playChaseAlarm(chaseGap <= 5);
