@@ -3010,6 +3010,35 @@
       } catch (_) {}
     }
 
+    // 10m 이하 근접 경고 '띠링~' 2음 알람 (+ 가벼운 진동)
+    function playChaseAlarm(extraUrgent = false) {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const t0 = audioCtx.currentTime;
+          const notes = extraUrgent ? [987.77, 1318.51] : [880, 1174.66];
+          notes.forEach((freq, idx) => {
+            const start = t0 + idx * 0.11;
+            const dur = idx === 0 ? 0.10 : 0.15;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.20, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + dur + 0.01);
+          });
+        }
+        if (navigator.vibrate) navigator.vibrate(extraUrgent ? [70, 50, 70] : [60]);
+      } catch (_) {}
+    }
+
     // Korean Voice Coaching (Web Speech API)
     function speakKo(text, urgent = false, onEnd = null) {
       if (!state.voiceEnabled) return;
@@ -4787,7 +4816,13 @@
               }
             });
             showToast(`${ch.emoji} ${ch.name}에게 꼬리를 잡혔어요! 끝까지 달려볼까요?`, 'warn');
-          } else if (chaseGap <= 25 && chaseGap >= 5 && now - (r.chaseLastWarnMs || 0) > 12000) {
+          } else if (chaseGap <= 10) {
+            const alarmInterval = chaseGap <= 5 ? 1200 : 2000;
+            if (now - (r.chaseLastAlarmMs || 0) >= alarmInterval) {
+              r.chaseLastAlarmMs = now;
+              playChaseAlarm(chaseGap <= 5);
+            }
+          } else if (chaseGap <= 25 && now - (r.chaseLastWarnMs || 0) > 12000) {
             r.chaseLastWarnMs = now;
             playBeep(660, 0.12);
             const subj = ch.id === 'ghost' ? '이' : '가';
@@ -5684,6 +5719,7 @@
       r.chaserDist = -50;
       r.chaserSlowUntilMs = 0;
       r.chaseLastWarnMs = 0;
+      r.chaseLastAlarmMs = 0;
       r.chaseCaught = false;
       r.chaseCaughtAtMs = 0;
       r.chaseBannerHideAtMs = 0;
