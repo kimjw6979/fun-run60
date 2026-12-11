@@ -3011,7 +3011,7 @@
     }
 
     // Korean Voice Coaching (Web Speech API)
-    function speakKo(text, urgent = false) {
+    function speakKo(text, urgent = false, onEnd = null) {
       if (!state.voiceEnabled) return;
       if (!('speechSynthesis' in window)) return;
       try {
@@ -3020,6 +3020,12 @@
         utter.lang = 'ko-KR';
         utter.rate = 1.08;
         utter.pitch = 1.0;
+        if (typeof onEnd === 'function') {
+          let done = false;
+          const finish = () => { if (!done) { done = true; onEnd(); } };
+          utter.onend = finish;
+          utter.onerror = finish;
+        }
         window.speechSynthesis.speak(utter);
       } catch (e) {
         console.warn('TTS error:', e);
@@ -4773,10 +4779,15 @@
           if (chaseGap <= 0) {
             r.chaseCaught = true;
             r.chaseCaughtAtMs = now;
+            r.chaseBannerHideAtMs = now + (state.voiceEnabled ? 7000 : 4000);
             playBeep(300, 0.3);
-            speakKo(`앗! ${ch.name}에게 꼬리를 잡혔어요! 그래도 끝까지 완주해 보세요.`);
+            speakKo(`앗! ${ch.name}에게 꼬리를 잡혔어요! 그래도 끝까지 완주해 보세요.`, true, () => {
+              if (state.race && state.race.chaseCaught) {
+                state.race.chaseBannerHideAtMs = Math.min(state.race.chaseBannerHideAtMs || Infinity, performance.now() + 700);
+              }
+            });
             showToast(`${ch.emoji} ${ch.name}에게 꼬리를 잡혔어요! 끝까지 달려볼까요?`, 'warn');
-          } else if (chaseGap <= 25 && now - (r.chaseLastWarnMs || 0) > 12000) {
+          } else if (chaseGap <= 25 && chaseGap >= 5 && now - (r.chaseLastWarnMs || 0) > 12000) {
             r.chaseLastWarnMs = now;
             playBeep(660, 0.12);
             const subj = ch.id === 'ghost' ? '이' : '가';
@@ -5675,6 +5686,7 @@
       r.chaseLastWarnMs = 0;
       r.chaseCaught = false;
       r.chaseCaughtAtMs = 0;
+      r.chaseBannerHideAtMs = 0;
       r.lastTailCheckMs = 0;
       r.ghostTimeOffset = 0;
       r.lastHeading = null;
@@ -6159,7 +6171,7 @@
       }
       const chaseBar = document.getElementById('hudChaseBar');
       if (chaseBar) {
-        const caughtExpired = r.chaseCaught && r.chaseCaughtAtMs && (nowMs - r.chaseCaughtAtMs > 4000);
+        const caughtExpired = r.chaseCaught && r.chaseBannerHideAtMs && (nowMs >= r.chaseBannerHideAtMs);
         if (r.chaseMode && !caughtExpired) {
           const ch = CHASER_PRESETS[state.selectedChaser] || CHASER_PRESETS.dino;
           const gap = Math.max(0, Math.round(r.playerDist - r.chaserDist));
@@ -7217,7 +7229,7 @@
     function updateLiveMapChaser(nowMs) {
       const r = state.race;
       if (!liveMap.map || !window.naver || !window.naver.maps) return;
-      const caughtExpired = r && r.chaseCaught && r.chaseCaughtAtMs && (nowMs - r.chaseCaughtAtMs > 4000);
+      const caughtExpired = r && r.chaseCaught && r.chaseBannerHideAtMs && (nowMs >= r.chaseBannerHideAtMs);
       if (!r || !r.chaseMode || caughtExpired) {
         if (liveMap.chaserMarker) {
           try { liveMap.chaserMarker.setMap(null); } catch (_) {}
